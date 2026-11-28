@@ -1,20 +1,22 @@
 services:
-  # --- POSTGRESQL VERİTABANI SERVİSİ ---
   db:
-    image: postgres:15-alpine # Alpine imajı hem daha güvenli hem daha hafiftir
+    image: postgres:15-alpine
     container_name: selma_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-securepassword123}
-      POSTGRES_DB: ${DB_NAME:-mydatabase}
+      POSTGRES_USER: ${DB_USER:?DB_USER zorunludur}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD zorunludur}
+      POSTGRES_DB: ${DB_NAME:?DB_NAME zorunludur}
     volumes:
       - pg_data:/var/lib/postgresql/data
       - pg_backups:/backups
-    #ports:
-    #  - "127.0.0.1:5432:5432" # Sadece yerel yönetim bağlantıları için güvenli port
     networks:
       - backend-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     deploy:
       resources:
         limits:
@@ -24,131 +26,102 @@ services:
           cpus: '0.5'
           memory: 512MB
 
-  # --- POSTGREST API SERVİSİ ---
   api:
     image: postgrest/postgrest:v12.0.2
     container_name: selma_api
     restart: unless-stopped
     volumes:
-      # Statik ayarları barındıran dış dosyayı container içine bağlıyoruz
       - ./postgrest.conf:/etc/postgrest.conf:ro
     environment:
-      # Kural: Sadece hassas ve dinamik (.env tabanlı) ayarları burada tutuyoruz.
-      # Diğer tüm statik ayarlar (port, şema, havuz vb.) artık doğrudan 'postgrest.conf' içerisinden okunacak.
-      # JWT signing secret'ı PostgreSQL connection options ile de iletiyoruz (api.login() içinde app.jwt_secret okunur)
-      PGRST_DB_URI: "postgres://${DB_USER:-postgres}:${DB_PASSWORD:-securepassword123}@selma_db:5432/${DB_NAME:-mydatabase}?options=-c%20app.jwt_secret%3D${JWT_SECRET}"
-      PGRST_JWT_SECRET: "${JWT_SECRET}"
-      # Anonim (JWT'siz) istekler için kullanılacak PostgreSQL rolü
+      PGRST_DB_URI: "postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?options=-c%20app.jwt_secret%3D${JWT_SECRET:?JWT_SECRET zorunludur}"
+      PGRST_JWT_SECRET: "${JWT_SECRET:?JWT_SECRET zorunludur}"
       PGRST_DB_ANON_ROLE: "anon"
-      # API ve public şemaları (config dosyasındaki db-schemas geçersiz kılınır)
       PGRST_DB_SCHEMAS: "api,public"
     networks:
       - backend-network
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     deploy:
       resources:
         limits:
           cpus: '1.0'
           memory: 1GB
 
-  # --- PGADMIN YÖNETİM PANELİ SERVİSİ ---
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: selma_pgadmin
     restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@admin.com}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-adminpassword123}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?PGADMIN_EMAIL zorunludur}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD zorunludur}
       PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "True"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
-    #ports:
-    #  - "127.0.0.1:5050:80" 
     networks:
       - backend-network
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
-  # --- NGINX REVERSE PROXY & FRONTEND SERVİSİ ---
+  setup_runner:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    container_name: selma_setup_runner
+    restart: unless-stopped
+    volumes:
+      - ./database:/app:ro
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      PGRST_DB_URI: "postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}"
+    networks:
+      - backend-network
+    depends_on:
+      db:
+        condition: service_healthy
+
   nginx:
     image: nginx:alpine
     container_name: selma_onyuz
     restart: unless-stopped
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./frontend:/usr/share/nginx/html
+      - ./frontend:/usr/share/nginx/html:ro
     ports:
-      - "${APP_PORT:-80}:80"
+      - "127.0.0.1:${APP_PORT:-8080}:80"
     networks:
       - backend-network
       - selma_network
     depends_on:
-      - pgadmin
-      - api
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+      pgadmin:
+        condition: service_started
+      setup_runner:
+        condition: service_started
 
-  # e2e tests
-  e2e:
-    # Playwright test runner using official image matching package.json version
-    image: mcr.microsoft.com/playwright:v1.61.1-noble
-    container_name: selma_e2e
-    depends_on:
-      - db
-      - api
-      - nginx
-    working_dir: /app/tests/e2e
-    # Run Playwright tests and then serve the HTML report
-    command: [ "sh", "-c", "npm run server" ]
-    environment: {}
-    ports:
-      - "9323:9323"
-    volumes:
-      - ./:/app:cached
-      - ./frontend/test-reports:/app/tests/e2e/reports
-    networks:
-      - backend-network
-
-  # --- SETUP RUNNER SERVICE (admin/setup.html backend) ---
-  setup_runner:
-    build:
-      context: ./database # folder containing setup_runner.js
-      dockerfile: Dockerfile # you can add a minimal Dockerfile (see below)
-    container_name: selma_setup_runner
-    restart: unless-stopped
-    volumes:
-      - ./database:/app
-    environment:
-      DB_NAME: ${DB_NAME:-mydatabase}
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-securepassword123}
-      PGRST_DB_URI: "postgres://${DB_USER:-postgres}:${DB_PASSWORD}@selma_db:5432/${DB_NAME:-mydatabase}"
-
-    networks:
-      - backend-network
-    depends_on:
-      - db
-
-  # ==========================================
-  # 8. SIFIR-PORT DIŞ TÜNEL: CLOUDFLARE
-  # ==========================================
   cloudflare:
     image: cloudflare/cloudflared:latest
-    # container_name: cloudflare-tunnel
+    container_name: selma_cloudflared
     restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?CLOUDFLARE_TUNNEL_TOKEN zorunludur}
     volumes:
       - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
     networks:
       - selma_network
+    depends_on:
+      - nginx
 
-# --- NETWORKS (AĞLAR) ---
 networks:
   selma_network:
-
   backend-network:
     driver: bridge
 
-# --- VOLUMES (HACİMLER) ---
 volumes:
   pg_data:
   pg_backups:
