@@ -26,4 +26,6 @@ opencode.config.json
 opencode.json
 
 # Otomatik güncelleme ve çalışma zamanı logları
-logs/
+logs/*
+
+#End
