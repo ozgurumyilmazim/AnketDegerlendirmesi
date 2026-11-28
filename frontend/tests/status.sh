@@ -17,8 +17,8 @@ BOLD='\033[1m'
 NC='\033[0m'
 
 # ---- Konfigürasyon ----
-export WEB_URL="https://selma.ozguryilmaz.com.tr"
-export API_URL="${API_URL:-https://selma.ozguryilmaz.com.tr/api}"
+export WEB_URL="https://www.selmaogulturk.com"
+export API_URL="${API_URL:-https://www.selmaogulturk.com/api}"
 export PG_DB="mmpi_db"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -245,8 +245,8 @@ detail "  $VER"
 # ================================================================
 # 16 — DNS Çözümleme
 # ================================================================
-check 16 "DNS (selma.ozguryilmaz.com.tr)" "Domain çözümleniyor"
-run host "selma.ozguryilmaz.com.tr" || run nslookup "selma.ozguryilmaz.com.tr"
+check 16 "DNS (selmaogulturk.com)" "Domain çözümleniyor"
+run host "selmaogulturk.com" || run nslookup "selmaogulturk.com"
 check_result $? "DNS (ana domain)"
 
 # ================================================================

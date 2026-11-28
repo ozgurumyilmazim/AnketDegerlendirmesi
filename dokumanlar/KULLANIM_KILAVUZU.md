@@ -370,7 +370,7 @@ PostgREST, PostgreSQL'i REST API'e dönüştürür. Herhangi bir özel backend k
 
 **API Temel URL:**
 - Geliştirme: `http://postgrest:3000`
-- Prodüksiyon: `https://selma.ozguryilmaz.com.tr/api`
+- Prodüksiyon: `https://www.selmaogulturk.com/api`
 
 **Örnek API Çağrıları:**
 
@@ -545,7 +545,7 @@ docker compose down -v && docker compose up -d
 db-uri = "postgres://postgres:$(DB_PASSWORD)@postgres_db:5432/mmpi_db"
 jwt-secret = "$(JWT_SECRET)"
 db-pre-request = "SET app.jwt_secret = '$(JWT_SECRET)'"
-cors-origin = "https://selma.ozguryilmaz.com.tr"
+cors-origin = "https://www.selmaogulturk.com"
 ```
 
 ```bash

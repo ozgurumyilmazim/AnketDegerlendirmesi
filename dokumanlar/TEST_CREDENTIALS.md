@@ -9,7 +9,7 @@
 
 ## Giriş Adresi
 
-`https://selma.ozguryilmaz.com.tr/admin/login.html`
+`https://www.selmaogulturk.com/admin/login.html`
 
 ## Notlar
 

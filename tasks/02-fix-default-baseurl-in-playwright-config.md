@@ -3,7 +3,7 @@
 ## 1. Problem
 `tests/e2e/playwright.config.js` line 15:
 ```js
-baseURL: process.env.BASE_URL || 'https://selma.ozguryilmaz.com.tr',
+baseURL: process.env.BASE_URL || 'https://www.selmaogulturk.com',
 ```
 
 Any developer running `npm test` (or `npm run server`) without setting `BASE_URL` will hit the **live production site**. This can:
@@ -19,7 +19,7 @@ Any developer running `npm test` (or `npm run server`) without setting `BASE_URL
 | Local dev (developer machine) | `http://localhost:8000` | Default (no env var) |
 | Local dev with custom port | `http://localhost:3000` | `BASE_URL` env var |
 | CI (GitHub Actions etc.) | Whatever the CI provides | `BASE_URL` env var, typically `http://localhost:8000` |
-| Production testing (explicit) | `https://selma.ozguryilmaz.com.tr` | Must opt in via `BASE_URL` |
+| Production testing (explicit) | `https://www.selmaogulturk.com` | Must opt in via `BASE_URL` |
 
 ## 3. Implementation
 
@@ -38,7 +38,7 @@ Add a `--forbid-production` flag or a check that refuses to run with the product
 if (!process.env.BASE_URL && !process.env.CI) {
   // Using default localhost — safe
 }
-if (process.env.BASE_URL?.includes('selma.ozguryilmaz.com.tr') && !process.env.ALLOW_PRODUCTION_TESTING) {
+if (process.env.BASE_URL?.includes('selmaogulturk.com') && !process.env.ALLOW_PRODUCTION_TESTING) {
   throw new Error(
     'PRODUCTION URL DETECTED. Set ALLOW_PRODUCTION_TESTING=true to run tests against production.'
   );
@@ -74,7 +74,7 @@ Check if there's a button or form to set `BASE_URL`. If not, no change needed. I
 2. Add the production safety guard
 3. On the production server, edit the test-runner systemd service file to add:
    ```
-   Environment=BASE_URL=https://selma.ozguryilmaz.com.tr
+   Environment=BASE_URL=https://www.selmaogulturk.com
    Environment=ALLOW_PRODUCTION_TESTING=true
    ```
 4. Reload systemd and restart the service
@@ -89,8 +89,8 @@ Check if there's a button or form to set `BASE_URL`. If not, no change needed. I
 ## 6. Success Check
 
 1. **On a machine with no `BASE_URL` set**: Running `node node_modules/@playwright/test/cli.js test --list` in `tests/e2e/` shows tests loaded. The config's `baseURL` is `http://localhost:8000` (verify with `npx playwright show-config` or by adding a console.log in the config).
-2. **On a machine with `BASE_URL=https://selma.ozguryilmaz.com.tr` but without `ALLOW_PRODUCTION_TESTING=true`**: Running any playwright command **throws an error** before any test executes. The error message contains "PRODUCTION URL DETECTED".
-3. **On a machine with both `BASE_URL=https://selma.ozguryilmaz.com.tr` and `ALLOW_PRODUCTION_TESTING=true`**: Tests run normally against production.
+2. **On a machine with `BASE_URL=https://www.selmaogulturk.com` but without `ALLOW_PRODUCTION_TESTING=true`**: Running any playwright command **throws an error** before any test executes. The error message contains "PRODUCTION URL DETECTED".
+3. **On a machine with both `BASE_URL=https://www.selmaogulturk.com` and `ALLOW_PRODUCTION_TESTING=true`**: Tests run normally against production.
 4. **CI environment**: `BASE_URL` is explicitly set in CI config, behavior matches expectation.
 5. The existing full-flow E2E test passes when run against `http://localhost:8000` with a local static file server running.
 

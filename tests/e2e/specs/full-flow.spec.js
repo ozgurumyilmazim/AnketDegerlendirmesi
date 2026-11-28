@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createTestParticipant, GENDER_DISPLAY, ADMIN_CREDENTIALS, TEST_CONFIG } from '../fixtures/test-data.js';
 
-const BASE_URL = process.env.BASE_URL || 'https://selma.ozguryilmaz.com.tr';
+const BASE_URL = process.env.BASE_URL || 'https://www.selmaogulturk.com';
 
 // ── Reusable helpers ──────────────────────────────────────────────
 

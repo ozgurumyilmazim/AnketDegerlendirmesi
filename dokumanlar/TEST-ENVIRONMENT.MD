@@ -4,7 +4,7 @@
 
 | Bilgi | Değer |
 |---|---|
-| URL | https://selma.ozguryilmaz.com.tr/admin/login.html |
+| URL | https://www.selmaogulturk.com/admin/login.html |
 | E-posta | `admin@psikolog.com` |
 | Şifre | `admin123` |
 | Rol | `admin` |
@@ -25,7 +25,7 @@
 
 ## Test Akışı
 
-1. `https://selma.ozguryilmaz.com.tr/` → "Teste Başla"
+1. `https://www.selmaogulturk.com/` → "Teste Başla"
 2. Kişisel bilgiler girilir → "Devam Et"
 3. KVKK onayı → "Devam Et"
 4. MMPI-2 testi (566 soru) → "Testi Bitir"

@@ -116,7 +116,7 @@ Path traversal must be prevented. The `!filePath.startsWith(reportDir)` check en
 The nginx config (`nginx/default.conf`) does **not** currently have a `/test-reports/` location. The report is accessible in production because:
 1. nginx serves `frontend/` at root (`/`)
 2. `server.js` copies report to `frontend/test-reports/index.html`
-3. So `https://selma.ozguryilmaz.com.tr/test-reports/` works via static file serving
+3. So `https://www.selmaogulturk.com/test-reports/` works via static file serving
 
 **No nginx change needed.** But document this in the test runner README or AGENTS.md.
 

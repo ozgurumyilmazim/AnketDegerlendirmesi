@@ -14,7 +14,7 @@ This file contains essential guidance for agents working in this repository.
 ## Architecture
 
 - Backend is **PostgreSQL + PostgREST only** — there is no custom API server. All DB access goes through `window.PG_API` / `window.AuthService` in `frontend/assets/js/pg-config.js` (`PostGrestClient`-style chainable queries, e.g. `PG_API.from('table').eq('x',1)`).
-- Frontend is static files served from `frontend/` by nginx; nginx proxies `/api/` → postgrest:3000 (same origin). `pg-config.js` auto-switches: localhost → `http://postgrest:3000`, otherwise prod `https://selma.ozguryilmaz.com.tr/api`.
+- Frontend is static files served from `frontend/` by nginx; nginx proxies `/api/` → postgrest:3000 (same origin). `pg-config.js` auto-switches: localhost → `http://postgrest:3000`, otherwise prod `https://www.selmaogulturk.com/api`.
 - Page flow: `index.html → testebasla.html → personal-info.html → kvkk-consent.html → mmpi-test.html → test-complete.html → report.html`. State is passed via `localStorage` keys (`mmpiTestProgress`, `mmpiSessionCode`, `mmpiTestResults`; auth tokens `mmpi_token`, admin session `adminLogin`) — no query params/server session.
 - Script loading is **per-page, not a global chain**. Only `mmpi-test.html` loads the full chain in strict order: Bootstrap/jQuery → `test-config.js` → `mmpi-scoring.js` → `pg-config.js` → `mmpi-test.js`. Do not reorder; globals are set on `window`.
 
@@ -37,7 +37,7 @@ This file contains essential guidance for agents working in this repository.
 
 ## E2E tests (`tests/e2e/`)
 
-- **DANGER: `playwright.config.js` defaults `baseURL` to the live production site** `https://selma.ozguryilmaz.com.tr`. Running without `BASE_URL` set creates real test records in prod; `page-content.spec.js` deliberately modifies live page content. Always set `BASE_URL` (e.g. `http://localhost:8000` for local) unless you intend to test prod.
+- **DANGER: `playwright.config.js` defaults `baseURL` to the live production site** `https://www.selmaogulturk.com`. Running without `BASE_URL` set creates real test records in prod; `page-content.spec.js` deliberately modifies live page content. Always set `BASE_URL` (e.g. `http://localhost:8000` for local) unless you intend to test prod.
 - Run: `cd tests/e2e && BASE_URL=http://localhost:8000 node node_modules/@playwright/test/cli.js test --project=chromium`. If host `npm` is missing, use the wrapper `tests/e2e/bin/npm` (exports `NODE_PATH=/tmp/npm/usr/share/nodejs`). In Docker: `docker compose run --rm e2e`.
 - Test-runner web UI (admin page `frontend/admin/test-runner.html`): `node tests/e2e/server.js` listens on 3099, spawns Playwright, then copies the HTML report to `frontend/test-reports/index.html`. It inherits the same BASE_URL hazard.
 - Suite is Chromium-only, single worker, serial flow; full-flow spec answers all 566 questions.

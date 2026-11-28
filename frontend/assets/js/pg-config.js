@@ -5,10 +5,10 @@
 
 window.PG_CONFIG = {
     // Dev: PostgREST at postgrest:3000 (internal Docker hostname)
-    // Prod: PostgREST at selma.ozguryilmaz.com.tr/api (public)
+    // Prod: PostgREST at selmaogulturk.com/api (public)
     apiUrl: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
         ? 'http://postgrest:3000'
-        : 'https://selma.ozguryilmaz.com.tr/api',
+        : 'https://www.selmaogulturk.com/api',
     tables: {
         testResults: 'test_results',
         participants: 'participants',
@@ -115,7 +115,7 @@ window.AuthService = {
             ? { data: { session: true } }
             : { data: { session: null } };
         callback(session ? 'SIGNED_IN' : 'SIGNED_OUT', session);
-        return { data: { subscription: { unsubscribe: () => {} } } };
+        return { data: { subscription: { unsubscribe: () => { } } } };
     }
 };
 

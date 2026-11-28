@@ -43,9 +43,9 @@ Other pages load only what they need. `pg-config.js` sets `window.PG_API` and `w
 | --- | --- | --- |
 | PostgreSQL | `postgres_db` | 5432 |
 | PostgREST | `postgrest` | 3000 |
-| Web (nginx) | `selma.ozguryilmaz.com.tr` | 80/443 |
+| Web (nginx) | `selmaogulturk.com` | 80/443 |
 
-- `pg-config.js` auto-switches URL: dev → `http://postgrest:3000`, prod → `https://selma.ozguryilmaz.com.tr/api`
+- `pg-config.js` auto-switches URL: dev → `http://postgrest:3000`, prod → `https://www.selmaogulturk.com/api`
 - Nginx proxies `/api/` → `postgrest:3000` (same origin, no CORS needed)
 
 ## Backend (PostgreSQL + PostgREST — no custom API server)
@@ -126,10 +126,10 @@ In `pg-config.js:257-259`, when `_select='*'` (default) and filters exist, the `
 
 ### Test Runner Web UI
 
-- Admin page: `https://selma.ozguryilmaz.com.tr/admin/test-runner.html`
-- API: `https://selma.ozguryilmaz.com.tr/test-runner/` (proxied via nginx → host:3099)
+- Admin page: `https://www.selmaogulturk.com/admin/test-runner.html`
+- API: `https://www.selmaogulturk.com/test-runner/` (proxied via nginx → host:3099)
 - Start server: `cd tests/e2e && setsid node server.js > /tmp/test-runner.log 2>&1 &`
-- Rapor: `https://selma.ozguryilmaz.com.tr/test-reports/`
+- Rapor: `https://www.selmaogulturk.com/test-reports/`
 
 ### Host setup (npm not globally installed)
 

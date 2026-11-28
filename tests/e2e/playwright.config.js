@@ -12,7 +12,7 @@ export default defineConfig({
     ['list']
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'https://selma.ozguryilmaz.com.tr',
+    baseURL: process.env.BASE_URL || 'https://www.selmaogulturk.com',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'on',
