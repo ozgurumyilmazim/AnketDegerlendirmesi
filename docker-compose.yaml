@@ -9,7 +9,7 @@ services:
       POSTGRES_DB: ${DB_NAME:?DB_NAME zorunludur}
     volumes:
       - pg_data:/var/lib/postgresql/data
-      - pg_backups:/backups
+      - ./backups:/backups
     networks:
       - backend-network
     healthcheck:
@@ -58,6 +58,8 @@ services:
       PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "True"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
+      - ./backups:/backups
+      - ./pgadmin/config_local.py:/pgadmin4/config_local.py:ro
     networks:
       - backend-network
     depends_on:
@@ -124,5 +126,4 @@ networks:
 
 volumes:
   pg_data:
-  pg_backups:
   pgadmin_data:

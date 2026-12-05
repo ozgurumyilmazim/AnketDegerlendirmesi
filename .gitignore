@@ -28,4 +28,8 @@ opencode.json
 # Otomatik güncelleme ve çalışma zamanı logları
 logs/*
 
+# Paylaşılan PostgreSQL / pgAdmin yedekleri
+backups/*
+!backups/.gitkeep
+
 #End
