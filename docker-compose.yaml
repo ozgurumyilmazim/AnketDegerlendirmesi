@@ -26,6 +26,39 @@ services:
           cpus: '0.5'
           memory: 512MB
 
+  db_backup:
+    image: postgres:15-alpine
+    container_name: selma_db_backup
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/bin/backup-sidecar.sh"]
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${DB_USER:?DB_USER zorunludur}
+      PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD zorunludur}
+      PGDATABASE: ${DB_NAME:?DB_NAME zorunludur}
+      BACKUP_CRON: ${BACKUP_CRON:-0 3 * * *}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_ON_STARTUP: ${BACKUP_ON_STARTUP:-false}
+      # TRT-3 = UTC+3 (Türkiye saati; POSIX TZ işaret kuralı gereği eksi yazılır)
+      TZ: ${BACKUP_TZ:-TRT-3}
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup-sidecar.sh:/usr/local/bin/backup-sidecar.sh:ro
+    networks:
+      - backend-network
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512MB
+        reservations:
+          cpus: '0.1'
+          memory: 64MB
+
   api:
     image: postgrest/postgrest:v12.0.2
     container_name: selma_api
