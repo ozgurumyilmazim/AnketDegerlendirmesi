@@ -70,7 +70,7 @@ INSERT INTO kvkk (id, kvkk_text, kvkk_required) VALUES (
 
 <h6><strong>Kişisel Verileriniz ile İlgili Başvurularınız</strong></h6>
 <p>Yazılı olarak yapmak istediğiniz başvurularınızı, gerekli belgeleri ekleyerek veri sorumlusu olarak Şirketimizin Yenice, Soğuksu Caddesi no:68, 06890 Kızılcahamam/ANKARA adresine verebilir, başvuru formuna Şirketimizin ilgili biriminden erişebilirsiniz.</p>
-<p>E-posta yoluyla yapmak istediğiniz başvurularınızı ogulturkselma@gmail.com adresine yapabilirsiniz.</p>',
+<p>E-posta yoluyla yapmak istediğiniz başvurularınızı uzmanklinikpsikolog@selmaogulturk.com adresine yapabilirsiniz.</p>',
     true
 ) ON CONFLICT (id) DO NOTHING;
 

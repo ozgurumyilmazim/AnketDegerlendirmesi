@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,27 +11,113 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/js/pg-config.js"></script>
     <style>
-        .page-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 90px 0 45px; color: white; }
-        .page-header h1 { color: white; font-weight: 800; }
-        .section-title { font-size: 1.9rem; font-weight: 700; color: #2c3e50; margin-bottom: 1rem; }
-        .info-card { border: none; border-radius: 16px; background: white; box-shadow: 0 5px 20px rgba(0,0,0,0.05); padding: 2rem; height: 100%; }
-        .profile-photo { width: 100%; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.10); }
-        .info-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eef1f7; }
-        .info-row:last-child { border-bottom: none; }
-        .info-row i { width: 22px; color: #667eea; margin-top: 3px; }
-        .tag { display: inline-block; background: #eef0ff; color: #667eea; padding: 5px 11px; border-radius: 999px; font-size: 0.82rem; margin: 0 5px 7px 0; }
-        .service-item { padding: 7px 0; border-bottom: 1px dashed #e1e8ed; font-size: 0.93rem; color: #555; }
-        .service-item:last-child { border-bottom: none; }
-        .cert-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid #eef1f7; transition: transform 0.2s ease; }
-        .cert-img:hover { transform: scale(1.04); }
-        .gallery-img { width: 100%; border-radius: 14px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
-        .nav-tabs .nav-link.active { color: #667eea; font-weight: 700; border-color: #667eea; }
-        .nav-tabs .nav-link { color: #6c757d; }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 90px 0 45px;
+            color: white;
+        }
+
+        .page-header h1 {
+            color: white;
+            font-weight: 800;
+        }
+
+        .section-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .info-card {
+            border: none;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+            height: 100%;
+        }
+
+        .profile-photo {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+        }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eef1f7;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row i {
+            width: 22px;
+            color: #667eea;
+            margin-top: 3px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eef0ff;
+            color: #667eea;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            margin: 0 5px 7px 0;
+        }
+
+        .service-item {
+            padding: 7px 0;
+            border-bottom: 1px dashed #e1e8ed;
+            font-size: 0.93rem;
+            color: #555;
+        }
+
+        .service-item:last-child {
+            border-bottom: none;
+        }
+
+        .cert-img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #eef1f7;
+            transition: transform 0.2s ease;
+        }
+
+        .cert-img:hover {
+            transform: scale(1.04);
+        }
+
+        .gallery-img {
+            width: 100%;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #667eea;
+            font-weight: 700;
+            border-color: #667eea;
+        }
+
+        .nav-tabs .nav-link {
+            color: #6c757d;
+        }
     </style>
 </head>
+
 <body>
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top" style="background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);box-shadow:0 2px 20px rgba(0,0,0,0.08);">
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top"
+        style="background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);box-shadow:0 2px 20px rgba(0,0,0,0.08);">
         <div class="container">
             <a class="navbar-brand fw-bold" href="index.html" style="color:#667eea;">
                 <i class="fas fa-brain me-2"></i>OGULTURK
@@ -61,12 +148,14 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-3" style="--bs-breadcrumb-divider: '›';">
                     <li class="breadcrumb-item"><a href="index.html" class="text-white-50">Ana Sayfa</a></li>
-                    <li class="breadcrumb-item"><a href="psikologlarimiz.html" class="text-white-50">Psikologlarımız</a></li>
+                    <li class="breadcrumb-item"><a href="psikologlarimiz.html" class="text-white-50">Psikologlarımız</a>
+                    </li>
                     <li class="breadcrumb-item active text-white" aria-current="page">Psk. Selma Oğultürk</li>
                 </ol>
             </nav>
             <div class="d-flex flex-wrap align-items-center gap-3">
-                <img src="assets/images/psychologists/selma-ogulturk.jpg" alt="Psk. Selma Oğultürk" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);">
+                <img src="assets/images/psychologists/selma-ogulturk.jpg" alt="Psk. Selma Oğultürk"
+                    style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);">
                 <div>
                     <h1 class="mb-1">Psk. Selma Oğultürk</h1>
                     <p class="mb-0 opacity-75">Psikoloji &bull; Ankara &bull; Online Danışmanlık</p>
@@ -82,11 +171,13 @@
                 <!-- Sidebar -->
                 <div class="col-lg-4">
                     <div class="info-card mb-4">
-                        <img src="assets/images/psychologists/selma-ogulturk.jpg" alt="Psk. Selma Oğultürk" class="profile-photo mb-4">
+                        <img src="assets/images/psychologists/selma-ogulturk.jpg" alt="Psk. Selma Oğultürk"
+                            class="profile-photo mb-4">
                         <h4 class="fw-bold mb-1">Psk. Selma Oğultürk</h4>
                         <p class="text-muted mb-3">Psikolog &bull; TED Üniversitesi Mezunu</p>
                         <div class="d-grid gap-2">
-                            <a href="https://www.doktortakvimi.com/selma-ogulturk/psikoloji/ankara" target="_blank" rel="noopener" class="btn btn-primary">
+                            <a href="https://www.doktortakvimi.com/selma-ogulturk/psikoloji/ankara" target="_blank"
+                                rel="noopener" class="btn btn-primary">
                                 <i class="fas fa-calendar-check me-2"></i>Online Randevu Al
                             </a>
                             <a href="tel:+908503330388" class="btn btn-outline-primary">
@@ -99,13 +190,30 @@
                     </div>
 
                     <div class="info-card">
-                        <h5 class="fw-bold mb-3"><i class="fas fa-id-card me-2" style="color:#667eea;"></i>Kısa Bilgiler</h5>
-                        <div class="info-row"><i class="fas fa-graduation-cap"></i><div><strong>Eğitim</strong><br><span class="text-muted">Psikoloji (İngilizce), TED Üniversitesi</span></div></div>
-                        <div class="info-row"><i class="fas fa-language"></i><div><strong>Diller</strong><br><span class="text-muted">Türkçe, İngilizce</span></div></div>
-                        <div class="info-row"><i class="fas fa-map-marker-alt"></i><div><strong>Konum</strong><br><span class="text-muted">Çam Hotel, 06000 Ankara</span></div></div>
-                        <div class="info-row"><i class="fas fa-heart"></i><div><strong>Yaklaşım</strong><br><span class="text-muted">BDT, Şema Terapi, Projektif Testler</span></div></div>
-                        <div class="info-row"><i class="fab fa-instagram"></i><div><a href="https://www.instagram.com/psikologselmaogulturk/" target="_blank" rel="noopener" class="text-decoration-none">@psikologselmaogulturk</a></div></div>
-                        <div class="info-row"><i class="fab fa-linkedin"></i><div><a href="https://www.linkedin.com/in/selma-oğultürk/" target="_blank" rel="noopener" class="text-decoration-none">Selma Oğultürk (LinkedIn)</a></div></div>
+                        <h5 class="fw-bold mb-3"><i class="fas fa-id-card me-2" style="color:#667eea;"></i>Kısa Bilgiler
+                        </h5>
+                        <div class="info-row"><i class="fas fa-graduation-cap"></i>
+                            <div><strong>Eğitim</strong><br><span class="text-muted">Psikoloji (İngilizce), TED
+                                    Üniversitesi</span></div>
+                        </div>
+                        <div class="info-row"><i class="fas fa-language"></i>
+                            <div><strong>Diller</strong><br><span class="text-muted">Türkçe, İngilizce</span></div>
+                        </div>
+                        <div class="info-row"><i class="fas fa-map-marker-alt"></i>
+                            <div><strong>Konum</strong><br><span class="text-muted">Çam Hotel, 06000 Ankara</span></div>
+                        </div>
+                        <div class="info-row"><i class="fas fa-heart"></i>
+                            <div><strong>Yaklaşım</strong><br><span class="text-muted">BDT, Şema Terapi, Projektif
+                                    Testler</span></div>
+                        </div>
+                        <div class="info-row"><i class="fab fa-instagram"></i>
+                            <div><a href="https://www.instagram.com/psikologselmaogulturk/" target="_blank"
+                                    rel="noopener" class="text-decoration-none">@psikologselmaogulturk</a></div>
+                        </div>
+                        <div class="info-row"><i class="fab fa-linkedin"></i>
+                            <div><a href="https://www.linkedin.com/in/selma-oğultürk/" target="_blank" rel="noopener"
+                                    class="text-decoration-none">Selma Oğultürk (LinkedIn)</a></div>
+                        </div>
                     </div>
                 </div>
 
@@ -149,14 +257,19 @@
                     <div class="row g-4 mb-4">
                         <div class="col-md-6">
                             <div class="info-card h-100">
-                                <h5 class="fw-bold mb-3"><i class="fas fa-graduation-cap me-2" style="color:#667eea;"></i>Eğitimler</h5>
-                                <p class="text-muted mb-2"><i class="fas fa-check-circle me-2 text-success"></i>Psikoloji (İngilizce), TED Üniversitesi</p>
-                                <p class="text-muted mb-0"><i class="fas fa-check-circle me-2 text-success"></i>İşletme (İngilizce), Yandal Programı, TED Üniversitesi</p>
+                                <h5 class="fw-bold mb-3"><i class="fas fa-graduation-cap me-2"
+                                        style="color:#667eea;"></i>Eğitimler</h5>
+                                <p class="text-muted mb-2"><i
+                                        class="fas fa-check-circle me-2 text-success"></i>Psikoloji (İngilizce), TED
+                                    Üniversitesi</p>
+                                <p class="text-muted mb-0"><i class="fas fa-check-circle me-2 text-success"></i>İşletme
+                                    (İngilizce), Yandal Programı, TED Üniversitesi</p>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="info-card h-100">
-                                <h5 class="fw-bold mb-3"><i class="fas fa-language me-2" style="color:#667eea;"></i>Bilinen Diller</h5>
+                                <h5 class="fw-bold mb-3"><i class="fas fa-language me-2"
+                                        style="color:#667eea;"></i>Bilinen Diller</h5>
                                 <span class="tag">Türkçe</span>
                                 <span class="tag">İngilizce</span>
                             </div>
@@ -166,16 +279,69 @@
                     <!-- Tabs: Interests, Services, Certificates, Contact -->
                     <div class="info-card mb-4">
                         <ul class="nav nav-tabs mb-4" id="profileTabs" role="tablist">
-                            <li class="nav-item" role="presentation"><button class="nav-link active" id="ilgi-tab" data-bs-toggle="tab" data-bs-target="#ilgi" type="button">İlgi Alanları</button></li>
-                            <li class="nav-item" role="presentation"><button class="nav-link" id="hizmet-tab" data-bs-toggle="tab" data-bs-target="#hizmet" type="button">Hizmetler</button></li>
-                            <li class="nav-item" role="presentation"><button class="nav-link" id="sert-tab" data-bs-toggle="tab" data-bs-target="#sert" type="button">Sertifikalar</button></li>
-                            <li class="nav-item" role="presentation"><button class="nav-link" id="iletisim-tab" data-bs-toggle="tab" data-bs-target="#iletisim" type="button">İletişim</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="ilgi-tab"
+                                    data-bs-toggle="tab" data-bs-target="#ilgi" type="button">İlgi Alanları</button>
+                            </li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="hizmet-tab"
+                                    data-bs-toggle="tab" data-bs-target="#hizmet" type="button">Hizmetler</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="sert-tab"
+                                    data-bs-toggle="tab" data-bs-target="#sert" type="button">Sertifikalar</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="iletisim-tab"
+                                    data-bs-toggle="tab" data-bs-target="#iletisim" type="button">İletişim</button></li>
                         </ul>
                         <div class="tab-content" id="profileTabContent">
                             <div class="tab-pane fade show active" id="ilgi" role="tabpanel">
                                 <h5 class="fw-bold mb-3">Çalışılan Konular</h5>
                                 <div>
-                                    <span class="tag">Anksiyete / Kaygı Bozuklukları</span><span class="tag">Depresyon</span><span class="tag">Panik Atak</span><span class="tag">Obsesif-Kompulsif Bozukluk</span><span class="tag">Yaygın Anksiyete Bozukluğu</span><span class="tag">Sosyal Fobi</span><span class="tag">Agorafobi</span><span class="tag">Özgül Fobi</span><span class="tag">Fobiler</span><span class="tag">Travma</span><span class="tag">Travma Sonrası Stres Bozukluğu</span><span class="tag">Yas (Matem)</span><span class="tag">Boşanma Travması</span><span class="tag">Şiddet ve İstismar</span><span class="tag">Kişilik Bozuklukları</span><span class="tag">Narsistik Kişilik Bozukluğu</span><span class="tag">Kişilerarası İlişkilerde Bozukluklar</span><span class="tag">İlişki Problemleri</span><span class="tag">Bağlanma Problemleri</span><span class="tag">Özgüven Sorunu</span><span class="tag">Dikkat Eksikliği ve Hiperaktivite</span><span class="tag">Dikkat Dağınıklığı</span><span class="tag">Öğrenme Güçlüğü</span><span class="tag">Sınav Kaygısı</span><span class="tag">Performans Kaygısı</span><span class="tag">Okul Başarısızlığı</span><span class="tag">Okula Uyum Sorunları</span><span class="tag">Aile İçi İletişim Sorunları</span><span class="tag">Kardeş Kıskançlığı</span><span class="tag">Ergenlik Bunalımı</span><span class="tag">Akran Zorbalığı</span><span class="tag">Çocuk ve Ergen Psikolojisi Problemleri</span><span class="tag">Çocuklarda Yeme Problemleri</span><span class="tag">Çocuklarda Uyku Problemleri</span><span class="tag">Çocuklarda Öfke Problemi</span><span class="tag">Ağlama ve Öfke Nöbetleri</span><span class="tag">Tırnak Yeme</span><span class="tag">Gelişim Bozuklukları</span><span class="tag">Yeme Bozuklukları</span><span class="tag">Anoreksiya</span><span class="tag">Obezite</span><span class="tag">Kilo Problemi</span><span class="tag">Lohusalık Sendromu</span><span class="tag">Uyku Bozuklukları</span><span class="tag">Somatizasyon Bozukluğu</span><span class="tag">Hipokondriazis</span><span class="tag">Vücut (Beden) Disformik Bozukluğu</span><span class="tag">Baş Dönmeleri</span><span class="tag">Unutkanlık</span><span class="tag">Motivasyon Eksikliği</span><span class="tag">Kronik Mutsuzluk</span><span class="tag">Kronik Erteleme Davranışı</span><span class="tag">Tükenmişlik Sendromu</span><span class="tag">Mobbing</span><span class="tag">İş ve Çalışan Psikolojik Problemleri</span><span class="tag">Sosyal Uyum Problemleri</span><span class="tag">Çekingenlik</span><span class="tag">Öfke</span><span class="tag">Saldırganlık</span><span class="tag">İnatlaşma</span><span class="tag">Kıskançlık</span><span class="tag">Evlenme Korkusu</span><span class="tag">Kendine Zarar Verme</span><span class="tag">Madde Kullanımıyla İlişkili Bozukluklar</span><span class="tag">İlaç Bağımlılığı</span><span class="tag">Alkol Bağımlılığı</span><span class="tag">Sigara Bağımlılığı</span><span class="tag">Oyun Bağımlılığı</span><span class="tag">İnternet Bağımlılığı</span><span class="tag">Telefon Bağımlılığı</span><span class="tag">Sosyal Medya Bağımlılığı</span><span class="tag">Alışveriş Bağımlılığı</span><span class="tag">Psikotik Bozukluklar</span><span class="tag">Distimik Bozukluk (Kronik Depresyon)</span><span class="tag">Majör Depresif Bozukluk</span><span class="tag">Uyum Bozuklukları</span><span class="tag">Davranış Bozuklukları</span><span class="tag">Yaşlılık Depresyonu</span><span class="tag">Saç ve Kıl Koparma Hastalığı (Trikotillomani)</span>
+                                    <span class="tag">Anksiyete / Kaygı Bozuklukları</span><span
+                                        class="tag">Depresyon</span><span class="tag">Panik Atak</span><span
+                                        class="tag">Obsesif-Kompulsif Bozukluk</span><span class="tag">Yaygın Anksiyete
+                                        Bozukluğu</span><span class="tag">Sosyal Fobi</span><span
+                                        class="tag">Agorafobi</span><span class="tag">Özgül Fobi</span><span
+                                        class="tag">Fobiler</span><span class="tag">Travma</span><span
+                                        class="tag">Travma Sonrası Stres Bozukluğu</span><span class="tag">Yas
+                                        (Matem)</span><span class="tag">Boşanma Travması</span><span class="tag">Şiddet
+                                        ve İstismar</span><span class="tag">Kişilik Bozuklukları</span><span
+                                        class="tag">Narsistik Kişilik Bozukluğu</span><span class="tag">Kişilerarası
+                                        İlişkilerde Bozukluklar</span><span class="tag">İlişki Problemleri</span><span
+                                        class="tag">Bağlanma Problemleri</span><span class="tag">Özgüven
+                                        Sorunu</span><span class="tag">Dikkat Eksikliği ve Hiperaktivite</span><span
+                                        class="tag">Dikkat Dağınıklığı</span><span class="tag">Öğrenme
+                                        Güçlüğü</span><span class="tag">Sınav Kaygısı</span><span class="tag">Performans
+                                        Kaygısı</span><span class="tag">Okul Başarısızlığı</span><span class="tag">Okula
+                                        Uyum Sorunları</span><span class="tag">Aile İçi İletişim Sorunları</span><span
+                                        class="tag">Kardeş Kıskançlığı</span><span class="tag">Ergenlik
+                                        Bunalımı</span><span class="tag">Akran Zorbalığı</span><span class="tag">Çocuk
+                                        ve Ergen Psikolojisi Problemleri</span><span class="tag">Çocuklarda Yeme
+                                        Problemleri</span><span class="tag">Çocuklarda Uyku Problemleri</span><span
+                                        class="tag">Çocuklarda Öfke Problemi</span><span class="tag">Ağlama ve Öfke
+                                        Nöbetleri</span><span class="tag">Tırnak Yeme</span><span class="tag">Gelişim
+                                        Bozuklukları</span><span class="tag">Yeme Bozuklukları</span><span
+                                        class="tag">Anoreksiya</span><span class="tag">Obezite</span><span
+                                        class="tag">Kilo Problemi</span><span class="tag">Lohusalık Sendromu</span><span
+                                        class="tag">Uyku Bozuklukları</span><span class="tag">Somatizasyon
+                                        Bozukluğu</span><span class="tag">Hipokondriazis</span><span class="tag">Vücut
+                                        (Beden) Disformik Bozukluğu</span><span class="tag">Baş Dönmeleri</span><span
+                                        class="tag">Unutkanlık</span><span class="tag">Motivasyon Eksikliği</span><span
+                                        class="tag">Kronik Mutsuzluk</span><span class="tag">Kronik Erteleme
+                                        Davranışı</span><span class="tag">Tükenmişlik Sendromu</span><span
+                                        class="tag">Mobbing</span><span class="tag">İş ve Çalışan Psikolojik
+                                        Problemleri</span><span class="tag">Sosyal Uyum Problemleri</span><span
+                                        class="tag">Çekingenlik</span><span class="tag">Öfke</span><span
+                                        class="tag">Saldırganlık</span><span class="tag">İnatlaşma</span><span
+                                        class="tag">Kıskançlık</span><span class="tag">Evlenme Korkusu</span><span
+                                        class="tag">Kendine Zarar Verme</span><span class="tag">Madde Kullanımıyla
+                                        İlişkili Bozukluklar</span><span class="tag">İlaç Bağımlılığı</span><span
+                                        class="tag">Alkol Bağımlılığı</span><span class="tag">Sigara
+                                        Bağımlılığı</span><span class="tag">Oyun Bağımlılığı</span><span
+                                        class="tag">İnternet Bağımlılığı</span><span class="tag">Telefon
+                                        Bağımlılığı</span><span class="tag">Sosyal Medya Bağımlılığı</span><span
+                                        class="tag">Alışveriş Bağımlılığı</span><span class="tag">Psikotik
+                                        Bozukluklar</span><span class="tag">Distimik Bozukluk (Kronik
+                                        Depresyon)</span><span class="tag">Majör Depresif Bozukluk</span><span
+                                        class="tag">Uyum Bozuklukları</span><span class="tag">Davranış
+                                        Bozuklukları</span><span class="tag">Yaşlılık Depresyonu</span><span
+                                        class="tag">Saç ve Kıl Koparma Hastalığı (Trikotillomani)</span>
                                 </div>
                             </div>
                             <div class="tab-pane fade" id="hizmet" role="tabpanel">
@@ -195,7 +361,8 @@
                                         <div class="service-item">Sistemik Psikoterapi</div>
                                         <div class="service-item">Psikoterapi</div>
                                         <div class="service-item">Yetişkin Terapisi</div>
-                                        <div class="service-item">Oyun Terapisi (Bilişsel Davranışçı Oyun Terapisi)</div>
+                                        <div class="service-item">Oyun Terapisi (Bilişsel Davranışçı Oyun Terapisi)
+                                        </div>
                                         <div class="service-item">Masal Terapi</div>
                                         <div class="service-item">Sanat Terapisi</div>
                                         <div class="service-item">Yas Terapisi</div>
@@ -208,9 +375,11 @@
                                         <div class="service-item">Stres Yönetimi</div>
                                         <div class="service-item">Psikolojik Esneklik</div>
                                         <div class="service-item">Psikolojik Sağlamlık Programı</div>
-                                        <div class="service-item">Çocuk ve Ergenler İçin Psikolojik Sağlamlık Programı</div>
+                                        <div class="service-item">Çocuk ve Ergenler İçin Psikolojik Sağlamlık Programı
+                                        </div>
                                         <div class="service-item">Kişisel Gelişim Danışmanlığı</div>
-                                        <div class="service-item">Kurumsal Psikolojik Danışmanlık / Kurumsal Danışmanlık</div>
+                                        <div class="service-item">Kurumsal Psikolojik Danışmanlık / Kurumsal Danışmanlık
+                                        </div>
                                         <div class="service-item">Spor ve Egzersiz Psikolojisi</div>
                                         <div class="service-item">Öğrenci Koçluğu</div>
                                         <div class="service-item">Anne-Baba Eğitimi ve Danışmanlığı</div>
@@ -227,7 +396,8 @@
                                         <div class="service-item">Beck Anksiyete Ölçeği Değerlendirme</div>
                                         <div class="service-item">Beck Depresyon Ölçeği</div>
                                         <div class="service-item">Süreklilik Anksiyete Ölçeği</div>
-                                        <div class="service-item">Yale-Brown Obsesyon Kompulsiyon Derecelendirme Ölçeği</div>
+                                        <div class="service-item">Yale-Brown Obsesyon Kompulsiyon Derecelendirme Ölçeği
+                                        </div>
                                         <div class="service-item">WISC-4 / WISC-IV Zeka Testi</div>
                                         <div class="service-item">Good Enough - Harris Bir İnsan Çiz Testi</div>
                                         <div class="service-item">Good Enough Zeka Testi</div>
@@ -239,8 +409,10 @@
                                         <div class="service-item">Burdon Dikkat Testi</div>
                                         <div class="service-item">Frankfurter Dikkat Testi</div>
                                         <div class="service-item">D2 Dikkat Testi</div>
-                                        <div class="service-item">ADHD (Dikkat Eksikliği - Hiperaktivite Bozukluğu) Testi</div>
-                                        <div class="service-item">Denver II Gelişimsel Tarama Envanteri / Denver Gelişim Tarama Testi</div>
+                                        <div class="service-item">ADHD (Dikkat Eksikliği - Hiperaktivite Bozukluğu)
+                                            Testi</div>
+                                        <div class="service-item">Denver II Gelişimsel Tarama Envanteri / Denver Gelişim
+                                            Tarama Testi</div>
                                         <div class="service-item">AGTE - Ankara Gelişim Tarama Envanteri</div>
                                         <div class="service-item">Çocuk Gelişim Testi</div>
                                         <div class="service-item">Metropolitan Okul Olgunluğu Testi</div>
@@ -255,33 +427,114 @@
                             </div>
                             <div class="tab-pane fade" id="sert" role="tabpanel">
                                 <h5 class="fw-bold mb-3">Sertifikalar</h5>
-                                <p class="text-muted small mb-4">Aşağıdaki sertifikalar uzmanın kişisel web sitesinden alınmıştır. Büyütmek için bir görsele tıklayın.</p>
+                                <p class="text-muted small mb-4">Aşağıdaki sertifikalar uzmanın kişisel web sitesinden
+                                    alınmıştır. Büyütmek için bir görsele tıklayın.</p>
                                 <div class="row g-3">
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/30c68776/30c68776-8d7f-47ab-90d6-d20a1c51b1b8_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/30c68776/30c68776-8d7f-47ab-90d6-d20a1c51b1b8_large.jpg?w=300&h=300" alt="Sertifika 1"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/48dc997c/48dc997c-7143-4323-a32a-9fbe37a8369b_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/48dc997c/48dc997c-7143-4323-a32a-9fbe37a8369b_large.jpg?w=300&h=300" alt="Sertifika 2"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/cca1328f/cca1328f-2d60-432f-b3f2-3003357b77f8_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/cca1328f/cca1328f-2d60-432f-b3f2-3003357b77f8_large.jpg?w=300&h=300" alt="Sertifika 3"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/6a0e6605/6a0e6605-b4c8-4e28-bbd6-94835b1eea14_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/6a0e6605/6a0e6605-b4c8-4e28-bbd6-94835b1eea14_large.jpg?w=300&h=300" alt="Sertifika 4"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/69972ab5/69972ab5-1cd1-4a06-9326-6fb35d12b10a_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/69972ab5/69972ab5-1cd1-4a06-9326-6fb35d12b10a_large.jpg?w=300&h=300" alt="Sertifika 5"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/07b72681/07b72681-4de3-4eb7-87ba-1e677e2ddf37_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/07b72681/07b72681-4de3-4eb7-87ba-1e677e2ddf37_large.jpg?w=300&h=300" alt="Sertifika 6"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/c98fffdd/c98fffdd-f1b7-4e9a-9e35-4e9e95e7ca6a_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/c98fffdd/c98fffdd-f1b7-4e9a-9e35-4e9e95e7ca6a_large.jpg?w=300&h=300" alt="Sertifika 7"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/391ff6c6/391ff6c6-274e-4bc3-8ce4-7b0f46accf59_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/391ff6c6/391ff6c6-274e-4bc3-8ce4-7b0f46accf59_large.jpg?w=300&h=300" alt="Sertifika 8"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/0f2ddac6/0f2ddac6-8f1e-4056-8110-252b09a4eeea_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/0f2ddac6/0f2ddac6-8f1e-4056-8110-252b09a4eeea_large.jpg?w=300&h=300" alt="Sertifika 9"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/3a02c2ad/3a02c2ad-97da-41cb-857f-1e697e6abf4b_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/3a02c2ad/3a02c2ad-97da-41cb-857f-1e697e6abf4b_large.jpg?w=300&h=300" alt="Sertifika 10"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/6316385d/6316385d-2871-43a0-a842-8f5c463aaff5_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/6316385d/6316385d-2871-43a0-a842-8f5c463aaff5_large.jpg?w=300&h=300" alt="Sertifika 11"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/1594beb5/1594beb5-b9f6-4520-98d1-0fae4e44e3ff_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/1594beb5/1594beb5-b9f6-4520-98d1-0fae4e44e3ff_large.jpg?w=300&h=300" alt="Sertifika 12"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/51106ffd/51106ffd-3bdd-4ab4-8746-0aed19e68f68_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/51106ffd/51106ffd-3bdd-4ab4-8746-0aed19e68f68_large.jpg?w=300&h=300" alt="Sertifika 13"></a></div>
-                                    <div class="col-6 col-md-4 col-lg-3"><a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/3373fa70/3373fa70-1a78-4ee5-bc97-ad251fa65460_large.jpg" target="_blank" rel="noopener"><img class="cert-img" src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/3373fa70/3373fa70-1a78-4ee5-bc97-ad251fa65460_large.jpg?w=300&h=300" alt="Sertifika 14"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/30c68776/30c68776-8d7f-47ab-90d6-d20a1c51b1b8_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/30c68776/30c68776-8d7f-47ab-90d6-d20a1c51b1b8_large.jpg?w=300&h=300"
+                                                alt="Sertifika 1"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/48dc997c/48dc997c-7143-4323-a32a-9fbe37a8369b_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/48dc997c/48dc997c-7143-4323-a32a-9fbe37a8369b_large.jpg?w=300&h=300"
+                                                alt="Sertifika 2"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/cca1328f/cca1328f-2d60-432f-b3f2-3003357b77f8_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/cca1328f/cca1328f-2d60-432f-b3f2-3003357b77f8_large.jpg?w=300&h=300"
+                                                alt="Sertifika 3"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/6a0e6605/6a0e6605-b4c8-4e28-bbd6-94835b1eea14_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/6a0e6605/6a0e6605-b4c8-4e28-bbd6-94835b1eea14_large.jpg?w=300&h=300"
+                                                alt="Sertifika 4"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/69972ab5/69972ab5-1cd1-4a06-9326-6fb35d12b10a_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/69972ab5/69972ab5-1cd1-4a06-9326-6fb35d12b10a_large.jpg?w=300&h=300"
+                                                alt="Sertifika 5"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/07b72681/07b72681-4de3-4eb7-87ba-1e677e2ddf37_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/07b72681/07b72681-4de3-4eb7-87ba-1e677e2ddf37_large.jpg?w=300&h=300"
+                                                alt="Sertifika 6"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/c98fffdd/c98fffdd-f1b7-4e9a-9e35-4e9e95e7ca6a_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/c98fffdd/c98fffdd-f1b7-4e9a-9e35-4e9e95e7ca6a_large.jpg?w=300&h=300"
+                                                alt="Sertifika 7"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/391ff6c6/391ff6c6-274e-4bc3-8ce4-7b0f46accf59_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/391ff6c6/391ff6c6-274e-4bc3-8ce4-7b0f46accf59_large.jpg?w=300&h=300"
+                                                alt="Sertifika 8"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/0f2ddac6/0f2ddac6-8f1e-4056-8110-252b09a4eeea_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/0f2ddac6/0f2ddac6-8f1e-4056-8110-252b09a4eeea_large.jpg?w=300&h=300"
+                                                alt="Sertifika 9"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/3a02c2ad/3a02c2ad-97da-41cb-857f-1e697e6abf4b_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/3a02c2ad/3a02c2ad-97da-41cb-857f-1e697e6abf4b_large.jpg?w=300&h=300"
+                                                alt="Sertifika 10"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/6316385d/6316385d-2871-43a0-a842-8f5c463aaff5_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/6316385d/6316385d-2871-43a0-a842-8f5c463aaff5_large.jpg?w=300&h=300"
+                                                alt="Sertifika 11"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/1594beb5/1594beb5-b9f6-4520-98d1-0fae4e44e3ff_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/1594beb5/1594beb5-b9f6-4520-98d1-0fae4e44e3ff_large.jpg?w=300&h=300"
+                                                alt="Sertifika 12"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/51106ffd/51106ffd-3bdd-4ab4-8746-0aed19e68f68_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/51106ffd/51106ffd-3bdd-4ab4-8746-0aed19e68f68_large.jpg?w=300&h=300"
+                                                alt="Sertifika 13"></a></div>
+                                    <div class="col-6 col-md-4 col-lg-3"><a
+                                            href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/3373fa70/3373fa70-1a78-4ee5-bc97-ad251fa65460_large.jpg"
+                                            target="_blank" rel="noopener"><img class="cert-img"
+                                                src="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/3373fa70/3373fa70-1a78-4ee5-bc97-ad251fa65460_large.jpg?w=300&h=300"
+                                                alt="Sertifika 14"></a></div>
                                 </div>
                             </div>
                             <div class="tab-pane fade" id="iletisim" role="tabpanel">
                                 <h5 class="fw-bold mb-3">İletişim Bilgileri</h5>
-                                <div class="info-row"><i class="fas fa-map-marker-alt"></i><div><strong>Adres</strong><br><span class="text-muted">Çam Hotel, 06000 Ankara, Türkiye</span></div></div>
-                                <div class="info-row"><i class="fas fa-phone"></i><div><strong>Randevu</strong><br><a href="tel:+908503330388" class="text-decoration-none">+90 850 333 03 88</a></div></div>
-                                <div class="info-row"><i class="fas fa-mobile-alt"></i><div><strong>İletişim</strong><br><a href="tel:+905449840484" class="text-decoration-none">+90 544 984 04 84</a></div></div>
-                                <div class="info-row"><i class="fas fa-calendar-check"></i><div><strong>Online Randevu</strong><br><a href="https://www.doktortakvimi.com/selma-ogulturk/psikoloji/ankara" target="_blank" rel="noopener" class="text-decoration-none">doktortakvimi.com/selma-ogulturk</a></div></div>
-                                <div class="info-row"><i class="fas fa-globe"></i><div><strong>Kişisel Web Sitesi</strong><br><a href="https://www.uzmanpsikologselmaogulturk.com/" target="_blank" rel="noopener" class="text-decoration-none">uzmanpsikologselmaogulturk.com</a></div></div>
-                                <div class="info-row"><i class="fas fa-clock"></i><div><strong>Online Danışmanlık</strong><br><span class="text-muted">Online seanslar için randevu alınabilir.</span></div></div>
-                                <p class="text-muted small mt-3 mb-0">Harita: <a href="https://www.google.com/maps?q=39.9333649,32.8597412" target="_blank" rel="noopener">Konumu görüntüle</a></p>
+                                <div class="info-row"><i class="fas fa-map-marker-alt"></i>
+                                    <div><strong>Adres</strong><br><span class="text-muted">Çam Hotel, 06000 Ankara,
+                                            Türkiye</span></div>
+                                </div>
+                                <div class="info-row"><i class="fas fa-phone"></i>
+                                    <div><strong>Randevu</strong><br><a href="tel:+908503330388"
+                                            class="text-decoration-none">+90 850 333 03 88</a></div>
+                                </div>
+                                <div class="info-row"><i class="fas fa-mobile-alt"></i>
+                                    <div><strong>İletişim</strong><br><a href="tel:+905449840484"
+                                            class="text-decoration-none">+90 544 984 04 84</a></div>
+                                </div>
+                                <div class="info-row"><i class="fas fa-calendar-check"></i>
+                                    <div><strong>Online Randevu</strong><br><a
+                                            href="https://www.doktortakvimi.com/selma-ogulturk/psikoloji/ankara"
+                                            target="_blank" rel="noopener"
+                                            class="text-decoration-none">doktortakvimi.com/selma-ogulturk</a></div>
+                                </div>
+                                <div class="info-row"><i class="fas fa-globe"></i>
+                                    <div><strong>Kişisel Web Sitesi</strong><br><a
+                                            href="https://www.uzmanpsikologselmaogulturk.com/" target="_blank"
+                                            rel="noopener"
+                                            class="text-decoration-none">uzmanpsikologselmaogulturk.com</a></div>
+                                </div>
+                                <div class="info-row"><i class="fas fa-clock"></i>
+                                    <div><strong>Online Danışmanlık</strong><br><span class="text-muted">Online seanslar
+                                            için randevu alınabilir.</span></div>
+                                </div>
+                                <p class="text-muted small mt-3 mb-0">Harita: <a
+                                        href="https://www.google.com/maps?q=39.9333649,32.8597412" target="_blank"
+                                        rel="noopener">Konumu görüntüle</a></p>
                             </div>
                         </div>
                     </div>
@@ -289,10 +542,14 @@
                     <!-- Gallery -->
                     <div class="info-card">
                         <h5 class="fw-bold mb-3"><i class="fas fa-images me-2" style="color:#667eea;"></i>Galeri</h5>
-                        <a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/photos/48433c6a/48433c6a-8574-44c0-91dc-d3f7afa3c074_large.jpg" target="_blank" rel="noopener">
-                            <img src="assets/images/psychologists/selma-ogulturk-office.jpg" alt="Selma Oğultürk - çalışma ortamı" class="gallery-img">
+                        <a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/photos/48433c6a/48433c6a-8574-44c0-91dc-d3f7afa3c074_large.jpg"
+                            target="_blank" rel="noopener">
+                            <img src="assets/images/psychologists/selma-ogulturk-office.jpg"
+                                alt="Selma Oğultürk - çalışma ortamı" class="gallery-img">
                         </a>
-                        <p class="text-muted small mt-2 mb-0">Son güncelleme: 23.06.2026 &bull; Kaynak: <a href="https://www.uzmanpsikologselmaogulturk.com/" target="_blank" rel="noopener">uzmanpsikologselmaogulturk.com</a></p>
+                        <p class="text-muted small mt-2 mb-0">Son güncelleme: 23.06.2026 &bull; Kaynak: <a
+                                href="https://www.uzmanpsikologselmaogulturk.com/" target="_blank"
+                                rel="noopener">uzmanpsikologselmaogulturk.com</a></p>
                     </div>
                 </div>
             </div>
@@ -304,31 +561,42 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;"><i class="fas fa-brain me-2"></i>OGULTURK A.Ş.</h5>
-                    <p class="small mb-0">MMPI-2 psikolojik değerlendirme sistemi ile bireylerin kişisel ve toplumsal uyumlarını objektif olarak değerlendiriyoruz.</p>
+                    <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;"><i
+                            class="fas fa-brain me-2"></i>OGULTURK A.Ş.</h5>
+                    <p class="small mb-0">MMPI-2 psikolojik değerlendirme sistemi ile bireylerin kişisel ve toplumsal
+                        uyumlarını objektif olarak değerlendiriyoruz.</p>
                 </div>
                 <div class="col-md-2">
                     <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;">Menü</h5>
                     <ul class="list-unstyled small">
-                        <li style="margin-bottom:0.5rem;"><a href="index.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Ana Sayfa</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="hakkimizda.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Hakkımızda</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="psikologlarimiz.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Psikologlarımız</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="testebasla.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Teste Başla</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="admin/login.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Psikolog Girişi</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="index.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Ana Sayfa</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="hakkimizda.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Hakkımızda</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="psikologlarimiz.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Psikologlarımız</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="testebasla.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Teste Başla</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="admin/login.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Psikolog Girişi</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
                     <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;">Yasal</h5>
                     <ul class="list-unstyled small">
-                        <li style="margin-bottom:0.5rem;"><a href="gizlilik.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Gizlilik Politikası</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="kullanim.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Kullanım Koşulları</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="kvkk-consent.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">KVKK Aydınlatma Metni</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="gizlilik.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Gizlilik Politikası</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="kullanim.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Kullanım Koşulları</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="kvkk-consent.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">KVKK Aydınlatma Metni</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
                     <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;">İletişim</h5>
                     <ul class="list-unstyled small">
-                        <li style="margin-bottom:0.5rem;"><i class="fas fa-envelope me-2"></i>ogulturkselma@gmail.com</li>
+                        <li style="margin-bottom:0.5rem;"><i
+                                class="fas fa-envelope me-2"></i>uzmanklinikpsikolog@selmaogulturk.com</li>
                         <li style="margin-bottom:0.5rem;"><i class="fas fa-map-marker-alt me-2"></i>Ankara, Türkiye</li>
                     </ul>
                 </div>
@@ -340,4 +608,5 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

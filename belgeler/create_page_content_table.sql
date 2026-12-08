@@ -57,7 +57,7 @@ INSERT INTO page_content (page_key, page_title, page_subtitle, page_body) VALUES
 </ul>
 
 <h4>7. İletişim</h4>
-<p>KVKK kapsamındaki haklarınızı kullanmak veya sorularınızı iletmek için <strong>ogulturkselma@gmail.com</strong> adresine e-posta gönderebilirsiniz.</p>'),
+<p>KVKK kapsamındaki haklarınızı kullanmak veya sorularınızı iletmek için <strong>uzmanklinikpsikolog@selmaogulturk.com</strong> adresine e-posta gönderebilirsiniz.</p>'),
 
 ('kullanim', 'Kullanım Koşulları', 'MMPI psikolojik test sistemini kullanırken uymanız gereken kurallar',
 '<h4>1. Hizmetin Kapsamı</h4>
@@ -86,7 +86,7 @@ INSERT INTO page_content (page_key, page_title, page_subtitle, page_body) VALUES
 <p>Bu kullanım koşulları önceden haber verilmeksizin değiştirilebilir. Değişiklikler, web sitesinde yayınlandığı tarihte yürürlüğe girer. Kullanıcıların güncel koşulları takip etmesi önerilir.</p>
 
 <h4>7. İletişim</h4>
-<p>Kullanım koşulları ile ilgili sorularınız için <strong>ogulturkselma@gmail.com</strong> adresine e-posta gönderebilirsiniz.</p>'),
+<p>Kullanım koşulları ile ilgili sorularınız için <strong>uzmanklinikpsikolog@selmaogulturk.com</strong> adresine e-posta gönderebilirsiniz.</p>'),
 
 ('hakkimizda', 'Hakkımızda', 'OGULTURK A.Ş. ve MMPI Psikolojik Değerlendirme Sistemi',
 '<div class="row justify-content-center mb-5">

@@ -3,9 +3,9 @@ let currentSettings = {};
 let hasUnsavedChanges = false;
 
 // Varsayılan ayarlar
-    const defaultSettings = {
-        kvkkTitle: 'KVKK ve Onam Metni',
-        kvkkText: `<h4 class="text-center mb-4">MİNNESOTA ÇOK YÖNLÜ KİŞİLİK ENVANTERİ (MMPI) TESTİ</h4>
+const defaultSettings = {
+    kvkkTitle: 'KVKK ve Onam Metni',
+    kvkkText: `<h4 class="text-center mb-4">MİNNESOTA ÇOK YÖNLÜ KİŞİLİK ENVANTERİ (MMPI) TESTİ</h4>
 <h5 class="text-center mb-4">KİŞİSEL VERİLERİN KORUNMASI KANUNU HAKKINDA AÇIKLAMALAR VE MUVAFAKATNAME</h5>
 
 <h6><strong>1. BİLGİLENDİRME</strong></h6>
@@ -77,7 +77,7 @@ let hasUnsavedChanges = false;
 
 <h6><strong>Kişisel Verileriniz ile İlgili Başvurularınız</strong></h6>
 <p>Yazılı olarak yapmak istediğiniz başvurularınızı, gerekli belgeleri ekleyerek veri sorumlusu olarak Şirketimizin Yenice, Soğuksu Caddesi no:68, 06890 Kızılcahamam/ANKARA adresine verebilir, başvuru formuna Şirketimizin ilgili biriminden erişebilirsiniz.</p>
-<p>E-posta yoluyla yapmak istediğiniz başvurularınızı ogulturkselma@gmail.com adresine yapabilirsiniz.</p>
+<p>E-posta yoluyla yapmak istediğiniz başvurularınızı uzmanklinikpsikolog@selmaogulturk.com adresine yapabilirsiniz.</p>
 
 <h6><strong>Araştırmayla İlgili Bilgiler:</strong></h6>
 <p><strong>Araştırmanın Nedeni:</strong> Riskleri önlemek ve daha kaliteli hizmet sağlamak.</p>
@@ -93,14 +93,14 @@ let hasUnsavedChanges = false;
 };
 
 // Sayfa yüklendiğinde çalıştır
-document.addEventListener('DOMContentLoaded', async function() {
+document.addEventListener('DOMContentLoaded', async function () {
     // Kimlik doğrulamasını kontrol et
     const isAuthenticated = await checkAuthentication();
     if (!isAuthenticated) return;
-    
+
     // KVKK ayarlarını yükle
     await loadKvkkSettings();
-    
+
     // KVKK butonlarının olay dinleyicilerini ayarla
     setupKvkkEventListeners();
 });
@@ -122,95 +122,95 @@ async function checkAuthentication() {
 }
 
 // KVKK ayarlarını yükle
-    async function loadKvkkSettings() {
-        try {
-            const { data, error } = await PG_API
+async function loadKvkkSettings() {
+    try {
+        const { data, error } = await PG_API
             .from('kvkk')
             .select('*')
             .limit(1);
-            
-            if (error) {
-                console.error('KVKK ayarları yüklenirken hata:', error);
-                showAlert('KVKK ayarları yüklenirken hata oluştu!', 'danger');
-                return;
-            }
-            
-            if (data && data.length > 0) {
-                document.getElementById('kvkkTitle').value = data[0].kvkk_title || defaultSettings.kvkkTitle;
-                const editor = document.getElementById('kvkkEditor');
-                if (editor) {
-                    editor.innerHTML = data[0].kvkk_text || defaultSettings.kvkkText;
-                }
-            } else {
-                // Varsayılan KVKK ayarlarını yükle
-                document.getElementById('kvkkTitle').value = defaultSettings.kvkkTitle;
-                const editor = document.getElementById('kvkkEditor');
-                if (editor) {
-                    editor.innerHTML = defaultSettings.kvkkText;
-                }
-            }
-            
-        } catch (error) {
+
+        if (error) {
             console.error('KVKK ayarları yüklenirken hata:', error);
             showAlert('KVKK ayarları yüklenirken hata oluştu!', 'danger');
+            return;
         }
-    }
 
-// KVKK ayarlarını kaydet
-    async function saveKvkkSettings() {
-        try {
-            const kvkkTitle = document.getElementById('kvkkTitle').value;
+        if (data && data.length > 0) {
+            document.getElementById('kvkkTitle').value = data[0].kvkk_title || defaultSettings.kvkkTitle;
             const editor = document.getElementById('kvkkEditor');
-            const sourceTa = document.getElementById('kvkkSource');
-            const kvkkText = sourceTa ? sourceTa.value : (editor ? editor.innerHTML : '');
-            
-            const { error } = await PG_API
-                .from('kvkk')
-                .upsert({
-                    id: 1,
-                    kvkk_title: kvkkTitle,
-                    kvkk_text: kvkkText
-                });
-            
-            if (error) {
-                throw error;
+            if (editor) {
+                editor.innerHTML = data[0].kvkk_text || defaultSettings.kvkkText;
             }
-            
-            showAlert('KVKK ayarları başarıyla kaydedildi!', 'success');
-            
-        } catch (error) {
-            console.error('KVKK ayarları kaydedilirken hata:', error);
-            showAlert('KVKK ayarları kaydedilirken hata oluştu!', 'danger');
-        }
-    }
-
-// KVKK ayarlarını sıfırla
-    function resetKvkkSettings() {
-        if (confirm('KVKK ayarlarını varsayılan değerlere sıfırlamak istediğinizden emin misiniz?')) {
+        } else {
+            // Varsayılan KVKK ayarlarını yükle
             document.getElementById('kvkkTitle').value = defaultSettings.kvkkTitle;
             const editor = document.getElementById('kvkkEditor');
-            const sourceTa = document.getElementById('kvkkSource');
-            if (sourceTa) {
-                sourceTa.value = defaultSettings.kvkkText;
-            } else if (editor) {
+            if (editor) {
                 editor.innerHTML = defaultSettings.kvkkText;
             }
-            showToast('KVKK ayarları varsayılan değerlere sıfırlandı!', 'success');
         }
+
+    } catch (error) {
+        console.error('KVKK ayarları yüklenirken hata:', error);
+        showAlert('KVKK ayarları yüklenirken hata oluştu!', 'danger');
     }
+}
+
+// KVKK ayarlarını kaydet
+async function saveKvkkSettings() {
+    try {
+        const kvkkTitle = document.getElementById('kvkkTitle').value;
+        const editor = document.getElementById('kvkkEditor');
+        const sourceTa = document.getElementById('kvkkSource');
+        const kvkkText = sourceTa ? sourceTa.value : (editor ? editor.innerHTML : '');
+
+        const { error } = await PG_API
+            .from('kvkk')
+            .upsert({
+                id: 1,
+                kvkk_title: kvkkTitle,
+                kvkk_text: kvkkText
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        showAlert('KVKK ayarları başarıyla kaydedildi!', 'success');
+
+    } catch (error) {
+        console.error('KVKK ayarları kaydedilirken hata:', error);
+        showAlert('KVKK ayarları kaydedilirken hata oluştu!', 'danger');
+    }
+}
+
+// KVKK ayarlarını sıfırla
+function resetKvkkSettings() {
+    if (confirm('KVKK ayarlarını varsayılan değerlere sıfırlamak istediğinizden emin misiniz?')) {
+        document.getElementById('kvkkTitle').value = defaultSettings.kvkkTitle;
+        const editor = document.getElementById('kvkkEditor');
+        const sourceTa = document.getElementById('kvkkSource');
+        if (sourceTa) {
+            sourceTa.value = defaultSettings.kvkkText;
+        } else if (editor) {
+            editor.innerHTML = defaultSettings.kvkkText;
+        }
+        showToast('KVKK ayarları varsayılan değerlere sıfırlandı!', 'success');
+    }
+}
 
 
 
 // KVKK butonlarının olay dinleyicilerini ayarla
 function setupKvkkEventListeners() {
     // KVKK kaydet butonu
-    document.getElementById('saveKvkkBtn').addEventListener('click', function(e) {
+    document.getElementById('saveKvkkBtn').addEventListener('click', function (e) {
         e.preventDefault();
         saveKvkkSettings();
     });
-    
+
     // KVKK sıfırla butonu
-    document.getElementById('resetKvkkBtn').addEventListener('click', function(e) {
+    document.getElementById('resetKvkkBtn').addEventListener('click', function (e) {
         e.preventDefault();
         resetKvkkSettings();
     });
@@ -223,7 +223,7 @@ function setupKvkkEventListeners() {
 // Toast göster
 function showToast(message, type = 'success') {
     let toastElement, toastBodyElement;
-    
+
     if (type === 'success') {
         toastElement = document.getElementById('successToast');
         toastBodyElement = document.getElementById('successToastBody');
@@ -231,11 +231,11 @@ function showToast(message, type = 'success') {
         toastElement = document.getElementById('errorToast');
         toastBodyElement = document.getElementById('errorToastBody');
     }
-    
+
     if (toastBodyElement) {
         toastBodyElement.textContent = message;
     }
-    
+
     if (toastElement) {
         const toast = new bootstrap.Toast(toastElement, {
             autohide: true,

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,25 +11,116 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/js/pg-config.js"></script>
     <style>
-        .page-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 100px 0 50px; color: white; }
-        .page-header h1 { color: white; font-weight: 800; }
-        .section-title { font-size: 2rem; font-weight: 700; color: #2c3e50; margin-bottom: 1rem; }
-        .about-card { border: none; border-radius: 15px; padding: 2rem; background: white; box-shadow: 0 5px 20px rgba(0,0,0,0.05); height: 100%; transition: all 0.3s ease; }
-        .about-card:hover { transform: translateY(-5px); box-shadow: 0 12px 35px rgba(102,126,234,0.15); }
-        .about-icon { width: 60px; height: 60px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
-        .psych-card { border: none; border-radius: 18px; overflow: hidden; background: white; box-shadow: 0 8px 30px rgba(0,0,0,0.08); transition: all 0.3s ease; height: 100%; }
-        .psych-card:hover { transform: translateY(-6px); box-shadow: 0 18px 45px rgba(102,126,234,0.18); }
-        .psych-photo { width: 100%; height: 320px; object-fit: cover; object-position: center top; background: #eef1f7; }
-        .psych-badge { display: inline-block; background: #eef0ff; color: #667eea; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin: 0 6px 6px 0; }
-        .corp-highlight { background: white; border-radius: 18px; padding: 2.5rem; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
-        .corp-stat { text-align: center; padding: 1rem; }
-        .corp-stat .num { font-size: 1.8rem; font-weight: 800; color: #667eea; display: block; }
-        .corp-stat .lbl { color: #6c757d; font-size: 0.9rem; }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 100px 0 50px;
+            color: white;
+        }
+
+        .page-header h1 {
+            color: white;
+            font-weight: 800;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .about-card {
+            border: none;
+            border-radius: 15px;
+            padding: 2rem;
+            background: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.15);
+        }
+
+        .about-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .psych-card {
+            border: none;
+            border-radius: 18px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .psych-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 45px rgba(102, 126, 234, 0.18);
+        }
+
+        .psych-photo {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            object-position: center top;
+            background: #eef1f7;
+        }
+
+        .psych-badge {
+            display: inline-block;
+            background: #eef0ff;
+            color: #667eea;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 0 6px 6px 0;
+        }
+
+        .corp-highlight {
+            background: white;
+            border-radius: 18px;
+            padding: 2.5rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .corp-stat {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .corp-stat .num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #667eea;
+            display: block;
+        }
+
+        .corp-stat .lbl {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
     </style>
 </head>
+
 <body>
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top" style="background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);box-shadow:0 2px 20px rgba(0,0,0,0.08);">
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top"
+        style="background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);box-shadow:0 2px 20px rgba(0,0,0,0.08);">
         <div class="container">
             <a class="navbar-brand fw-bold" href="index.html" style="color:#667eea;">
                 <i class="fas fa-brain me-2"></i>OGULTURK
@@ -66,7 +158,9 @@
         <div class="container py-4" id="pageContent">
             <div class="row align-items-center g-4 mb-5">
                 <div class="col-lg-7">
-                    <span class="badge mb-3" style="background:#eef0ff;color:#667eea;font-size:0.9rem;padding:8px 14px;">Kurumsal Bilgi</span>
+                    <span class="badge mb-3"
+                        style="background:#eef0ff;color:#667eea;font-size:0.9rem;padding:8px 14px;">Kurumsal
+                        Bilgi</span>
                     <h2 class="section-title">OGULTURK A.Ş. Hakkında</h2>
                     <p class="text-muted" style="font-size:1.05rem; line-height:1.85;">
                         OGULTURK A.Ş., bireylerin kişisel ve toplumsal uyumlarını bilimsel ve objektif yöntemlerle
@@ -118,21 +212,24 @@
                     <div class="about-card">
                         <div class="about-icon"><i class="fas fa-bullseye"></i></div>
                         <h5 class="fw-bold mb-3">Hizmet Anlayışımız</h5>
-                        <p class="text-muted mb-0">Her danışanı kendi yaşam öyküsü, ihtiyaçları ve hedefleri içinde ele alır; bilimsel temelli, yapılandırılmış ve kişiye özel bir değerlendirme süreci sunarız.</p>
+                        <p class="text-muted mb-0">Her danışanı kendi yaşam öyküsü, ihtiyaçları ve hedefleri içinde ele
+                            alır; bilimsel temelli, yapılandırılmış ve kişiye özel bir değerlendirme süreci sunarız.</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="about-card">
                         <div class="about-icon"><i class="fas fa-shield-alt"></i></div>
                         <h5 class="fw-bold mb-3">Güven ve Gizlilik</h5>
-                        <p class="text-muted mb-0">Tüm değerlendirme ve görüşme süreçleri gizlilik ilkesiyle yürütülür. Kişisel veriler KVKK'ya uygun şekilde korunur ve yetkisiz kişilerle paylaşılmaz.</p>
+                        <p class="text-muted mb-0">Tüm değerlendirme ve görüşme süreçleri gizlilik ilkesiyle yürütülür.
+                            Kişisel veriler KVKK'ya uygun şekilde korunur ve yetkisiz kişilerle paylaşılmaz.</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="about-card">
                         <div class="about-icon"><i class="fas fa-users"></i></div>
                         <h5 class="fw-bold mb-3">Profesyonel Kadro</h5>
-                        <p class="text-muted mb-0">Alanında eğitimli, etik değerlere bağlı ve sürekli gelişimi önemseyen uzman psikologlarımızla hizmet veriyoruz.</p>
+                        <p class="text-muted mb-0">Alanında eğitimli, etik değerlere bağlı ve sürekli gelişimi önemseyen
+                            uzman psikologlarımızla hizmet veriyoruz.</p>
                     </div>
                 </div>
             </div>
@@ -140,7 +237,8 @@
             <!-- Psychologists -->
             <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-4">
                 <div>
-                    <span class="badge mb-2" style="background:#eef0ff;color:#667eea;font-size:0.85rem;padding:7px 12px;">Ekibimiz</span>
+                    <span class="badge mb-2"
+                        style="background:#eef0ff;color:#667eea;font-size:0.85rem;padding:7px 12px;">Ekibimiz</span>
                     <h2 class="section-title mb-0">Uzman Psikologlarımız</h2>
                 </div>
                 <p class="text-muted mb-0">Sizinle çalışan uzmanlarımızı tanıyın.</p>
@@ -149,7 +247,8 @@
             <div class="row g-4">
                 <div class="col-md-6 col-lg-4">
                     <div class="psych-card">
-                        <img src="assets/images/psychologists/selma-ogulturk.jpg" alt="Psk. Selma Oğultürk" class="psych-photo">
+                        <img src="assets/images/psychologists/selma-ogulturk.jpg" alt="Psk. Selma Oğultürk"
+                            class="psych-photo">
                         <div class="p-4">
                             <div class="mb-2">
                                 <span class="psych-badge">Bilişsel Davranışçı Terapi</span>
@@ -165,7 +264,8 @@
                                 <a href="psikolog-selma-ogulturk.html" class="btn btn-primary px-4">
                                     <i class="fas fa-user me-2"></i>Profili Görüntüle
                                 </a>
-                                <a href="https://www.doktortakvimi.com/selma-ogulturk/psikoloji/ankara" target="_blank" rel="noopener" class="btn btn-outline-secondary px-3">
+                                <a href="https://www.doktortakvimi.com/selma-ogulturk/psikoloji/ankara" target="_blank"
+                                    rel="noopener" class="btn btn-outline-secondary px-3">
                                     <i class="fas fa-calendar-check me-1"></i>Randevu
                                 </a>
                             </div>
@@ -180,8 +280,10 @@
     <section class="py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
         <div class="container py-3 text-center text-white">
             <h2 class="fw-bold mb-3" style="font-size:2rem;">Psikolojik Değerlendirmeye Hazır mısınız?</h2>
-            <p class="mb-4" style="font-size:1.1rem; opacity:0.95;">MMPI-2 tabanlı değerlendirme süreci hakkında bilgi almak veya teste başlamak için bizimle iletişime geçin.</p>
-            <a href="testebasla.html" class="btn btn-light btn-lg px-5 py-3" style="border-radius:50px;color:#667eea;font-weight:700;">
+            <p class="mb-4" style="font-size:1.1rem; opacity:0.95;">MMPI-2 tabanlı değerlendirme süreci hakkında bilgi
+                almak veya teste başlamak için bizimle iletişime geçin.</p>
+            <a href="testebasla.html" class="btn btn-light btn-lg px-5 py-3"
+                style="border-radius:50px;color:#667eea;font-weight:700;">
                 <i class="fas fa-play me-2"></i>Teste Başla
             </a>
         </div>
@@ -192,7 +294,8 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;"><i class="fas fa-brain me-2"></i>OGULTURK A.Ş.</h5>
+                    <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;"><i
+                            class="fas fa-brain me-2"></i>OGULTURK A.Ş.</h5>
                     <p class="small mb-0">
                         MMPI-2 psikolojik değerlendirme sistemi ile bireylerin kişisel
                         ve toplumsal uyumlarını objektif olarak değerlendiriyoruz.
@@ -201,26 +304,36 @@
                 <div class="col-md-2">
                     <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;">Menü</h5>
                     <ul class="list-unstyled small">
-                        <li style="margin-bottom:0.5rem;"><a href="index.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Ana Sayfa</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="hakkimizda.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Hakkımızda</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="psikologlarimiz.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Psikologlarımız</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="testebasla.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Teste Başla</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="admin/login.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Psikolog Girişi</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="index.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Ana Sayfa</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="hakkimizda.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Hakkımızda</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="psikologlarimiz.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Psikologlarımız</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="testebasla.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Teste Başla</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="admin/login.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Psikolog Girişi</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
                     <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;">Yasal</h5>
                     <ul class="list-unstyled small">
-                        <li style="margin-bottom:0.5rem;"><a href="gizlilik.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Gizlilik Politikası</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="kullanim.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">Kullanım Koşulları</a></li>
-                        <li style="margin-bottom:0.5rem;"><a href="kvkk-consent.html" style="color:rgba(255,255,255,0.7);text-decoration:none;">KVKK Aydınlatma Metni</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="gizlilik.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Gizlilik Politikası</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="kullanim.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">Kullanım Koşulları</a></li>
+                        <li style="margin-bottom:0.5rem;"><a href="kvkk-consent.html"
+                                style="color:rgba(255,255,255,0.7);text-decoration:none;">KVKK Aydınlatma Metni</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
                     <h5 style="color:white;font-weight:600;margin-bottom:1.2rem;">İletişim</h5>
                     <ul class="list-unstyled small">
-                        <li style="margin-bottom:0.5rem;"><i class="fas fa-envelope me-2"></i>ogulturkselma@gmail.com</li>
-                        <li style="margin-bottom:0.5rem;"><i class="fas fa-map-marker-alt me-2"></i>İstanbul, Türkiye</li>
+                        <li style="margin-bottom:0.5rem;"><i
+                                class="fas fa-envelope me-2"></i>uzmanklinikpsikolog@selmaogulturk.com</li>
+                        <li style="margin-bottom:0.5rem;"><i class="fas fa-map-marker-alt me-2"></i>İstanbul, Türkiye
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -251,4 +364,5 @@
         document.addEventListener('DOMContentLoaded', loadPageContent);
     </script>
 </body>
+
 </html>
