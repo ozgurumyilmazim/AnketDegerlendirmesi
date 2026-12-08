@@ -19,6 +19,10 @@ The database is built in numeric order by `database/setup_runner.js`. The author
 | `07_add_session_code.sql` | Adds `session_code` and `current_index` to `test_results` |
 | `08_page_permissions_incomplete_tests.sql` | Adds `incomplete-tests` page permission |
 | `09_fix_update_updated_column.sql` | Redefines the `update_updated_column()` trigger function |
+| `10_personal_info_references.sql` | Creates personal-info reference tables and `settings-personal-info` permission |
+| `11_drop_institution_name.sql` | Drops the legacy `institution_name` column |
+| `12_page_permissions_interpretations.sql` | Ensures the `settings-interpretations` page permission exists |
+| `13_psychologists.sql` | Creates and seeds the `psychologists` table, psychologist page content, and `settings-psychologists` permission |
 
 Note: `00_postgrest_setup.sql` and `02_postgrest_setup.sql` are identical; running both is harmless.
 
@@ -244,7 +248,7 @@ Role-based permission control per page. Created by `06_page_permissions.sql`.
 - `created` (timestamptz) - default `now()`
 - `updated` (timestamptz) - default `now()`
 
-Owner: `anon`. Seed data (14 rows across `06` and `08`):
+Owner: `anon`. Seed data (17 rows across `06`, `08`, `10`, and `13`):
 
 | page_name | admin | psychologist |
 |-----------|:-----:|:------------:|
@@ -258,10 +262,36 @@ Owner: `anon`. Seed data (14 rows across `06` and `08`):
 | settings-kvkk | ✓ | ✓ |
 | settings-letters | ✓ | ✓ |
 | settings-pages | ✓ | ✓ |
+| settings-psychologists | ✓ | ✓ |
 | settings-admins | ✓ | ✗ |
 | settings-categories | ✓ | ✗ |
 | settings-debug | ✓ | ✗ |
+| settings-interpretations | ✓ | ✗ |
+| settings-personal-info | ✓ | ✗ |
 | incomplete-tests | ✓ | ✓ |
+
+### 17. `psychologists`
+Public psychologist profiles rendered on `psikologlarimiz.html` and `psikolog-<slug>.html`. Created by `13_psychologists.sql`.
+- `id` (serial) - PK
+- `slug` (varchar(100)) - Required, Unique, used to match the profile page
+- `full_name` (varchar(255)) - Required
+- `title_prefix` (varchar(50)) - default `'Psk.'`
+- `headline` (varchar(255)) - subtitle shown on the list card
+- `profile_headline` (varchar(255)) - subtitle shown on the profile header
+- `sidebar_tagline` (varchar(255)) - short tagline under the sidebar name
+- `photo_url` (text) - profile photo path or URL
+- `card_summary` (text) - short summary on the list card
+- `card_badges` (text) - newline-separated badge labels
+- `about` (text) - HTML biography
+- `education`, `languages`, `approach`, `interests`, `services`, `certificates` (text) - newline-separated lists
+- `gallery_image_url`, `gallery_link_url`, `gallery_note` (text)
+- `location`, `address`, `phone`, `mobile` (text)
+- `appointment_url`, `website_url`, `instagram_url`, `linkedin_url`, `maps_url` (text)
+- `is_active` (boolean) - Required, default `true`
+- `display_order` (integer) - Required, default `0`
+- `created`, `updated` (timestamptz) - default `now()`
+
+Index: `idx_psychologists_active_order(is_active, display_order)`. Owner: `anon`. Grants: `SELECT` to `anon`, `ALL` to `authenticated`. Seed data: 1 row (`selma-ogulturk`).
 
 ## Views
 

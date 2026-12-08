@@ -436,6 +436,9 @@
             <a href="#" class="template-tab" id="tab-kullanim" onclick="switchPage('kullanim', event)">
                 <i class="fas fa-file-contract"></i>Kullanım Koşulları
             </a>
+            <a href="#" class="template-tab" id="tab-psikologlarimiz" onclick="switchPage('psikologlarimiz', event)">
+                <i class="fas fa-user-md"></i>Psikologlarımız
+            </a>
         </div>
 
         <!-- Editör Paneli -->
@@ -588,10 +591,11 @@
             'ana-sayfa': { title: '<i class="fas fa-home me-2"></i>Ana Sayfa İçeriği', badge: 'Site ana sayfası', file: 'index.html' },
             'hakkimizda': { title: '<i class="fas fa-info-circle me-2"></i>Hakkımızda İçeriği', badge: 'Hakkımızda sayfası', file: 'hakkimizda.html' },
             'gizlilik': { title: '<i class="fas fa-shield-alt me-2"></i>Gizlilik Politikası İçeriği', badge: 'Gizlilik sayfası', file: 'gizlilik.html' },
-            'kullanim': { title: '<i class="fas fa-file-contract me-2"></i>Kullanım Koşulları İçeriği', badge: 'Kullanım koşulları sayfası', file: 'kullanim.html' }
+            'kullanim': { title: '<i class="fas fa-file-contract me-2"></i>Kullanım Koşulları İçeriği', badge: 'Kullanım koşulları sayfası', file: 'kullanim.html' },
+            'psikologlarimiz': { title: '<i class="fas fa-user-md me-2"></i>Psikologlarımız Kurumsal İçeriği', badge: 'Psikologlarımız sayfası', file: 'psikologlarimiz.html' }
         };
 
-        const pageKeys = ['ana-sayfa', 'hakkimizda', 'gizlilik', 'kullanim'];
+        const pageKeys = ['ana-sayfa', 'hakkimizda', 'gizlilik', 'kullanim', 'psikologlarimiz'];
 
         // ---------- Default Content ----------
         // These are embedded from the existing HTML pages (extracted body content).
@@ -827,6 +831,88 @@
         });
 
         // ---------- Default Content (offline fallback) ----------
+        defaultPages['psikologlarimiz'] = {
+            title: 'Psikologlarımız',
+            subtitle: 'Kurumsal hizmet anlayışımız ve uzman ekibimiz',
+            body: `<div class="row align-items-center g-4 mb-5">
+            <div class="col-lg-7">
+                <span class="badge mb-3"
+                    style="background:#eef0ff;color:#667eea;font-size:0.9rem;padding:8px 14px;">Kurumsal
+                    Bilgi</span>
+                <h2 class="section-title">OGULTURK A.Ş. Hakkında</h2>
+                <p class="text-muted" style="font-size:1.05rem; line-height:1.85;">
+                    OGULTURK A.Ş., bireylerin kişisel ve toplumsal uyumlarını bilimsel ve objektif yöntemlerle
+                    değerlendirmeyi amaçlayan bir psikolojik hizmet kuruluşudur. Merkezinde MMPI-2 (Minnesota
+                    Çok Yönlü Kişilik Envanteri) bulunan değerlendirme yaklaşımımız; güvenilir ölçme araçları,
+                    etik ilkelere bağlılık ve gizlilik esasları üzerine kuruludur.
+                </p>
+                <p class="text-muted" style="font-size:1.05rem; line-height:1.85;">
+                    Amacımız, danışanlarımıza yalnızca bir test sonucu sunmak değil; kendilerini daha iyi
+                    tanımalarına, güçlü yönlerini fark etmelerine ve ihtiyaç duydukları alanlarda profesyonel
+                    destek almalarına yardımcı olmaktır. Tüm süreçlerimiz KVKK kapsamında, kişisel verilerin
+                    korunması ilkesiyle yürütülür.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <div class="corp-highlight">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div class="corp-stat">
+                                <span class="num"><i class="fas fa-flask"></i></span>
+                                <span class="lbl">Bilimsel Temelli Yaklaşım</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="corp-stat">
+                                <span class="num"><i class="fas fa-user-shield"></i></span>
+                                <span class="lbl">Gizlilik ve Etik İlke</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="corp-stat">
+                                <span class="num"><i class="fas fa-clipboard-check"></i></span>
+                                <span class="lbl">Objektif Değerlendirme</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="corp-stat">
+                                <span class="num"><i class="fas fa-hand-holding-heart"></i></span>
+                                <span class="lbl">Danışan Odaklı Hizmet</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="about-card">
+                    <div class="about-icon"><i class="fas fa-bullseye"></i></div>
+                    <h5 class="fw-bold mb-3">Hizmet Anlayışımız</h5>
+                    <p class="text-muted mb-0">Her danışanı kendi yaşam öyküsü, ihtiyaçları ve hedefleri içinde ele
+                        alır; bilimsel temelli, yapılandırılmış ve kişiye özel bir değerlendirme süreci sunarız.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card">
+                    <div class="about-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h5 class="fw-bold mb-3">Güven ve Gizlilik</h5>
+                    <p class="text-muted mb-0">Tüm değerlendirme ve görüşme süreçleri gizlilik ilkesiyle yürütülür.
+                        Kişisel veriler KVKK'ya uygun şekilde korunur ve yetkisiz kişilerle paylaşılmaz.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="about-card">
+                    <div class="about-icon"><i class="fas fa-users"></i></div>
+                    <h5 class="fw-bold mb-3">Profesyonel Kadro</h5>
+                    <p class="text-muted mb-0">Alanında eğitimli, etik değerlere bağlı ve sürekli gelişimi önemseyen
+                        uzman psikologlarımızla hizmet veriyoruz.</p>
+                </div>
+            </div>
+        </div>`
+        };
+
         defaultPages['gizlilik'] = {
             title: 'Gizlilik Politikası',
             subtitle: 'Kişisel verilerinizin nasıl toplandığı, işlendiği ve korunduğu hakkında bilgi',

@@ -114,7 +114,7 @@
     </style>
 </head>
 
-<body>
+<body data-psychologist-slug="selma-ogulturk">
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-custom fixed-top"
         style="background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);box-shadow:0 2px 20px rgba(0,0,0,0.08);">
@@ -150,15 +150,16 @@
                     <li class="breadcrumb-item"><a href="index.html" class="text-white-50">Ana Sayfa</a></li>
                     <li class="breadcrumb-item"><a href="psikologlarimiz.html" class="text-white-50">Psikologlarımız</a>
                     </li>
-                    <li class="breadcrumb-item active text-white" aria-current="page">Psk. Selma Oğultürk</li>
+                    <li class="breadcrumb-item active text-white" aria-current="page" id="psyBreadcrumbName">Psk. Selma Oğultürk</li>
                 </ol>
             </nav>
             <div class="d-flex flex-wrap align-items-center gap-3">
                 <img src="assets/images/psychologists/selma-ogulturk.jpg" alt="Psk. Selma Oğultürk"
+                    data-psy-photo
                     style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);">
                 <div>
-                    <h1 class="mb-1">Psk. Selma Oğultürk</h1>
-                    <p class="mb-0 opacity-75">Psikoloji &bull; Ankara &bull; Online Danışmanlık</p>
+                    <h1 class="mb-1" id="psyName">Psk. Selma Oğultürk</h1>
+                    <p class="mb-0 opacity-75" id="psyProfileHeadline">Psikoloji &bull; Ankara &bull; Online Danışmanlık</p>
                 </div>
             </div>
         </div>
@@ -172,16 +173,16 @@
                 <div class="col-lg-4">
                     <div class="info-card mb-4">
                         <img src="assets/images/psychologists/selma-ogulturk.jpg" alt="Psk. Selma Oğultürk"
-                            class="profile-photo mb-4">
-                        <h4 class="fw-bold mb-1">Psk. Selma Oğultürk</h4>
-                        <p class="text-muted mb-3">Psikolog &bull; TED Üniversitesi Mezunu</p>
+                            data-psy-photo class="profile-photo mb-4">
+                        <h4 class="fw-bold mb-1" id="psySidebarName">Psk. Selma Oğultürk</h4>
+                        <p class="text-muted mb-3" id="psySidebarTagline">Psikolog &bull; TED Üniversitesi Mezunu</p>
                         <div class="d-grid gap-2">
                             <a href="https://www.doktortakvimi.com/selma-ogulturk/psikoloji/ankara" target="_blank"
-                                rel="noopener" class="btn btn-primary">
+                                rel="noopener" class="btn btn-primary" id="psyAppointmentBtn">
                                 <i class="fas fa-calendar-check me-2"></i>Online Randevu Al
                             </a>
-                            <a href="tel:+908503330388" class="btn btn-outline-primary">
-                                <i class="fas fa-phone me-2"></i>+90 850 333 03 88
+                            <a href="tel:+908503330388" class="btn btn-outline-primary" id="psyPhoneBtn">
+                                <i class="fas fa-phone me-2"></i><span id="psyPhoneText">+90 850 333 03 88</span>
                             </a>
                             <a href="psikologlarimiz.html" class="btn btn-link text-muted">
                                 <i class="fas fa-arrow-left me-2"></i>Psikologlarımıza Dön
@@ -193,26 +194,26 @@
                         <h5 class="fw-bold mb-3"><i class="fas fa-id-card me-2" style="color:#667eea;"></i>Kısa Bilgiler
                         </h5>
                         <div class="info-row"><i class="fas fa-graduation-cap"></i>
-                            <div><strong>Eğitim</strong><br><span class="text-muted">Psikoloji (İngilizce), TED
+                            <div><strong>Eğitim</strong><br><span class="text-muted" id="psyEducationShort">Psikoloji (İngilizce), TED
                                     Üniversitesi</span></div>
                         </div>
                         <div class="info-row"><i class="fas fa-language"></i>
-                            <div><strong>Diller</strong><br><span class="text-muted">Türkçe, İngilizce</span></div>
+                            <div><strong>Diller</strong><br><span class="text-muted" id="psyLanguagesShort">Türkçe, İngilizce</span></div>
                         </div>
                         <div class="info-row"><i class="fas fa-map-marker-alt"></i>
-                            <div><strong>Konum</strong><br><span class="text-muted">Çam Hotel, 06000 Ankara</span></div>
+                            <div><strong>Konum</strong><br><span class="text-muted" id="psyLocation">Çam Hotel, 06000 Ankara</span></div>
                         </div>
                         <div class="info-row"><i class="fas fa-heart"></i>
-                            <div><strong>Yaklaşım</strong><br><span class="text-muted">BDT, Şema Terapi, Projektif
+                            <div><strong>Yaklaşım</strong><br><span class="text-muted" id="psyApproach">BDT, Şema Terapi, Projektif
                                     Testler</span></div>
                         </div>
                         <div class="info-row"><i class="fab fa-instagram"></i>
                             <div><a href="https://www.instagram.com/psikologselmaogulturk/" target="_blank"
-                                    rel="noopener" class="text-decoration-none">@psikologselmaogulturk</a></div>
+                                    rel="noopener" class="text-decoration-none" id="psyInstagramLink">@psikologselmaogulturk</a></div>
                         </div>
                         <div class="info-row"><i class="fab fa-linkedin"></i>
                             <div><a href="https://www.linkedin.com/in/selma-oğultürk/" target="_blank" rel="noopener"
-                                    class="text-decoration-none">Selma Oğultürk (LinkedIn)</a></div>
+                                    class="text-decoration-none" id="psyLinkedinLink">Selma Oğultürk (LinkedIn)</a></div>
                         </div>
                     </div>
                 </div>
@@ -222,6 +223,7 @@
                     <!-- About -->
                     <div class="info-card mb-4">
                         <h3 class="section-title"><i class="fas fa-user me-2" style="color:#667eea;"></i>Hakkımda</h3>
+                        <div id="psyAbout">
                         <p class="text-muted" style="line-height:1.9;">
                             TED Üniversitesi Psikoloji (İngilizce) mezunu bir psikolog olarak; çocuk, ergen ve
                             yetişkinlerle çalışmakta, danışanlarıma bilimsel temelli ve yapılandırılmış bir terapi
@@ -251,6 +253,7 @@
                             çerçevede ele alabiliriz. Amaç, yalnızca sorunları konuşmak değil; daha dengeli,
                             farkındalığı yüksek ve psikolojik olarak güçlü bir yaşam oluşturmaktır.
                         </p>
+                        </div>
                     </div>
 
                     <!-- Education & Languages -->
@@ -259,19 +262,23 @@
                             <div class="info-card h-100">
                                 <h5 class="fw-bold mb-3"><i class="fas fa-graduation-cap me-2"
                                         style="color:#667eea;"></i>Eğitimler</h5>
+                                <div id="psyEducationList">
                                 <p class="text-muted mb-2"><i
                                         class="fas fa-check-circle me-2 text-success"></i>Psikoloji (İngilizce), TED
                                     Üniversitesi</p>
                                 <p class="text-muted mb-0"><i class="fas fa-check-circle me-2 text-success"></i>İşletme
                                     (İngilizce), Yandal Programı, TED Üniversitesi</p>
+                                </div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="info-card h-100">
                                 <h5 class="fw-bold mb-3"><i class="fas fa-language me-2"
                                         style="color:#667eea;"></i>Bilinen Diller</h5>
+                                <div id="psyLanguagesTags">
                                 <span class="tag">Türkçe</span>
                                 <span class="tag">İngilizce</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -292,7 +299,7 @@
                         <div class="tab-content" id="profileTabContent">
                             <div class="tab-pane fade show active" id="ilgi" role="tabpanel">
                                 <h5 class="fw-bold mb-3">Çalışılan Konular</h5>
-                                <div>
+                                <div id="psyInterestsTags">
                                     <span class="tag">Anksiyete / Kaygı Bozuklukları</span><span
                                         class="tag">Depresyon</span><span class="tag">Panik Atak</span><span
                                         class="tag">Obsesif-Kompulsif Bozukluk</span><span class="tag">Yaygın Anksiyete
@@ -346,7 +353,7 @@
                             </div>
                             <div class="tab-pane fade" id="hizmet" role="tabpanel">
                                 <h5 class="fw-bold mb-3">Sunduğu Hizmetler</h5>
-                                <div class="row">
+                                <div class="row" id="psyServicesList">
                                     <div class="col-md-6">
                                         <div class="service-item">Bilişsel Davranışçı Terapi (BDT)</div>
                                         <div class="service-item">Şema Terapi</div>
@@ -429,7 +436,7 @@
                                 <h5 class="fw-bold mb-3">Sertifikalar</h5>
                                 <p class="text-muted small mb-4">Aşağıdaki sertifikalar uzmanın kişisel web sitesinden
                                     alınmıştır. Büyütmek için bir görsele tıklayın.</p>
-                                <div class="row g-3">
+                                <div class="row g-3" id="psyCertificates">
                                     <div class="col-6 col-md-4 col-lg-3"><a
                                             href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/certificate/30c68776/30c68776-8d7f-47ab-90d6-d20a1c51b1b8_large.jpg"
                                             target="_blank" rel="noopener"><img class="cert-img"
@@ -505,34 +512,34 @@
                             <div class="tab-pane fade" id="iletisim" role="tabpanel">
                                 <h5 class="fw-bold mb-3">İletişim Bilgileri</h5>
                                 <div class="info-row"><i class="fas fa-map-marker-alt"></i>
-                                    <div><strong>Adres</strong><br><span class="text-muted">Çam Hotel, 06000 Ankara,
+                                    <div><strong>Adres</strong><br><span class="text-muted" id="psyAddress">Çam Hotel, 06000 Ankara,
                                             Türkiye</span></div>
                                 </div>
                                 <div class="info-row"><i class="fas fa-phone"></i>
                                     <div><strong>Randevu</strong><br><a href="tel:+908503330388"
-                                            class="text-decoration-none">+90 850 333 03 88</a></div>
+                                            class="text-decoration-none" id="psyAppointmentPhoneLink">+90 850 333 03 88</a></div>
                                 </div>
                                 <div class="info-row"><i class="fas fa-mobile-alt"></i>
                                     <div><strong>İletişim</strong><br><a href="tel:+905449840484"
-                                            class="text-decoration-none">+90 544 984 04 84</a></div>
+                                            class="text-decoration-none" id="psyMobileLink">+90 544 984 04 84</a></div>
                                 </div>
                                 <div class="info-row"><i class="fas fa-calendar-check"></i>
                                     <div><strong>Online Randevu</strong><br><a
                                             href="https://www.doktortakvimi.com/selma-ogulturk/psikoloji/ankara"
                                             target="_blank" rel="noopener"
-                                            class="text-decoration-none">doktortakvimi.com/selma-ogulturk</a></div>
+                                            class="text-decoration-none" id="psyContactAppointmentLink">doktortakvimi.com/selma-ogulturk</a></div>
                                 </div>
                                 <div class="info-row"><i class="fas fa-globe"></i>
                                     <div><strong>Kişisel Web Sitesi</strong><br><a
                                             href="https://www.uzmanpsikologselmaogulturk.com/" target="_blank"
                                             rel="noopener"
-                                            class="text-decoration-none">uzmanpsikologselmaogulturk.com</a></div>
+                                            class="text-decoration-none" id="psyWebsiteLink">uzmanpsikologselmaogulturk.com</a></div>
                                 </div>
                                 <div class="info-row"><i class="fas fa-clock"></i>
                                     <div><strong>Online Danışmanlık</strong><br><span class="text-muted">Online seanslar
                                             için randevu alınabilir.</span></div>
                                 </div>
-                                <p class="text-muted small mt-3 mb-0">Harita: <a
+                                <p class="text-muted small mt-3 mb-0">Harita: <a id="psyMapsLink"
                                         href="https://www.google.com/maps?q=39.9333649,32.8597412" target="_blank"
                                         rel="noopener">Konumu görüntüle</a></p>
                             </div>
@@ -540,14 +547,14 @@
                     </div>
 
                     <!-- Gallery -->
-                    <div class="info-card">
+                    <div class="info-card" id="psyGalleryCard">
                         <h5 class="fw-bold mb-3"><i class="fas fa-images me-2" style="color:#667eea;"></i>Galeri</h5>
                         <a href="https://pixel-p2.s3.eu-central-1.amazonaws.com/doctor/photos/48433c6a/48433c6a-8574-44c0-91dc-d3f7afa3c074_large.jpg"
-                            target="_blank" rel="noopener">
+                            target="_blank" rel="noopener" id="psyGalleryLink">
                             <img src="assets/images/psychologists/selma-ogulturk-office.jpg"
-                                alt="Selma Oğultürk - çalışma ortamı" class="gallery-img">
+                                alt="Selma Oğultürk - çalışma ortamı" class="gallery-img" id="psyGalleryImg">
                         </a>
-                        <p class="text-muted small mt-2 mb-0">Son güncelleme: 23.06.2026 &bull; Kaynak: <a
+                        <p class="text-muted small mt-2 mb-0" id="psyGalleryNote">Son güncelleme: 23.06.2026 &bull; Kaynak: <a
                                 href="https://www.uzmanpsikologselmaogulturk.com/" target="_blank"
                                 rel="noopener">uzmanpsikologselmaogulturk.com</a></p>
                     </div>
@@ -607,6 +614,234 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const PSYCHOLOGIST_SLUG = document.body.dataset.psychologistSlug || 'selma-ogulturk';
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function splitLines(value) {
+            return String(value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        }
+
+        function displayName(p) {
+            return [p.title_prefix, p.full_name].filter(Boolean).join(' ');
+        }
+
+        function telHref(value) {
+            return 'tel:' + String(value || '').replace(/[^\d+]/g, '');
+        }
+
+        function hostOf(url) {
+            try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; }
+        }
+
+        function prettyUrl(url) {
+            try {
+                const u = new URL(url);
+                return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, '');
+            } catch (e) { return url; }
+        }
+
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el && value !== null && value !== undefined && String(value).trim() !== '') {
+                el.textContent = value;
+            }
+        }
+
+        function hideRow(el) {
+            const row = el && el.closest('.info-row');
+            if (row) row.style.display = 'none';
+        }
+
+        function certThumb(url) {
+            return url.includes('?') ? url : url + '?w=300&h=300';
+        }
+
+        function renderPsychologist(p) {
+            const name = displayName(p);
+            if (name) document.title = name + ' - Psikologlarımız | OGULTURK A.Ş.';
+
+            ['psyName', 'psySidebarName', 'psyBreadcrumbName'].forEach(id => setText(id, name));
+            setText('psyProfileHeadline', p.profile_headline);
+            setText('psySidebarTagline', p.sidebar_tagline);
+            setText('psyPhoneText', p.phone);
+
+            if (p.photo_url) {
+                document.querySelectorAll('[data-psy-photo]').forEach(img => {
+                    img.src = p.photo_url;
+                    img.alt = name;
+                });
+            }
+
+            if (p.about) {
+                const about = document.getElementById('psyAbout');
+                if (about) about.innerHTML = p.about;
+            }
+
+            const education = splitLines(p.education);
+            const languages = splitLines(p.languages);
+            const approach = splitLines(p.approach);
+            const interests = splitLines(p.interests);
+            const services = splitLines(p.services);
+            const certificates = splitLines(p.certificates);
+
+            if (education.length) setText('psyEducationShort', education[0]);
+            if (languages.length) setText('psyLanguagesShort', languages.join(', '));
+            if (approach.length) setText('psyApproach', approach.join(', '));
+            setText('psyLocation', p.location);
+
+            const educationList = document.getElementById('psyEducationList');
+            if (educationList && education.length) {
+                educationList.innerHTML = education.map(item =>
+                    `<p class="text-muted mb-2"><i class="fas fa-check-circle me-2 text-success"></i>${escapeHtml(item)}</p>`
+                ).join('');
+            }
+
+            const languageTags = document.getElementById('psyLanguagesTags');
+            if (languageTags && languages.length) {
+                languageTags.innerHTML = languages.map(item => `<span class="tag">${escapeHtml(item)}</span>`).join('');
+            }
+
+            const interestTags = document.getElementById('psyInterestsTags');
+            if (interestTags && interests.length) {
+                interestTags.innerHTML = interests.map(item => `<span class="tag">${escapeHtml(item)}</span>`).join('');
+            }
+
+            const servicesList = document.getElementById('psyServicesList');
+            if (servicesList && services.length) {
+                const mid = Math.ceil(services.length / 2);
+                const column = items => `<div class="col-md-6">${items.map(item =>
+                    `<div class="service-item">${escapeHtml(item)}</div>`).join('')}</div>`;
+                servicesList.innerHTML = column(services.slice(0, mid)) + column(services.slice(mid));
+            }
+
+            const certificateGrid = document.getElementById('psyCertificates');
+            if (certificateGrid && certificates.length) {
+                certificateGrid.innerHTML = certificates.map((url, index) => `
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="${escapeHtml(url)}" target="_blank" rel="noopener">
+                            <img class="cert-img" src="${escapeHtml(certThumb(url))}" alt="Sertifika ${index + 1}">
+                        </a>
+                    </div>`).join('');
+            }
+
+            const appointmentBtn = document.getElementById('psyAppointmentBtn');
+            if (appointmentBtn && p.appointment_url) appointmentBtn.href = p.appointment_url;
+            else if (appointmentBtn) appointmentBtn.style.display = 'none';
+
+            const phoneBtn = document.getElementById('psyPhoneBtn');
+            if (phoneBtn && p.phone) phoneBtn.href = telHref(p.phone);
+            else if (phoneBtn) phoneBtn.style.display = 'none';
+
+            const instagram = document.getElementById('psyInstagramLink');
+            if (instagram) {
+                if (p.instagram_url) {
+                    instagram.href = p.instagram_url;
+                    const handle = p.instagram_url.replace(/\/+$/, '').split('/').pop();
+                    if (handle) instagram.textContent = '@' + handle;
+                } else {
+                    hideRow(instagram);
+                }
+            }
+
+            const linkedin = document.getElementById('psyLinkedinLink');
+            if (linkedin) {
+                if (p.linkedin_url) {
+                    linkedin.href = p.linkedin_url;
+                    linkedin.textContent = name + ' (LinkedIn)';
+                } else {
+                    hideRow(linkedin);
+                }
+            }
+
+            setText('psyAddress', p.address);
+
+            const appointmentPhone = document.getElementById('psyAppointmentPhoneLink');
+            if (appointmentPhone) {
+                if (p.phone) {
+                    appointmentPhone.href = telHref(p.phone);
+                    appointmentPhone.textContent = p.phone;
+                } else {
+                    hideRow(appointmentPhone);
+                }
+            }
+
+            const mobileLink = document.getElementById('psyMobileLink');
+            if (mobileLink) {
+                if (p.mobile) {
+                    mobileLink.href = telHref(p.mobile);
+                    mobileLink.textContent = p.mobile;
+                } else {
+                    hideRow(mobileLink);
+                }
+            }
+
+            const contactAppointment = document.getElementById('psyContactAppointmentLink');
+            if (contactAppointment) {
+                if (p.appointment_url) {
+                    contactAppointment.href = p.appointment_url;
+                    contactAppointment.textContent = prettyUrl(p.appointment_url);
+                } else {
+                    hideRow(contactAppointment);
+                }
+            }
+
+            const website = document.getElementById('psyWebsiteLink');
+            if (website) {
+                if (p.website_url) {
+                    website.href = p.website_url;
+                    website.textContent = hostOf(p.website_url);
+                } else {
+                    hideRow(website);
+                }
+            }
+
+            const maps = document.getElementById('psyMapsLink');
+            if (maps) {
+                if (p.maps_url) maps.href = p.maps_url;
+                else if (maps.closest('p')) maps.closest('p').style.display = 'none';
+            }
+
+            const galleryCard = document.getElementById('psyGalleryCard');
+            if (galleryCard) {
+                if (!p.gallery_image_url) {
+                    galleryCard.style.display = 'none';
+                } else {
+                    const galleryImg = document.getElementById('psyGalleryImg');
+                    const galleryLink = document.getElementById('psyGalleryLink');
+                    if (galleryImg) {
+                        galleryImg.src = p.gallery_image_url;
+                        galleryImg.alt = name + ' - galeri';
+                    }
+                    if (galleryLink) galleryLink.href = p.gallery_link_url || p.gallery_image_url;
+                    const galleryNote = document.getElementById('psyGalleryNote');
+                    if (galleryNote && p.gallery_note) galleryNote.textContent = p.gallery_note;
+                }
+            }
+        }
+
+        async function loadPsychologist() {
+            try {
+                if (!window.PG_API) return;
+                const { data, error } = await PG_API
+                    .from('psychologists')
+                    .select('*')
+                    .eq('slug', PSYCHOLOGIST_SLUG)
+                    .single();
+                if (error) throw error;
+                if (data) renderPsychologist(data);
+            } catch (e) {
+                console.warn('Psikolog profili yüklenemedi, statik HTML gösteriliyor.', e);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPsychologist);
+    </script>
 </body>
 
 </html>

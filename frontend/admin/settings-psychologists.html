@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psikolog Profili - MMPI Test Sistemi</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .breadcrumb-nav {
+            margin-bottom: 1.5rem;
+        }
+
+        .breadcrumb-nav a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .breadcrumb-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb-nav span {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin: 0 0.5rem;
+        }
+
+        .breadcrumb-nav .current {
+            color: #1a1d2e;
+            font-weight: 600;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a1d2e;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+        }
+
+        .panel-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .panel-header h5 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .panel-body {
+            padding: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #374151;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control,
+        .form-select {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.6rem 0.9rem;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+        }
+
+        .form-text {
+            font-size: 0.78rem;
+            color: #9ca3af;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            padding: 0.7rem 1.6rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .sticky-actions {
+            position: sticky;
+            bottom: 1rem;
+            z-index: 20;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .empty-state {
+            padding: 3rem 1rem;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-container"></div>
+
+    <div class="main-content" id="mainContent">
+        <div class="breadcrumb-nav">
+            <a href="settings.html"><i class="fas fa-cog me-1"></i>Ayarlar</a>
+            <span>/</span>
+            <span class="current">Psikolog Profili</span>
+        </div>
+
+        <div class="header-section d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="page-title"><i class="fas fa-user-md me-2" style="color:#667eea;"></i>Psikolog Profili</h1>
+                <p class="page-subtitle">Psikologlarımız sayfasındaki profil bilgilerini buradan güncelleyin</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="../psikolog-selma-ogulturk.html" target="_blank" class="btn btn-outline-primary">
+                    <i class="fas fa-external-link-alt me-2"></i>Profili Görüntüle
+                </a>
+                <a href="settings.html" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Ayarlara Dön
+                </a>
+            </div>
+        </div>
+
+        <div id="loadingSpinner" class="empty-state">
+            <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color:#667eea;"></i>
+            <p class="mb-0">Profil yükleniyor...</p>
+        </div>
+
+        <div id="profileForm" class="d-none">
+            <!-- General -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <i class="fas fa-id-card"></i>
+                    <h5>Genel Bilgiler</h5>
+                </div>
+                <div class="panel-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="fullName">Ad Soyad</label>
+                            <input type="text" class="form-control" id="fullName" placeholder="Selma Oğultürk">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="titlePrefix">Ünvan</label>
+                            <input type="text" class="form-control" id="titlePrefix" placeholder="Psk.">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="displayOrder">Sıra</label>
+                            <input type="number" class="form-control" id="displayOrder" value="0">
+                            <div class="form-text">Listede küçük değer önce gösterilir.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="headline">Liste Kartı Alt Başlığı</label>
+                            <input type="text" class="form-control" id="headline" placeholder="Psikolog • Ankara / Online">
+                            <div class="form-text">Psikologlarımız sayfasındaki kartta görünür.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="profileHeadline">Profil Üst Başlığı</label>
+                            <input type="text" class="form-control" id="profileHeadline"
+                                placeholder="Psikoloji • Ankara • Online Danışmanlık">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="sidebarTagline">Profil Yan Etiketi</label>
+                            <input type="text" class="form-control" id="sidebarTagline"
+                                placeholder="Psikolog • TED Üniversitesi Mezunu">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="photoUrl">Profil Fotoğrafı (URL / yol)</label>
+                            <input type="text" class="form-control" id="photoUrl"
+                                placeholder="assets/images/psychologists/selma-ogulturk.jpg">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="cardSummary">Kart Özeti</label>
+                            <textarea class="form-control" id="cardSummary" rows="3"
+                                placeholder="Liste kartında görünen kısa tanıtım"></textarea>
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label" for="cardBadges">Kart Etiketleri</label>
+                            <textarea class="form-control" id="cardBadges" rows="3"
+                                placeholder="Bilişsel Davranışçı Terapi&#10;Şema Terapi"></textarea>
+                            <div class="form-text">Her satıra bir etiket yazın.</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label d-block">Durum</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" id="isActive" checked>
+                                <label class="form-check-label" for="isActive">Yayında</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile detail -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <i class="fas fa-user"></i>
+                    <h5>Profil Detayı</h5>
+                </div>
+                <div class="panel-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="about">Hakkımda</label>
+                            <textarea class="form-control" id="about" rows="8"
+                                placeholder="<p class='text-muted'>...</p>"></textarea>
+                            <div class="form-text">HTML kullanabilirsiniz (paragraflar için &lt;p&gt; etiketi).</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="education">Eğitimler</label>
+                            <textarea class="form-control" id="education" rows="4"
+                                placeholder="Psikoloji (İngilizce), TED Üniversitesi"></textarea>
+                            <div class="form-text">Her satıra bir eğitim yazın. İlk satır kısa bilgi alanında görünür.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="languages">Diller</label>
+                            <textarea class="form-control" id="languages" rows="4" placeholder="Türkçe&#10;İngilizce"></textarea>
+                            <div class="form-text">Her satıra bir dil yazın.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="approach">Yaklaşım</label>
+                            <textarea class="form-control" id="approach" rows="4"
+                                placeholder="BDT&#10;Şema Terapi&#10;Projektif Testler"></textarea>
+                            <div class="form-text">Her satıra bir yaklaşım yazın.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="interests">Çalışılan Konular</label>
+                            <textarea class="form-control" id="interests" rows="4"
+                                placeholder="Anksiyete / Kaygı Bozuklukları&#10;Depresyon"></textarea>
+                            <div class="form-text">Her satıra bir konu yazın.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="services">Hizmetler</label>
+                            <textarea class="form-control" id="services" rows="6"
+                                placeholder="Bilişsel Davranışçı Terapi (BDT)&#10;Şema Terapi"></textarea>
+                            <div class="form-text">Her satıra bir hizmet yazın. Profilde iki sütun olarak gösterilir.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="certificates">Sertifika Görselleri</label>
+                            <textarea class="form-control" id="certificates" rows="4"
+                                placeholder="https://.../sertifika-1_large.jpg"></textarea>
+                            <div class="form-text">Her satıra bir görsel URL'si yazın.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <i class="fas fa-address-book"></i>
+                    <h5>İletişim ve Bağlantılar</h5>
+                </div>
+                <div class="panel-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="location">Konum</label>
+                            <input type="text" class="form-control" id="location" placeholder="Çam Hotel, 06000 Ankara">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="address">Açık Adres</label>
+                            <input type="text" class="form-control" id="address"
+                                placeholder="Çam Hotel, 06000 Ankara, Türkiye">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="phone">Randevu Telefonu</label>
+                            <input type="text" class="form-control" id="phone" placeholder="+90 850 333 03 88">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="mobile">Cep Telefonu</label>
+                            <input type="text" class="form-control" id="mobile" placeholder="+90 544 984 04 84">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="appointmentUrl">Online Randevu Adresi</label>
+                            <input type="url" class="form-control" id="appointmentUrl"
+                                placeholder="https://www.doktortakvimi.com/...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="websiteUrl">Kişisel Web Sitesi</label>
+                            <input type="url" class="form-control" id="websiteUrl" placeholder="https://...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="instagramUrl">Instagram</label>
+                            <input type="url" class="form-control" id="instagramUrl"
+                                placeholder="https://www.instagram.com/...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="linkedinUrl">LinkedIn</label>
+                            <input type="url" class="form-control" id="linkedinUrl"
+                                placeholder="https://www.linkedin.com/in/...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="mapsUrl">Harita Adresi</label>
+                            <input type="url" class="form-control" id="mapsUrl"
+                                placeholder="https://www.google.com/maps?q=...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gallery -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <i class="fas fa-images"></i>
+                    <h5>Galeri</h5>
+                </div>
+                <div class="panel-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="galleryImageUrl">Galeri Görseli (URL / yol)</label>
+                            <input type="text" class="form-control" id="galleryImageUrl"
+                                placeholder="assets/images/psychologists/selma-ogulturk-office.jpg">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="galleryLinkUrl">Galeri Bağlantısı</label>
+                            <input type="url" class="form-control" id="galleryLinkUrl" placeholder="https://...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="galleryNote">Galeri Notu</label>
+                            <input type="text" class="form-control" id="galleryNote"
+                                placeholder="Son güncelleme: 23.06.2026">
+                            <div class="form-text">Görselin altında görünen açıklama.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sticky-actions">
+                <div class="text-muted small">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Değişiklikler kaydedildiğinde yayındaki sayfalar otomatik güncellenir.
+                </div>
+                <button type="button" class="btn btn-save" id="saveBtn">
+                    <i class="fas fa-save me-2"></i>Değişiklikleri Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+        <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-success text-white">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong class="me-auto">Başarılı</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="successToastBody">Profil başarıyla kaydedildi!</div>
+        </div>
+        <div id="errorToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-danger text-white">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <strong class="me-auto">Hata</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="errorToastBody">İşlem sırasında bir hata oluştu!</div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/pg-config.js"></script>
+    <script src="../assets/js/page-permissions.js"></script>
+
+    <script>
+        fetch('sidebar.html')
+            .then(r => r.text())
+            .then(html => { document.getElementById('sidebar-container').innerHTML = html; })
+            .catch(e => console.error('Sidebar yüklenemedi:', e));
+    </script>
+
+    <script>
+        const PSYCHOLOGIST_SLUG = 'selma-ogulturk';
+        let recordId = null;
+
+        const textFields = [
+            'fullName', 'titlePrefix', 'headline', 'profileHeadline', 'sidebarTagline',
+            'photoUrl', 'cardSummary', 'cardBadges', 'about', 'education', 'languages',
+            'approach', 'interests', 'services', 'certificates', 'location', 'address',
+            'phone', 'mobile', 'appointmentUrl', 'websiteUrl', 'instagramUrl',
+            'linkedinUrl', 'mapsUrl', 'galleryImageUrl', 'galleryLinkUrl', 'galleryNote'
+        ];
+
+        function showToast(type, message) {
+            const toast = document.getElementById(type + 'Toast');
+            document.getElementById(type + 'ToastBody').textContent = message;
+            new bootstrap.Toast(toast, { delay: 4000 }).show();
+        }
+
+        function fillForm(data) {
+            const mapping = {
+                fullName: 'full_name',
+                titlePrefix: 'title_prefix',
+                headline: 'headline',
+                profileHeadline: 'profile_headline',
+                sidebarTagline: 'sidebar_tagline',
+                photoUrl: 'photo_url',
+                cardSummary: 'card_summary',
+                cardBadges: 'card_badges',
+                about: 'about',
+                education: 'education',
+                languages: 'languages',
+                approach: 'approach',
+                interests: 'interests',
+                services: 'services',
+                certificates: 'certificates',
+                location: 'location',
+                address: 'address',
+                phone: 'phone',
+                mobile: 'mobile',
+                appointmentUrl: 'appointment_url',
+                websiteUrl: 'website_url',
+                instagramUrl: 'instagram_url',
+                linkedinUrl: 'linkedin_url',
+                mapsUrl: 'maps_url',
+                galleryImageUrl: 'gallery_image_url',
+                galleryLinkUrl: 'gallery_link_url',
+                galleryNote: 'gallery_note'
+            };
+
+            textFields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = data[mapping[id]] || '';
+            });
+
+            document.getElementById('displayOrder').value = data.display_order ?? 0;
+            document.getElementById('isActive').checked = data.is_active !== false;
+        }
+
+        function collectPayload() {
+            const mapping = {
+                fullName: 'full_name',
+                titlePrefix: 'title_prefix',
+                headline: 'headline',
+                profileHeadline: 'profile_headline',
+                sidebarTagline: 'sidebar_tagline',
+                photoUrl: 'photo_url',
+                cardSummary: 'card_summary',
+                cardBadges: 'card_badges',
+                about: 'about',
+                education: 'education',
+                languages: 'languages',
+                approach: 'approach',
+                interests: 'interests',
+                services: 'services',
+                certificates: 'certificates',
+                location: 'location',
+                address: 'address',
+                phone: 'phone',
+                mobile: 'mobile',
+                appointmentUrl: 'appointment_url',
+                websiteUrl: 'website_url',
+                instagramUrl: 'instagram_url',
+                linkedinUrl: 'linkedin_url',
+                mapsUrl: 'maps_url',
+                galleryImageUrl: 'gallery_image_url',
+                galleryLinkUrl: 'gallery_link_url',
+                galleryNote: 'gallery_note'
+            };
+
+            const payload = { slug: PSYCHOLOGIST_SLUG };
+            textFields.forEach(id => {
+                const el = document.getElementById(id);
+                payload[mapping[id]] = el ? el.value.trim() : '';
+            });
+
+            payload.display_order = parseInt(document.getElementById('displayOrder').value || '0', 10);
+            payload.is_active = document.getElementById('isActive').checked;
+            return payload;
+        }
+
+        async function loadPsychologist() {
+            try {
+                if (!window.PG_API) throw new Error('Veritabanı bağlantısı bulunamadı.');
+                const { data, error } = await PG_API
+                    .from('psychologists')
+                    .select('*')
+                    .eq('slug', PSYCHOLOGIST_SLUG)
+                    .single();
+                if (error) throw error;
+                if (!data) {
+                    throw new Error('Profil kaydı bulunamadı. Kurulum sayfasından veritabanı güncellemesini çalıştırın.');
+                }
+
+                recordId = data.id;
+                fillForm(data);
+                document.getElementById('loadingSpinner').classList.add('d-none');
+                document.getElementById('profileForm').classList.remove('d-none');
+            } catch (err) {
+                document.getElementById('loadingSpinner').innerHTML =
+                    '<i class="fas fa-exclamation-triangle fa-2x mb-3 text-warning"></i>' +
+                    '<p class="mb-0">Profil yüklenemedi: ' + (err.message || err) + '</p>';
+                showToast('error', 'Profil yüklenemedi: ' + (err.message || err));
+            }
+        }
+
+        async function savePsychologist() {
+            const payload = collectPayload();
+            if (!payload.full_name) {
+                showToast('error', 'Ad Soyad alanı zorunludur.');
+                return;
+            }
+
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Kaydediliyor...';
+
+            try {
+                if (!window.PG_API) throw new Error('Veritabanı bağlantısı bulunamadı.');
+
+                let error = null;
+                if (recordId) {
+                    ({ error } = await PG_API.from('psychologists').eq('id', recordId).update(payload));
+                } else {
+                    ({ error } = await PG_API.from('psychologists').insert(payload));
+                }
+                if (error) throw error;
+
+                if (!recordId) {
+                    const { data } = await PG_API.from('psychologists').select('id').eq('slug', PSYCHOLOGIST_SLUG).single();
+                    if (data) recordId = data.id;
+                }
+
+                showToast('success', 'Psikolog profili başarıyla kaydedildi.');
+            } catch (err) {
+                showToast('error', 'Kaydetme hatası: ' + (err.message || err));
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save me-2"></i>Değişiklikleri Kaydet';
+            }
+        }
+
+        document.getElementById('saveBtn').addEventListener('click', savePsychologist);
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const hasPermission = await checkPagePermission('settings-psychologists');
+            if (!hasPermission) return;
+            loadPsychologist();
+        });
+    </script>
+</body>
+
+</html>
