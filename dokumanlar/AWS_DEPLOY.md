@@ -276,7 +276,7 @@ Script şunları yapar:
 - daha önce kurulum yapılmışsa (`public.system_init` veya temel tablolar varsa) veri betiklerini **tekrarlamaz**;
   `/execute/02` ile API nesnelerini ve `GRANT` izinlerini her zaman doğrular/onarır,
 - yeni kurulumda `/execute` ile `01..14` betiklerini çalıştırır,
-- işlem sonunda PostgREST şema önbelleği için `api` servisini yeniden başlatır (henüz yoksa başlatır),
+- işlem sonunda PostgREST şema önbelleği ve `PGRST_DB_SCHEMAS` değişiklikleri için `api` servisini yeniden oluşturur (henüz yoksa başlatır),
 - `questions` ve `users` tablolarını doğrular.
 
 ### 6.2. JWT secret nerede?
@@ -300,7 +300,8 @@ docker compose -f docker-compose.prod.yaml exec -T db \
 
 > Varsayılan admin `admin@psikolog.com` / `admin123` ise **hemen değiştir**.
 
-API'nin anonim isteklere açık olduğunu da kontrol edin (HTTP 200 dönmeli):
+API'nin anonim isteklere açık olduğunu da kontrol edin (HTTP 200 dönmeli).
+Varsayılan PostgREST şeması `public` olduğu için ek header gerekmez:
 
 ```bash
 curl -sS -o /dev/null -w '%{http_code}\n' \
@@ -336,7 +337,7 @@ bash scripts/init-db.sh
 ```
 
 Bu komut rolleri oluşturur, eksikse `api` fonksiyonlarını onarır ve PostgREST'i
-yeniden başlatır. Ardından gerekirse servisleri kontrol edin:
+yeniden oluşturur. Ardından gerekirse servisleri kontrol edin:
 
 ```bash
 docker compose -f docker-compose.prod.yaml restart api upload_service

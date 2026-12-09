@@ -34,8 +34,8 @@ Note: `00_postgrest_setup.sql` and `02_postgrest_setup.sql` contain the same API
 - `authenticated` — Logged-in users (psychologists/admins). Full CRUD on all `public` tables and executes `api` functions.
 
 ### Schemas
-- `public` — All application tables.
-- `api` — Auth/RPC functions for PostgREST.
+- `public` — All application tables. Also the **default** PostgREST schema (`db-schemas = "public,api"`), so `/api/page_content` works without an `Accept-Profile` header.
+- `api` — Auth/RPC functions. Exposed as a secondary profile; `public.login()` / `public.me()` are thin wrappers kept for clients that call `/rpc/login` and `/rpc/me` without a profile header.
 
 ## Tables
 
@@ -332,7 +332,9 @@ Functions for PostgREST auth (defined in `00_postgrest_setup.sql` / `02_postgres
 - `api.me()` → `jsonb` — Current user info from JWT claims.
 - `api.set_jwt_secret()` → `void` — Sets the JWT signing secret via the custom GUC `app.jwt_secret` (called by PostgREST `db-pre-request`).
 
-### Public schema functions (admin RPCs)
+### Public schema functions (admin RPCs + compatibility wrappers)
+- `public.login(email text, password text)` → `text` — Wrapper for `api.login()`; keeps `/rpc/login` working when the default PostgREST schema is `public`. Executable by `anon`.
+- `public.me()` → `jsonb` — Wrapper for `api.me()`; keeps `/rpc/me` working with the default schema `public`.
 - `public.create_user(name text, email text, password text, role text DEFAULT 'psychologist')` → `jsonb` — Hashes password and inserts into `users`. SECURITY DEFINER. Executable by `authenticated`.
 - `public.update_user(user_id uuid, name text DEFAULT NULL, email text DEFAULT NULL, role text DEFAULT NULL, password text DEFAULT NULL, is_active boolean DEFAULT NULL)` → `jsonb` — Updates only the provided fields. SECURITY DEFINER. Executable by `authenticated`.
 

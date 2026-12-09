@@ -134,6 +134,33 @@ AS $$
 $$;
 
 -- ============================================================
+-- 6b. public-schema wrappers for legacy RPC endpoints
+-- ============================================================
+-- `db-schemas` lists public first, so /rpc/login and /rpc/me resolve in the
+-- public schema unless the client sends Content-Profile/Accept-Profile: api.
+-- Keep the original api.* functions and add thin wrappers so existing clients
+-- (and plain curl calls) keep working.
+CREATE OR REPLACE FUNCTION public.login(email text, password text)
+RETURNS text
+LANGUAGE sql
+SECURITY DEFINER
+AS $$
+  SELECT api.login($1, $2);
+$$;
+
+GRANT EXECUTE ON FUNCTION public.login(text, text) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.me()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+AS $$
+  SELECT api.me();
+$$;
+
+GRANT EXECUTE ON FUNCTION public.me() TO anon, authenticated;
+
+-- ============================================================
 -- 7. Create user function — hashes password, inserts into users
 -- ============================================================
 -- Called by admin panel: POST /rpc/create_user

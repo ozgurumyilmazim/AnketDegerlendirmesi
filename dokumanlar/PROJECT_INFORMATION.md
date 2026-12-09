@@ -34,7 +34,8 @@ This file contains essential guidance for agents working in this repository.
 - Gender stored in DB as `'erkek'`/`'kadin'`; HTML forms submit `'male'`/`'female'` — map `{ male: 'erkek', female: 'kadin', other: 'other' }`.
 - `anon` (pre-login) PostgREST role needs explicit SELECT grants on every table read before login (`participants`, `test_results`, `questions`, `kvkk`, `reports`, `test_results_min`, `page_content`, `psychologists`) — see `02_postgrest_setup.sql`.
 - `pg_restore` does **not** restore cluster roles; after restoring a dump run `bash scripts/init-db.sh` so `anon`/`authenticated` exist and PostgREST's schema cache is rebuilt.
-- Auth is `POST /rpc/login {email, password}` → JWT signed by the `api.login()` DB function (pgcrypto HMAC); `JWT_SECRET` is passed to PostgREST as `app.jwt_secret` via the DB URI `options` param in `docker-compose.yaml`.
+- Auth is `POST /rpc/login {email, password}` → JWT signed by the `api.login()` DB function (pgcrypto HMAC); `public.login()` is a wrapper for the default `public` PostgREST schema. `JWT_SECRET` is passed to PostgREST as `app.jwt_secret` via the DB URI `options` param in `docker-compose.yaml`.
+- PostgREST `db-schemas` is `public,api` (public is the default). Do not put `api` first: anonymous table requests like `/api/page_content` would then be resolved as `api.page_content` and fail with `42P01`.
 
 ## E2E tests (`tests/e2e/`)
 

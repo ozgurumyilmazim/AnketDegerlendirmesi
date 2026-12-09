@@ -128,24 +128,21 @@ fi
 
 # PostgREST builds its schema cache at startup. If the roles did not exist
 # when it started, the cache is unusable until the container is restarted.
-# Grants changes are not picked up automatically either. On a fresh install
-# the api container may not exist yet, so start it instead.
-echo "==> api başlatılıyor/yeniden başlatılıyor (PostgREST şema önbelleği)"
-if "${COMPOSE[@]}" ps --status running --services | grep -qx 'api'; then
-  if ! "${COMPOSE[@]}" restart api; then
-    echo "Uyarı: api yeniden başlatılamadı. Elle çalıştırın: docker compose -f $COMPOSE_FILE restart api" >&2
-    exit 1
-  fi
-elif ! "${COMPOSE[@]}" up -d api; then
-  echo "Uyarı: api başlatılamadı. Elle çalıştırın: docker compose -f $COMPOSE_FILE up -d api" >&2
+# Grant changes are not picked up automatically either. Recreate (not just
+# restart) so changes to PGRST_DB_SCHEMAS in docker-compose*.yaml are applied;
+# `restart` reuses the old container environment. On a fresh install the api
+# container may not exist yet, and `up` handles that too.
+echo "==> api yeniden oluşturuluyor (PostgREST şema önbelleği + yapılandırma)"
+if ! "${COMPOSE[@]}" up -d --force-recreate --no-deps api; then
+  echo "Uyarı: api yeniden oluşturulamadı. Elle çalıştırın: docker compose -f $COMPOSE_FILE up -d --force-recreate --no-deps api" >&2
   exit 1
 fi
 
 echo "==> Doğrulama"
-api_ready="$(db_query "SELECT to_regprocedure('api.login(text,text)') IS NOT NULL;")"
+api_ready="$(db_query "SELECT (to_regprocedure('api.login(text,text)') IS NOT NULL AND to_regprocedure('public.login(text,text)') IS NOT NULL);")"
 anon_can_read="$(db_query "SELECT has_table_privilege('anon', 'public.page_content', 'SELECT');")"
 if [[ "$api_ready" != "t" || "$anon_can_read" != "t" ]]; then
-  echo "Hata: API onarımı doğrulanamadı (api.login=$api_ready, anon page_content SELECT=$anon_can_read)." >&2
+  echo "Hata: API onarımı doğrulanamadı (login fonksiyonları=$api_ready, anon page_content SELECT=$anon_can_read)." >&2
   echo "  docker compose -f $COMPOSE_FILE logs setup_runner" >&2
   echo "  docker compose -f $COMPOSE_FILE logs api" >&2
   exit 1
