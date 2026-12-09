@@ -249,10 +249,15 @@ Cloudflare TLS'i sonlandırır; sunucuda sertifika yönetimi gerekmez. **80/443 
 
 Projenin kendi `setup_runner` servisi şemayı doğru sırayla uygular. Sıra önemlidir:
 
-1. `/execute/00` → `00_create_anon.sql` + `00_postgrest_setup.sql`
+1. `/execute/00` → `00_create_anon.sql`
    - `pgcrypto` eklenir, `anon` / `authenticated` rolleri **tablolardan önce** oluşturulur.
+   - Betik idempotenttir; dump geri yüklemesinden sonra eksik rolleri de tamamlar.
 2. `/execute` → `01_schema.sql`, `02_postgrest_setup.sql`, `03..14`
-   - `01_schema.sql` rollerine grant yapabilir.
+   - `01_schema.sql` rollerine grant yapabilir; `02_postgrest_setup.sql` API şemasını/fonksiyonlarını kurar.
+3. `/execute/02` → yalnızca API onarımı
+   - Dolu bir veritabanında (`public.system_init` veya temel tablolar mevcut)
+     `02_postgrest_setup.sql` yeniden çalıştırılır; `api` fonksiyonları ve `anon` /
+     `authenticated` izinleri tazelenir. Veri betiklerine dokunmaz.
 
 `setup_runner` dışarıya açık değildir (nginx'te route'u yoktur); script Docker ağı içinden konuşur. Bu yüzden `/execute` ve `/reset` internete kapalıdır.
 
@@ -266,9 +271,12 @@ bash scripts/init-db.sh
 Script şunları yapar:
 
 - `db` servisini başlatır ve `pg_isready` ile bekler,
-- `setup_runner` servisini başlatır,
-- daha önce kurulum yapılmışsa (`public.system_init` varsa) hiçbir şeyi tekrarlamaz,
-- `/execute/00` ve `/execute` çağırır,
+- `setup_runner` servisini başlatır (kod değiştiyse yeniden derler),
+- her durumda `/execute/00` ile `pgcrypto` + `anon`/`authenticated` rollerini doğrular,
+- daha önce kurulum yapılmışsa (`public.system_init` veya temel tablolar varsa) veri betiklerini **tekrarlamaz**;
+  `/execute/02` ile API nesnelerini ve `GRANT` izinlerini her zaman doğrular/onarır,
+- yeni kurulumda `/execute` ile `01..14` betiklerini çalıştırır,
+- işlem sonunda PostgREST şema önbelleği için `api` servisini yeniden başlatır (henüz yoksa başlatır),
 - `questions` ve `users` tablolarını doğrular.
 
 ### 6.2. JWT secret nerede?
@@ -292,6 +300,13 @@ docker compose -f docker-compose.prod.yaml exec -T db \
 
 > Varsayılan admin `admin@psikolog.com` / `admin123` ise **hemen değiştir**.
 
+API'nin anonim isteklere açık olduğunu da kontrol edin (HTTP 200 dönmeli):
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' \
+  'https://www.selmaogulturk.com/api/page_content?page_key=eq.ana-sayfa'
+```
+
 ### 6.4. Mevcut veriyi taşıma
 
 Eski ortamdan dump alıp bu sunucuya taşıyacaksan:
@@ -312,7 +327,16 @@ docker compose -f docker-compose.prod.yaml exec -T db sh -c \
    -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < mmpi.dump
 ```
 
-Restore sonrası `api` ve `upload_service`'i yeniden başlat:
+> **Önemli:** `pg_restore` tabloları getirir ama `anon` / `authenticated` gibi
+> cluster rollerini **getirmez**. Restore sonrası mutlaka rolleri onarın:
+
+```bash
+cd /opt/mmpi
+bash scripts/init-db.sh
+```
+
+Bu komut rolleri oluşturur, eksikse `api` fonksiyonlarını onarır ve PostgREST'i
+yeniden başlatır. Ardından gerekirse servisleri kontrol edin:
 
 ```bash
 docker compose -f docker-compose.prod.yaml restart api upload_service
@@ -551,8 +575,8 @@ Kurulum zaten RDS'siz olduğu için ~22–24 USD/ay ile 200 USD yaklaşık 9 ay 
 | `db` sürekli restart | Disk dolu / bozuk volume / düşük RAM | `docker compose -f docker-compose.prod.yaml logs db`; disk ve swap kontrol |
 | `api` sürekli restart | DB hazır değil veya URI hatası | `depends_on` healthcheck; `DB_PASSWORD` karakterleri; `logs api` |
 | `/api/rpc/login` 500 | JWT secret uyuşmuyor | `.env` içindeki `JWT_SECRET`; `docker compose ... up -d api` ile yeniden oluştur |
-| `permission denied to set role "anon"` | Roller oluşmamış | `bash scripts/init-db.sh` (önce `/execute/00`) |
-| `role "anon" already exists` | Kurulum tekrar çalıştı | Zararsız; `psql -f` hata sonrası devam eder. `init-db.sh` `system_init` varsa atlar |
+| `role "anon" does not exist` / `permission denied to set role "anon"` | Roller oluşmamış (özellikle dump restore sonrası) | `bash scripts/init-db.sh` (önce `/execute/00`, gerekirse `/execute/02`) |
+| `role "anon" already exists` | Kurulum tekrar çalıştı | Artık zararsız; rol oluşturma `IF NOT EXISTS` mantığıyla idempotenttir |
 | Frontend canlı siteye istek atıyor | `pg-config.js` eski | Üretim dalını `/api` yap |
 | nginx başlamıyor | Upstream host yok | `nginx/prod.conf` kullan; `pgadmin`/`setup_runner` referansı olmasın |
 | Upload 500 | `uploads/` izni veya disk | `mkdir -p uploads`; `df -h` |

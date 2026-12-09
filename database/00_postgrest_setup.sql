@@ -1,10 +1,10 @@
 -- ============================================================
 -- PostgREST Setup for MMPI Test System
--- Run after 01_schema.sql and 02_data.sql
+-- Run after 01_schema.sql (legacy copy; the runner auto-runs 02)
 -- Creates database roles, api schema, login function, grants
 -- ============================================================
 
--- Requires pgcrypto (loaded in 01_schema.sql)
+-- Requires pgcrypto (loaded in 00_create_anon.sql)
 -- Requires PostgREST configured with jwt-secret matching app.jwt_secret
 
 -- ============================================================
@@ -13,16 +13,17 @@
 -- anon: unauthenticated requests (can only call api.login)
 -- authenticated: logged-in users (can CRUD all tables)
 
---DO $$
---BEGIN
-  -- IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'anon') THEN
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'anon') THEN
     CREATE ROLE anon NOINHERIT;
-  -- END IF;
-  -- IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'authenticated') THEN
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'authenticated') THEN
     CREATE ROLE authenticated NOINHERIT;
-  -- END IF;
---END
---$$;
+  END IF;
+END
+$$;
 
 -- ============================================================
 -- 2. Create api schema for RPC functions
@@ -250,6 +251,23 @@ GRANT SELECT ON public.reports TO anon;
 GRANT SELECT ON public.kvkk TO anon;
 GRANT SELECT ON public.test_results_min TO anon;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO anon;
+
+-- Grants for content tables read by anonymous visitors (home page, about,
+-- privacy, usage, psychologists). These are needed after a dump restore with
+-- --no-privileges, which drops the GRANTs from 01_schema/06/13.
+DO $$
+DECLARE
+    table_name text;
+BEGIN
+    FOREACH table_name IN ARRAY ARRAY['page_content', 'psychologists']::text[]
+    LOOP
+        IF to_regclass('public.' || table_name) IS NOT NULL THEN
+            EXECUTE format('GRANT SELECT ON public.%I TO anon', table_name);
+        END IF;
+    END LOOP;
+END
+$$;
+
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE ON TABLES TO anon;
 
 -- ============================================================

@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# One-time (idempotent) schema initialization for the self-hosted stack.
+# One-time (idempotent) schema initialization / repair for the self-hosted stack.
 #
 # It reuses the project's own setup_runner instead of re-implementing the
 # migration order:
-#   POST /execute/00  -> 00_create_anon.sql + 00_postgrest_setup.sql
-#                        (creates pgcrypto and the anon/authenticated roles
-#                         BEFORE 01_schema.sql tries to grant to them)
+#   POST /execute/00  -> 00_create_anon.sql
+#                        (pgcrypto + anon/authenticated roles, BEFORE
+#                         01_schema.sql tries to grant/own objects to them)
 #   POST /execute     -> 01_schema.sql, 02_postgrest_setup.sql, 03..14
+#   POST /execute/02  -> repair the api schema/functions/grants on an
+#                        already-populated database (for example after a dump
+#                        restore, which does not recreate cluster roles)
 #
 # setup_runner is not exposed through nginx; this script talks to it from
 # inside the Docker network, so the destructive /reset endpoint is never
@@ -40,6 +43,10 @@ set +a
 : "${DB_USER:?.env içinde DB_USER yok}"
 : "${DB_NAME:?.env içinde DB_NAME yok}"
 
+db_query() {
+  "${COMPOSE[@]}" exec -T db psql -U "$DB_USER" -d "$DB_NAME" -tAc "$1" | tr -d '\r\n'
+}
+
 echo "==> db başlatılıyor"
 "${COMPOSE[@]}" up -d db
 
@@ -55,12 +62,6 @@ done
 if [[ "$db_ready" -ne 1 ]]; then
   echo "Hata: db 120 saniye içinde hazır olmadı. 'docker compose -f $COMPOSE_FILE logs db' çıktısına bak." >&2
   exit 1
-fi
-
-if "${COMPOSE[@]}" exec -T db psql -U "$DB_USER" -d "$DB_NAME" -tAc \
-  "SELECT to_regclass('public.system_init') IS NOT NULL;" | grep -q '^t$'; then
-  echo "==> Veritabanı zaten kurulmuş (public.system_init mevcut). Atlanıyor."
-  exit 0
 fi
 
 echo "==> setup_runner başlatılıyor"
@@ -101,13 +102,55 @@ run_endpoint() {
   '
 }
 
-# Roles must exist before 01_schema.sql runs its GRANT statements.
+initialized="$(db_query "SELECT to_regclass('public.system_init') IS NOT NULL;")"
+schema_loaded="$(db_query "SELECT (to_regclass('public.users') IS NOT NULL AND to_regclass('public.questions') IS NOT NULL AND to_regclass('public.participants') IS NOT NULL);")"
+
+# A restored dump has the tables but not the cluster roles (and may not have
+# public.system_init if it came from an older installation). Always ensure
+# pgcrypto + anon/authenticated exist, even when the schema is already loaded.
 run_endpoint /execute/00
-# Everything else (01..14). Re-running 00_postgrest_setup.sql inside here is
-# harmless: psql keeps going and only logs "role already exists".
-run_endpoint /execute
+
+if [[ "$initialized" == "t" || "$schema_loaded" == "t" ]]; then
+  # A restore with --no-privileges also drops the GRANTs, so always re-apply
+  # the API objects and privileges. 02_postgrest_setup.sql is idempotent and
+  # never touches application data.
+  echo "==> Veritabanı zaten kurulmuş; API nesneleri ve izinler doğrulanıyor."
+  run_endpoint /execute/02
+
+  if [[ "$initialized" != "t" ]]; then
+    echo "    Not: public.system_init yok; temel tablolar mevcut olduğu için"
+    echo "    veri betikleri çalıştırılmadı."
+  fi
+else
+  echo "==> Yeni kurulum: 01..14 betikleri çalıştırılıyor."
+  run_endpoint /execute
+fi
+
+# PostgREST builds its schema cache at startup. If the roles did not exist
+# when it started, the cache is unusable until the container is restarted.
+# Grants changes are not picked up automatically either. On a fresh install
+# the api container may not exist yet, so start it instead.
+echo "==> api başlatılıyor/yeniden başlatılıyor (PostgREST şema önbelleği)"
+if "${COMPOSE[@]}" ps --status running --services | grep -qx 'api'; then
+  if ! "${COMPOSE[@]}" restart api; then
+    echo "Uyarı: api yeniden başlatılamadı. Elle çalıştırın: docker compose -f $COMPOSE_FILE restart api" >&2
+    exit 1
+  fi
+elif ! "${COMPOSE[@]}" up -d api; then
+  echo "Uyarı: api başlatılamadı. Elle çalıştırın: docker compose -f $COMPOSE_FILE up -d api" >&2
+  exit 1
+fi
 
 echo "==> Doğrulama"
+api_ready="$(db_query "SELECT to_regprocedure('api.login(text,text)') IS NOT NULL;")"
+anon_can_read="$(db_query "SELECT has_table_privilege('anon', 'public.page_content', 'SELECT');")"
+if [[ "$api_ready" != "t" || "$anon_can_read" != "t" ]]; then
+  echo "Hata: API onarımı doğrulanamadı (api.login=$api_ready, anon page_content SELECT=$anon_can_read)." >&2
+  echo "  docker compose -f $COMPOSE_FILE logs setup_runner" >&2
+  echo "  docker compose -f $COMPOSE_FILE logs api" >&2
+  exit 1
+fi
+
 "${COMPOSE[@]}" exec -T db psql -U "$DB_USER" -d "$DB_NAME" \
   -c "SELECT count(*) AS soru_sayisi FROM public.questions;" \
   -c "SELECT email, role FROM public.users ORDER BY created;"

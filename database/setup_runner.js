@@ -121,6 +121,18 @@ function getDatabaseScripts() {
 }
 
 /**
+ * Scripts applied by POST /execute (after the mandatory 00 role bootstrap).
+ * 00_postgrest_setup.sql is the legacy full copy of 02_postgrest_setup.sql and
+ * cannot run before 01_schema.sql (it references public.users and other
+ * tables), so let 02 handle the API schema/functions once the tables exist.
+ */
+function getExecutableScripts() {
+  return getDatabaseScripts().filter(
+    s => s.fileName !== '00_create_anon.sql' && s.fileName !== '00_postgrest_setup.sql'
+  );
+}
+
+/**
  * Check mandatory pgcrypto extension
  */
 async function checkPgCrypto() {
@@ -181,7 +193,7 @@ async function executeScripts() {
     await runPsqlCommand(anonScriptPath, true);
   }
 
-  const scripts = getDatabaseScripts().filter(s => s.fileName !== '00_create_anon.sql');
+  const scripts = getExecutableScripts();
   let overallSuccess = true;
   const results = [];
 
@@ -275,7 +287,7 @@ const server = http.createServer(async (req, res) => {
 
   // Status check endpoint
   if (url === '/status' || url === '/') {
-    const scripts = getDatabaseScripts();
+    const scripts = getExecutableScripts();
     const pgCrypto = await checkPgCrypto();
     const initStatus = await checkInitStatus();
 
@@ -307,12 +319,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Execute 00_create_anon.sql and 00_postgrest_setup.sql scripts
+  // Bootstrap pgcrypto + the PostgREST roles. Safe on a fresh database and on
+  // a restored dump (restores do not include cluster roles).
   if (url === '/execute/00' && req.method === 'POST') {
     console.log('[API] Starting /execute/00 request...');
     const scriptPath = join(DB_DIR, '00_create_anon.sql');
     console.log(`[API] Running script: ${scriptPath}`);
-    
+
     // Use isFile = true to execute the file directly, avoiding shell injection of $$ in SQL strings
     const dbRes = await runPsqlCommand(scriptPath, true);
     if (!dbRes.success) {
@@ -323,20 +336,37 @@ const server = http.createServer(async (req, res) => {
     }
     console.log('[API] Successfully executed 00_create_anon.sql');
 
-    const pgScriptPath = join(DB_DIR, '00_postgrest_setup.sql');
-    console.log(`[API] Running script: ${pgScriptPath}`);
-    
-    const pgDbRes = await runPsqlCommand(pgScriptPath, true);
-    const success = pgDbRes.success;
-    
-    if (success) {
-      console.log('[API] Successfully executed 00_postgrest_setup.sql');
-    } else {
-      console.error('[API] Error running 00_postgrest_setup.sql:', pgDbRes);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, result: dbRes }));
+    return;
+  }
+
+  // Repair the PostgREST API objects on an already-populated database
+  // (api schema, login/RPC functions, grants). Safe to re-run.
+  if (url === '/execute/02' && req.method === 'POST') {
+    console.log('[API] Starting /execute/02 request...');
+
+    const anonScriptPath = join(DB_DIR, '00_create_anon.sql');
+    const anonRes = await runPsqlCommand(anonScriptPath, true);
+    if (!anonRes.success) {
+      console.error('[API] Error running 00_create_anon.sql:', anonRes);
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, result: anonRes }));
+      return;
     }
 
-    res.writeHead(success ? 200 : 400, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ success, result: pgDbRes }));
+    const pgScriptPath = join(DB_DIR, '02_postgrest_setup.sql');
+    console.log(`[API] Running script: ${pgScriptPath}`);
+    const pgDbRes = await runPsqlCommand(pgScriptPath, true);
+
+    if (pgDbRes.success) {
+      console.log('[API] Successfully executed 02_postgrest_setup.sql');
+    } else {
+      console.error('[API] Error running 02_postgrest_setup.sql:', pgDbRes);
+    }
+
+    res.writeHead(pgDbRes.success ? 200 : 400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: pgDbRes.success, result: pgDbRes }));
     return;
   }
 

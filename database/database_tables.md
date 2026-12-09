@@ -8,10 +8,10 @@ The database is built in numeric order by `database/setup_runner.js`. The author
 
 | File | Purpose |
 |------|---------|
-| `00_create_anon.sql` | Enables `pgcrypto` extension |
-| `00_postgrest_setup.sql` | Creates roles, `api` schema, auth/RPC functions, grants (duplicate of `02_postgrest_setup.sql`) |
+| `00_create_anon.sql` | Enables `pgcrypto` and idempotently creates the `anon` / `authenticated` roles (safe on a restored dump) |
+| `00_postgrest_setup.sql` | Legacy full copy of `02_postgrest_setup.sql`; kept for manual/repair use and **not** auto-run before `01_schema.sql` |
 | `01_schema.sql` | Creates all tables, indexes, triggers, constraints, seed admin users |
-| `02_postgrest_setup.sql` | Identical copy of `00_postgrest_setup.sql` (kept for compatibility) |
+| `02_postgrest_setup.sql` | Creates the `api` schema, auth/RPC functions and grants (run after `01_schema.sql`) |
 | `03_taskdefinitions.sql` | Seeds 44 `task_definitions` rows |
 | `04_data.sql` | Seeds categories, questions, scoring keys, t-score params, interpretations, KVKK, page content, settings |
 | `05_setup_admin.sql` | Activates seed admin/psychologist users |
@@ -25,12 +25,12 @@ The database is built in numeric order by `database/setup_runner.js`. The author
 | `13_psychologists.sql` | Creates and seeds the `psychologists` table, psychologist page content, and `settings-psychologists` permission |
 | `14_files.sql` | Creates the `files` media metadata table and `settings-media` permission |
 
-Note: `00_postgrest_setup.sql` and `02_postgrest_setup.sql` are identical; running both is harmless.
+Note: `00_postgrest_setup.sql` and `02_postgrest_setup.sql` contain the same API setup. The runner only auto-runs `02_postgrest_setup.sql` after `01_schema.sql`; `00_postgrest_setup.sql` is a legacy copy that requires the tables to exist already.
 
 ## Roles & Schemas
 
 ### Database Roles
-- `anon` — Unauthenticated access. Used by the participant-facing front-end (personal-info, test pages). Can read/insert/update `participants` and `test_results`, read `questions`, `reports`, `kvkk`, `test_results_min`, and execute `api.login()`.
+- `anon` — Unauthenticated access. Used by the public site and the participant-facing front-end (personal-info, test pages). Can read/insert/update `participants` and `test_results`, read `questions`, `reports`, `kvkk`, `test_results_min`, `page_content`, `psychologists` (and the personal-info reference tables), and execute `api.login()`.
 - `authenticated` — Logged-in users (psychologists/admins). Full CRUD on all `public` tables and executes `api` functions.
 
 ### Schemas

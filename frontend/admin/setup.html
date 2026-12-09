@@ -355,7 +355,7 @@
                     <div class="card card-custom">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-terminal text-dark me-2"></i>Veritabanı Betikleri (database/)</span>
-                            <span class="badge bg-primary" id="scriptCountBadge">9 Betik</span>
+                            <span class="badge bg-primary" id="scriptCountBadge">14 Betik</span>
                         </div>
                         <div class="card-body">
                             <div class="progress mb-3" style="height: 10px;">
@@ -423,7 +423,12 @@
             '06_page_permissions.sql',
             '07_add_session_code.sql',
             '08_page_permissions_incomplete_tests.sql',
-            '09_fix_update_updated_column.sql'
+            '09_fix_update_updated_column.sql',
+            '10_personal_info_references.sql',
+            '11_drop_institution_name.sql',
+            '12_page_permissions_interpretations.sql',
+            '13_psychologists.sql',
+            '14_files.sql'
         ];
 
         let isInitialized = false;
@@ -579,7 +584,7 @@
                 updateBadge('chkPgCrypto', isPgCryptoOk ? 'pass' : 'fail', isPgCryptoOk ? 'Mevcut (Yüklü)' : 'Eksik / Yüklenemedi');
 
                 // 5. Scripts list
-                const scriptOk = data.scripts && data.scripts.length >= 9;
+                const scriptOk = data.scripts && data.scripts.length >= TARGET_SCRIPTS.length;
                 updateBadge('chkScripts', scriptOk ? 'pass' : 'warn', scriptOk ? `${data.scripts.length} Betik Hazır` : 'Eksik Betikler');
 
                 // 6. Init State
@@ -603,7 +608,7 @@
                     isInitialized = true;
                     isPgCryptoOk = true;
                     updateBadge('chkPgCrypto', 'pass', 'Algılandı');
-                    updateBadge('chkScripts', 'pass', '9 Betik Hazır');
+                    updateBadge('chkScripts', 'pass', `${TARGET_SCRIPTS.length} Betik Hazır`);
                     updateBadge('chkInitState', 'pass', 'İlklendirildi (Tamam)');
                 } else {
                     isInitialized = false;
@@ -648,6 +653,8 @@
 
         function renderScriptList(scriptNames) {
             const container = document.getElementById('scriptListContainer');
+            const countBadge = document.getElementById('scriptCountBadge');
+            if (countBadge) countBadge.textContent = `${scriptNames.length} Betik`;
             container.innerHTML = scriptNames.map((name, index) => `
                 <div class="script-card" id="card-${index}">
                     <div class="script-card-header" onclick="toggleLog(${index})">
@@ -689,7 +696,7 @@
 
         async function startInitialization() {
             if (isInitialized || isExecuting) return;
-            if (!confirm('01_schema.sql ile 09_fix_update_updated_column.sql arasındaki betikler sırasıyla çalıştırılacaktır. Devam edilsin mi?')) {
+            if (!confirm(`01_schema.sql ile ${TARGET_SCRIPTS[TARGET_SCRIPTS.length - 1]} arasındaki betikler sırasıyla çalıştırılacaktır. Devam edilsin mi?`)) {
                 return;
             }
 
