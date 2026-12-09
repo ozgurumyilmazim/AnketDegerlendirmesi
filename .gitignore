@@ -32,4 +32,8 @@ logs/*
 backups/*
 !backups/.gitkeep
 
+# Yüklenen medya dosyaları (yerel geliştirme)
+uploads/*
+!uploads/.gitkeep
+
 #End

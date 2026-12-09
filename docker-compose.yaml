@@ -118,6 +118,27 @@ services:
       db:
         condition: service_healthy
 
+  upload_service:
+    build:
+      context: ./upload_service
+      dockerfile: Dockerfile
+    container_name: selma_upload_service
+    restart: unless-stopped
+    environment:
+      PORT: 3099
+      PGRST_DB_URI: "postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET zorunludur}"
+      UPLOAD_DIR: /uploads
+      MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-10485760}
+      MAX_PDF_BYTES: ${MAX_PDF_BYTES:-20971520}
+    volumes:
+      - ./uploads:/uploads
+    networks:
+      - backend-network
+    depends_on:
+      db:
+        condition: service_healthy
+
   nginx:
     image: nginx:alpine
     container_name: selma_onyuz
@@ -125,6 +146,7 @@ services:
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./frontend:/usr/share/nginx/html:ro
+      - ./uploads:/var/www/uploads:ro
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:80"
     networks:
@@ -138,6 +160,8 @@ services:
       pgadmin:
         condition: service_started
       setup_runner:
+        condition: service_started
+      upload_service:
         condition: service_started
 
   cloudflare:

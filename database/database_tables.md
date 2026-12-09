@@ -23,6 +23,7 @@ The database is built in numeric order by `database/setup_runner.js`. The author
 | `11_drop_institution_name.sql` | Drops the legacy `institution_name` column |
 | `12_page_permissions_interpretations.sql` | Ensures the `settings-interpretations` page permission exists |
 | `13_psychologists.sql` | Creates and seeds the `psychologists` table, psychologist page content, and `settings-psychologists` permission |
+| `14_files.sql` | Creates the `files` media metadata table and `settings-media` permission |
 
 Note: `00_postgrest_setup.sql` and `02_postgrest_setup.sql` are identical; running both is harmless.
 
@@ -263,6 +264,7 @@ Owner: `anon`. Seed data (17 rows across `06`, `08`, `10`, and `13`):
 | settings-letters | ✓ | ✓ |
 | settings-pages | ✓ | ✓ |
 | settings-psychologists | ✓ | ✓ |
+| settings-media | ✓ | ✓ |
 | settings-admins | ✓ | ✗ |
 | settings-categories | ✓ | ✗ |
 | settings-debug | ✓ | ✗ |
@@ -293,6 +295,21 @@ Public psychologist profiles rendered on `psikologlarimiz.html` and `psikolog-<s
 
 Index: `idx_psychologists_active_order(is_active, display_order)`. Owner: `anon`. Grants: `SELECT` to `anon`, `ALL` to `authenticated`. Seed data: 1 row (`selma-ogulturk`).
 
+### 18. `files`
+Metadata for files uploaded through `upload_service`. The binaries themselves are stored on disk under the `uploads/` volume and served by nginx at `/uploads/`. Created by `14_files.sql`.
+- `id` (uuid) - PK, defaults to `gen_random_uuid()`; also used as the stored filename
+- `original_name` (text) - Required, original client filename
+- `stored_name` (text) - Required, generated filename on disk (UUID + extension)
+- `stored_path` (text) - Required, path relative to the upload root (`YYYY/MM/<uuid>.<ext>`)
+- `url` (text) - Required, public URL (`/uploads/YYYY/MM/<uuid>.<ext>`)
+- `mime_type` (text) - Required, one of `image/jpeg`, `image/png`, `image/webp`, `image/gif`, `application/pdf`
+- `size_bytes` (bigint) - Required
+- `category` (text) - Required, default `'general'` (e.g. `psychologist-photo`, `psychologist-gallery`)
+- `uploaded_by` (uuid) - FK → `users(id)` ON DELETE SET NULL
+- `created`, `updated` (timestamptz) - default `now()`
+
+Indexes: `idx_files_created(created DESC)`, `idx_files_category(category)`. Owner: database migration role (not `anon`). Grants: no access for `anon`, `ALL` to `authenticated` (only `upload_service` writes this table; the admin UI goes through the service).
+
 ## Views
 
 ### `test_results_min`
@@ -322,7 +339,7 @@ Functions for PostgREST auth (defined in `00_postgrest_setup.sql` / `02_postgres
 ## Triggers
 
 `update_updated_column()` (applied in `01_schema.sql`) on:
-`users`, `participants`, `test_results`, `questions`, `reports`, `scoring_keys`, `t_score_norms`, `t_score_params`, `mmpi_interpretations`, `kvkk`, `task_definitions`, `question_category`, `settings`.
+`users`, `participants`, `test_results`, `questions`, `reports`, `scoring_keys`, `t_score_norms`, `t_score_params`, `mmpi_interpretations`, `kvkk`, `task_definitions`, `question_category`, `settings`, `psychologists`, `files`.
 
 Dedicated trigger on `page_permissions` (applied in `06_page_permissions.sql`):
 - `trg_page_permissions_updated` → `public.update_page_permissions_updated()`
@@ -355,6 +372,16 @@ Inserted in `01_schema.sql` and activated in `05_setup_admin.sql`:
 
 Password hashes are generated/overridden by the DB setup process; change them on first login.
 
+## Upload Service
+
+`upload_service/` is a small Express service (port `3099`) that stores uploaded files and their metadata:
+- `POST /upload` — multipart `file` + optional `category`; requires a valid JWT with `role_name` `admin` or `psychologist`.
+- `GET /files` — lists files (optional `category`, `limit`, `offset`); same auth.
+- `DELETE /files/:id` — deletes the metadata row and the stored file; same auth.
+- `GET /health` — verifies the database connection.
+
+nginx exposes the service as `/api/upload`, `/api/uploads`, and `/api/uploads/<id>`, while the files themselves are served statically at `/uploads/`. Allowed types: `image/jpeg` (`image/jpg` alias), `image/png`, `image/webp`, `image/gif`, `application/pdf`.
+
 ## Additional Runtime Table
 
 `system_init` is created by `database/setup_runner.js` (not by the SQL scripts). It tracks whether initial setup completed:
@@ -365,6 +392,7 @@ Password hashes are generated/overridden by the DB setup process; change them on
 ## Relationship Diagram (Summary)
 ```
 users ────────→ sessions            (1:N, via user_id)
+users ────────→ files               (1:N, via uploaded_by)
 participants ─→ test_results        (1:N, via participant_id)
 participants ─→ reports             (1:N, via participant_id)
 test_results ─→ reports             (1:N, via test_result_id)

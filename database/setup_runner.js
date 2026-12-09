@@ -106,7 +106,7 @@ function runPsqlCommand(sqlOrFilePath, isFile = false) {
 }
 
 /**
- * Get ordered list of SQL scripts in database/ directory (01_*.sql to 09_*.sql)
+ * Get ordered list of numbered SQL scripts in database/ (01_*.sql onwards)
  */
 function getDatabaseScripts() {
   if (!existsSync(DB_DIR)) return [];

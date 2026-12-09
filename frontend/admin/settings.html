@@ -91,6 +91,7 @@
         .card-letters::after { background: linear-gradient(90deg, #4facfe, #00f2fe); }
         .card-pages::after { background: linear-gradient(90deg, #f093fb, #f5576c); }
         .card-psychologists::after { background: linear-gradient(90deg, #0ea5e9, #6366f1); }
+        .card-media::after { background: linear-gradient(90deg, #14b8a6, #0ea5e9); }
         .card-categories::after { background: linear-gradient(90deg, #667eea, #764ba2); }
         .card-permissions::after { background: linear-gradient(90deg, #f093fb, #f5576c); }
         .card-debug::after { background: linear-gradient(90deg, #7c3aed, #4f46e5); }
@@ -121,6 +122,7 @@
         .icon-letters { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
         .icon-pages   { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
         .icon-psychologists { background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%); color: white; }
+        .icon-media { background: linear-gradient(135deg, #14b8a6 0%, #0ea5e9 100%); color: white; }
         .icon-categories { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
         .icon-permissions { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
         .icon-debug   { background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: white; }
@@ -182,6 +184,7 @@
         .feat-letters { color: #4facfe; }
         .feat-pages   { color: #f5576c; }
         .feat-psychologists { color: #0ea5e9; }
+        .feat-media { color: #14b8a6; }
         .feat-categories { color: #667eea; }
         .feat-personal-info { color: #10b981; }
         .feat-interpretations { color: #f59e0b; }
@@ -202,6 +205,7 @@
         .link-letters { color: #4facfe; }
         .link-pages   { color: #f5576c; }
         .link-psychologists { color: #0ea5e9; }
+        .link-media { color: #14b8a6; }
         .link-categories { color: #667eea; }
         .link-permissions { color: #f5576c; }
         .link-debug   { color: #7c3aed; }
@@ -363,6 +367,30 @@
                 </div>
                 <div class="card-footer-link link-psychologists">
                     <span>Profili Düzenle</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+
+            <!-- Medya Kütüphanesi -->
+            <a href="settings-media.html" class="settings-card card-media">
+                <div class="card-icon-wrap">
+                    <div class="card-icon icon-media">
+                        <i class="fas fa-photo-video"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>Medya Kütüphanesi</h3>
+                        <p>Site içeriklerinde kullanılacak görselleri ve PDF dosyalarını yükleyin.</p>
+                    </div>
+                </div>
+                <div class="card-body-content">
+                    <ul class="card-features">
+                        <li><i class="fas fa-check feat-media"></i> Görsel ve PDF yükle</li>
+                        <li><i class="fas fa-check feat-media"></i> Kategoriye göre filtrele</li>
+                        <li><i class="fas fa-check feat-media"></i> Dosya adresini kopyala veya sil</li>
+                    </ul>
+                </div>
+                <div class="card-footer-link link-media">
+                    <span>Kütüphaneyi Aç</span>
                     <i class="fas fa-arrow-right"></i>
                 </div>
             </a>

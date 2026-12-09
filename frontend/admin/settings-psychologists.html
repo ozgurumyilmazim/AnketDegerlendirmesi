@@ -118,6 +118,39 @@
             color: #9ca3af;
         }
 
+        .upload-input-group .form-control {
+            border-right: 0;
+            border-radius: 10px 0 0 10px;
+        }
+
+        .upload-input-group .btn-upload {
+            border: 2px solid #e5e7eb;
+            border-radius: 0 10px 10px 0;
+            color: #667eea;
+            background: white;
+        }
+
+        .upload-input-group .btn-upload:hover {
+            background: #eef0ff;
+            border-color: #667eea;
+            color: #4f46e5;
+        }
+
+        .upload-input-group .btn-upload:disabled {
+            opacity: 0.65;
+        }
+
+        .upload-preview {
+            display: block;
+            margin-top: 0.6rem;
+            max-width: 220px;
+            max-height: 140px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            object-fit: cover;
+            background: #f8fafc;
+        }
+
         .btn-save {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border: none;
@@ -232,8 +265,17 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="photoUrl">Profil Fotoğrafı (URL / yol)</label>
-                            <input type="text" class="form-control" id="photoUrl"
-                                placeholder="assets/images/psychologists/selma-ogulturk.jpg">
+                            <div class="input-group upload-input-group">
+                                <input type="text" class="form-control" id="photoUrl"
+                                    placeholder="assets/images/psychologists/selma-ogulturk.jpg">
+                                <button class="btn btn-upload" type="button" id="photoUploadBtn"
+                                    title="Görsel yükle">
+                                    <i class="fas fa-upload"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">Mevcut bir URL yazabilir veya bilgisayarınızdan görsel
+                                yükleyebilirsiniz.</div>
+                            <img id="photoPreview" class="upload-preview d-none" alt="Profil fotoğrafı önizlemesi">
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="cardSummary">Kart Özeti</label>
@@ -301,10 +343,17 @@
                             <div class="form-text">Her satıra bir hizmet yazın. Profilde iki sütun olarak gösterilir.</div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="certificates">Sertifika Görselleri</label>
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <label class="form-label mb-0" for="certificates">Sertifika Görselleri</label>
+                                <button class="btn btn-sm btn-outline-primary" type="button"
+                                    id="certificateUploadBtn">
+                                    <i class="fas fa-upload me-1"></i>Görsel Yükle
+                                </button>
+                            </div>
                             <textarea class="form-control" id="certificates" rows="4"
                                 placeholder="https://.../sertifika-1_large.jpg"></textarea>
-                            <div class="form-text">Her satıra bir görsel URL'si yazın.</div>
+                            <div class="form-text">Her satıra bir görsel URL'si yazın. Yüklediğiniz görsel listenin
+                                sonuna eklenir.</div>
                         </div>
                     </div>
                 </div>
@@ -373,8 +422,17 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label" for="galleryImageUrl">Galeri Görseli (URL / yol)</label>
-                            <input type="text" class="form-control" id="galleryImageUrl"
-                                placeholder="assets/images/psychologists/selma-ogulturk-office.jpg">
+                            <div class="input-group upload-input-group">
+                                <input type="text" class="form-control" id="galleryImageUrl"
+                                    placeholder="assets/images/psychologists/selma-ogulturk-office.jpg">
+                                <button class="btn btn-upload" type="button" id="galleryUploadBtn"
+                                    title="Görsel yükle">
+                                    <i class="fas fa-upload"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">Mevcut bir URL yazabilir veya bilgisayarınızdan görsel
+                                yükleyebilirsiniz.</div>
+                            <img id="galleryPreview" class="upload-preview d-none" alt="Galeri görseli önizlemesi">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="galleryLinkUrl">Galeri Bağlantısı</label>
@@ -424,6 +482,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/pg-config.js"></script>
     <script src="../assets/js/page-permissions.js"></script>
+    <script src="../assets/js/media-upload.js"></script>
 
     <script>
         fetch('sidebar.html')
@@ -448,6 +507,92 @@
             const toast = document.getElementById(type + 'Toast');
             document.getElementById(type + 'ToastBody').textContent = message;
             new bootstrap.Toast(toast, { delay: 4000 }).show();
+        }
+
+        function updateMediaPreview(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const img = document.getElementById(previewId);
+            if (!input || !img || !window.MediaService) return;
+            const url = MediaService.resolveUrl(input.value);
+            if (url) {
+                img.src = url;
+                img.classList.remove('d-none');
+            } else {
+                img.removeAttribute('src');
+                img.classList.add('d-none');
+            }
+        }
+
+        async function runUpload(buttonId, options) {
+            const btn = document.getElementById(buttonId);
+            const target = document.getElementById(options.targetId);
+            if (!btn || !target || !window.MediaService) return;
+
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Yükleniyor...';
+
+            try {
+                await MediaService.pickAndUpload({
+                    accept: options.accept || 'image/*',
+                    category: options.category || 'psychologist',
+                    onUploaded: (file) => {
+                        const url = file && file.url ? file.url : '';
+                        if (!url) return;
+
+                        if (options.append) {
+                            const current = target.value.trim();
+                            target.value = current ? current + '\n' + url : url;
+                        } else {
+                            target.value = url;
+                        }
+
+                        if (options.previewId) {
+                            updateMediaPreview(options.targetId, options.previewId);
+                        }
+                        target.dispatchEvent(new Event('input', { bubbles: true }));
+                        showToast('success', 'Dosya yüklendi. Kaydet butonuna basmayı unutmayın.');
+                    }
+                });
+            } catch (err) {
+                showToast('error', 'Yükleme hatası: ' + (err.message || err));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = original;
+            }
+        }
+
+        function bindMediaUploads() {
+            document.getElementById('photoUploadBtn')?.addEventListener('click', () => {
+                runUpload('photoUploadBtn', {
+                    targetId: 'photoUrl',
+                    previewId: 'photoPreview',
+                    category: 'psychologist-photo'
+                });
+            });
+
+            document.getElementById('galleryUploadBtn')?.addEventListener('click', () => {
+                runUpload('galleryUploadBtn', {
+                    targetId: 'galleryImageUrl',
+                    previewId: 'galleryPreview',
+                    category: 'psychologist-gallery'
+                });
+            });
+
+            document.getElementById('certificateUploadBtn')?.addEventListener('click', () => {
+                runUpload('certificateUploadBtn', {
+                    targetId: 'certificates',
+                    category: 'psychologist-certificate',
+                    append: true
+                });
+            });
+
+            document.getElementById('photoUrl')?.addEventListener('input', () => {
+                updateMediaPreview('photoUrl', 'photoPreview');
+            });
+            document.getElementById('galleryImageUrl')?.addEventListener('input', () => {
+                updateMediaPreview('galleryImageUrl', 'galleryPreview');
+            });
         }
 
         function fillForm(data) {
@@ -488,6 +633,9 @@
 
             document.getElementById('displayOrder').value = data.display_order ?? 0;
             document.getElementById('isActive').checked = data.is_active !== false;
+
+            updateMediaPreview('photoUrl', 'photoPreview');
+            updateMediaPreview('galleryImageUrl', 'galleryPreview');
         }
 
         function collectPayload() {
@@ -596,6 +744,7 @@
         document.getElementById('saveBtn').addEventListener('click', savePsychologist);
 
         document.addEventListener('DOMContentLoaded', async function () {
+            bindMediaUploads();
             const hasPermission = await checkPagePermission('settings-psychologists');
             if (!hasPermission) return;
             loadPsychologist();

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medya Kütüphanesi - MMPI Test Sistemi</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Admin CSS -->
+    <link href="style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .breadcrumb-nav {
+            margin-bottom: 1.5rem;
+        }
+
+        .breadcrumb-nav a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .breadcrumb-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb-nav span {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin: 0 0.5rem;
+        }
+
+        .breadcrumb-nav .current {
+            color: #1a1d2e;
+            font-weight: 600;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a1d2e;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+        }
+
+        .panel-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.1rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f8fafc;
+        }
+
+        .panel-header i {
+            color: #667eea;
+        }
+
+        .panel-header h5 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1a1d2e;
+        }
+
+        .panel-body {
+            padding: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #374151;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.6rem 0.9rem;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+        }
+
+        .form-text {
+            font-size: 0.78rem;
+            color: #9ca3af;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-primary-custom:hover {
+            color: white;
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.35);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .media-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .media-thumb {
+            height: 150px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .media-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-thumb .file-icon {
+            font-size: 2.75rem;
+            color: #94a3b8;
+        }
+
+        .media-info {
+            padding: 0.75rem 0.85rem;
+            flex: 1;
+        }
+
+        .media-name {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #1f2937;
+            word-break: break-word;
+            margin-bottom: 0.25rem;
+        }
+
+        .media-meta {
+            font-size: 0.74rem;
+            color: #6b7280;
+        }
+
+        .media-actions {
+            display: flex;
+            gap: 0.4rem;
+            padding: 0 0.85rem 0.85rem;
+        }
+
+        .media-actions .btn {
+            flex: 1;
+            font-size: 0.75rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6b7280;
+        }
+
+        @media (max-width: 767.98px) {
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="header-section">
+            <div class="breadcrumb-nav">
+                <a href="settings.html"><i class="fas fa-cog me-1"></i>Ayarlar</a>
+                <span>/</span>
+                <span class="current">Medya Kütüphanesi</span>
+            </div>
+            <h1 class="page-title"><i class="fas fa-photo-video me-2" style="color:#667eea;"></i>Medya Kütüphanesi
+            </h1>
+            <p class="page-subtitle">Site içeriklerinde kullanılacak görselleri ve PDF dosyalarını yükleyin ve
+                yönetin.</p>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h5>Yeni Dosya Yükle</h5>
+            </div>
+            <div class="panel-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label" for="uploadFile">Dosya</label>
+                        <input type="file" class="form-control" id="uploadFile"
+                            accept="image/jpeg,image/png,image/webp,image/gif,application/pdf">
+                        <div class="form-text">Görseller en fazla 10 MB, PDF dosyaları en fazla 20 MB olabilir.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="uploadCategory">Kategori</label>
+                        <input type="text" class="form-control" id="uploadCategory" value="general"
+                            placeholder="general">
+                        <div class="form-text">Örn: psychologist-photo, certificates, general</div>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-primary-custom w-100 py-2" id="uploadBtn">
+                            <i class="fas fa-upload me-2"></i>Yükle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <i class="fas fa-folder-open"></i>
+                <h5>Yüklenen Dosyalar</h5>
+            </div>
+            <div class="panel-body">
+                <div class="row g-3 align-items-end mb-4">
+                    <div class="col-md-5">
+                        <label class="form-label" for="filterCategory">Kategoriye Göre Filtrele</label>
+                        <input type="text" class="form-control" id="filterCategory"
+                            placeholder="Boş bırakılırsa tüm dosyalar gösterilir">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-outline-primary w-100 py-2" id="filterBtn">
+                            <i class="fas fa-filter me-2"></i>Filtrele
+                        </button>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <span class="text-muted small" id="mediaCount"></span>
+                    </div>
+                </div>
+
+                <div id="mediaLoading" class="empty-state">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color:#667eea;"></i>
+                    <p class="mb-0">Dosyalar yükleniyor...</p>
+                </div>
+
+                <div id="mediaEmpty" class="empty-state d-none">
+                    <i class="fas fa-inbox fa-2x mb-3"></i>
+                    <p class="mb-0">Henüz yüklenmiş dosya bulunmuyor.</p>
+                </div>
+
+                <div id="mediaGrid" class="media-grid d-none"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+        <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-success text-white">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong class="me-auto">Başarılı</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="successToastBody"></div>
+        </div>
+        <div id="errorToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-danger text-white">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <strong class="me-auto">Hata</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="errorToastBody"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/pg-config.js"></script>
+    <script src="../assets/js/page-permissions.js"></script>
+    <script src="../assets/js/media-upload.js"></script>
+
+    <script>
+        fetch('sidebar.html')
+            .then(r => r.text())
+            .then(html => { document.getElementById('sidebar-container').innerHTML = html; })
+            .catch(e => console.error('Sidebar yüklenemedi:', e));
+    </script>
+
+    <script>
+        function showToast(type, message) {
+            const toast = document.getElementById(type + 'Toast');
+            document.getElementById(type + 'ToastBody').textContent = message;
+            new bootstrap.Toast(toast, { delay: 4000 }).show();
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDate(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+            return date.toLocaleString('tr-TR');
+        }
+
+        function absoluteUrl(url) {
+            try {
+                return new URL(url, window.location.origin).href;
+            } catch (_) {
+                return url;
+            }
+        }
+
+        function renderFiles(files) {
+            const grid = document.getElementById('mediaGrid');
+            const empty = document.getElementById('mediaEmpty');
+            const loading = document.getElementById('mediaLoading');
+            const count = document.getElementById('mediaCount');
+
+            loading.classList.add('d-none');
+            grid.innerHTML = '';
+            count.textContent = files.length + ' dosya gösteriliyor';
+
+            if (!files.length) {
+                grid.classList.add('d-none');
+                empty.classList.remove('d-none');
+                return;
+            }
+
+            empty.classList.add('d-none');
+            grid.classList.remove('d-none');
+
+            files.forEach(file => {
+                const isImage = String(file.mime_type || '').indexOf('image/') === 0;
+                const card = document.createElement('div');
+                card.className = 'media-card';
+
+                const thumbContent = isImage
+                    ? '<img src="' + escapeHtml(absoluteUrl(file.url)) + '" alt="' + escapeHtml(file.original_name) + '" loading="lazy">'
+                    : '<i class="fas fa-file-pdf file-icon"></i>';
+
+                card.innerHTML =
+                    '<div class="media-thumb">' + thumbContent + '</div>' +
+                    '<div class="media-info">' +
+                    '  <div class="media-name">' + escapeHtml(file.original_name) + '</div>' +
+                    '  <div class="media-meta">' +
+                    '    <div><i class="fas fa-tag me-1"></i>' + escapeHtml(file.category || 'general') + '</div>' +
+                    '    <div><i class="fas fa-weight-hanging me-1"></i>' + escapeHtml(MediaService.formatSize(file.size_bytes)) + '</div>' +
+                    '    <div><i class="far fa-clock me-1"></i>' + escapeHtml(formatDate(file.created)) + '</div>' +
+                    '  </div>' +
+                    '</div>' +
+                    '<div class="media-actions">' +
+                    '  <button type="button" class="btn btn-sm btn-outline-primary" data-action="copy" title="URL kopyala"><i class="fas fa-copy"></i></button>' +
+                    '  <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="' + escapeHtml(file.url) + '" title="Aç"><i class="fas fa-external-link-alt"></i></a>' +
+                    '  <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" title="Sil"><i class="fas fa-trash"></i></button>' +
+                    '</div>';
+
+                card.querySelector('[data-action="copy"]').addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(absoluteUrl(file.url));
+                        showToast('success', 'Dosya adresi kopyalandı.');
+                    } catch (_) {
+                        window.prompt('Dosya adresini kopyalayın:', absoluteUrl(file.url));
+                    }
+                });
+
+                card.querySelector('[data-action="delete"]').addEventListener('click', async () => {
+                    if (!window.confirm('"' + file.original_name + '" dosyasını silmek istediğinize emin misiniz?')) {
+                        return;
+                    }
+                    try {
+                        await MediaService.remove(file.id);
+                        showToast('success', 'Dosya silindi.');
+                        loadFiles();
+                    } catch (err) {
+                        showToast('error', 'Silme hatası: ' + (err.message || err));
+                    }
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        async function loadFiles() {
+            const loading = document.getElementById('mediaLoading');
+            const grid = document.getElementById('mediaGrid');
+            const empty = document.getElementById('mediaEmpty');
+            const category = document.getElementById('filterCategory').value.trim();
+
+            loading.classList.remove('d-none');
+            grid.classList.add('d-none');
+            empty.classList.add('d-none');
+
+            try {
+                const result = await MediaService.list({ limit: 100, category: category });
+                renderFiles((result && result.files) || []);
+            } catch (err) {
+                document.getElementById('mediaCount').textContent = '';
+                loading.innerHTML =
+                    '<i class="fas fa-exclamation-triangle fa-2x mb-3 text-warning"></i>' +
+                    '<p class="mb-0">Dosyalar yüklenemedi: ' + escapeHtml(err.message || err) + '</p>';
+                showToast('error', 'Dosyalar yüklenemedi: ' + (err.message || err));
+            }
+        }
+
+        async function uploadSelectedFile() {
+            const fileInput = document.getElementById('uploadFile');
+            const category = document.getElementById('uploadCategory').value.trim() || 'general';
+            const file = fileInput.files && fileInput.files[0];
+            const btn = document.getElementById('uploadBtn');
+
+            if (!file) {
+                showToast('error', 'Lütfen bir dosya seçin.');
+                return;
+            }
+
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Yükleniyor...';
+
+            try {
+                const saved = await MediaService.upload(file, category);
+                fileInput.value = '';
+                showToast('success', 'Dosya yüklendi: ' + ((saved && saved.original_name) || file.name));
+                loadFiles();
+            } catch (err) {
+                showToast('error', 'Yükleme hatası: ' + (err.message || err));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = original;
+            }
+        }
+
+        document.getElementById('uploadBtn').addEventListener('click', uploadSelectedFile);
+        document.getElementById('filterBtn').addEventListener('click', loadFiles);
+        document.getElementById('filterCategory').addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                loadFiles();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const hasPermission = await checkPagePermission('settings-media');
+            if (!hasPermission) return;
+            loadFiles();
+        });
+    </script>
+</body>
+
+</html>
