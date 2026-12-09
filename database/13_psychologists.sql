@@ -261,7 +261,10 @@ ON CONFLICT (slug) DO NOTHING;
 -- The live dump has a default on page_content.id but the fresh-install schema
 -- does not, so make it explicit and idempotent before inserting.
 CREATE SEQUENCE IF NOT EXISTS public.page_content_id_seq;
+ALTER SEQUENCE public.page_content_id_seq OWNER TO anon;
 ALTER SEQUENCE public.page_content_id_seq OWNED BY public.page_content.id;
+GRANT USAGE, SELECT ON SEQUENCE public.page_content_id_seq TO anon;
+GRANT USAGE, SELECT ON SEQUENCE public.page_content_id_seq TO authenticated;
 ALTER TABLE public.page_content
     ALTER COLUMN id SET DEFAULT nextval('public.page_content_id_seq'::regclass);
 
