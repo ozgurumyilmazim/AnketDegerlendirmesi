@@ -5,10 +5,11 @@
 
 window.PG_CONFIG = {
     // Dev: PostgREST at postgrest:3000 (internal Docker hostname)
-    // Prod: PostgREST at selmaogulturk.com/api (public)
+    // Prod: same-origin /api, proxied to PostgREST by nginx
+    // Same-origin /api works behind nginx (Docker or a public host).
     apiUrl: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
         ? 'http://postgrest:3000'
-        : 'https://www.selmaogulturk.com/api',
+        : '/api',
     tables: {
         testResults: 'test_results',
         participants: 'participants',

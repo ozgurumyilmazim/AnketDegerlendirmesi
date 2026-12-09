@@ -52,13 +52,28 @@ Hiçbir özel backend kodu bulunmaz. PostgREST, PostgreSQL'i doğrudan REST API'
 ```bash
 # 1. Ortam değişkenlerini ayarla
 cp env.example .env
-# .env dosyasını düzenle, şifreleri değiştir
 
-# 2. Docker servislerini başlat
+# 2. Eksikleri tamamla; şifre/secret üretmeyi teklif eder
+./scripts/init.sh
+
+# Tamamen otomatik: eksik veya örnek/placeholder şifre, secret ve
+# token değerlerini sormadan üretir (Cloudflare tunnel token gibi dış
+# servis değerleri yine elle girilir):
+./scripts/init.sh --generate
+
+# 3. Docker servislerini başlat
 docker compose up -d
 
-# 3. Veritabanı migrasyonlarını çalıştır (ilk kurulumda)
+# 4. Veritabanı migrasyonlarını çalıştır (ilk kurulumda)
 docker compose exec db psql -U postgres -d mydatabase -f /docker-entrypoint-initdb.d/01_schema.sql
+```
+
+`init.sh` üretilen değerleri yalnızca harf ve rakamlardan oluşturur; böylece
+`postgres://` bağlantı adresleri ve JWT kullanımı bozulmaz. `--update` ile
+mevcut değerleri de gözden geçirebilirsiniz:
+
+```bash
+./scripts/init.sh --update
 ```
 
 Container'lar otomatik olarak başlamazsa manuel başlatın:
