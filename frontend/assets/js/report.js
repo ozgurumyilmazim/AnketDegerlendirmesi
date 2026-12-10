@@ -112,7 +112,8 @@ async function loadReport() {
                 measurement_process: report.measurement_process,
                 competency_evaluation: report.competency_evaluation,
                 session_need_status: report.session_need_status,
-                session_explanation: report.session_explanation
+                session_explanation: report.session_explanation,
+                data_usage_recommendations: report.data_usage_recommendations
             }
         };
 

@@ -133,6 +133,16 @@ function getExecutableScripts() {
 }
 
 /**
+ * Incremental migrations (15_*.sql and later) are applied on every deployment,
+ * including already-populated databases. They must be idempotent.
+ */
+function getMigrationScripts() {
+  return getDatabaseScripts().filter(
+    s => parseInt(s.fileName.slice(0, 2), 10) >= 15
+  );
+}
+
+/**
  * Check mandatory pgcrypto extension
  */
 async function checkPgCrypto() {
@@ -238,6 +248,39 @@ async function executeScripts() {
     success: overallSuccess,
     results
   };
+}
+
+/**
+ * Apply incremental migrations (15_*.sql and later) on an existing database.
+ * Safe to re-run: every migration must use IF NOT EXISTS / OR REPLACE guards.
+ */
+async function executeMigrations() {
+  console.log('Starting incremental migrations...');
+  if (isExecuting) return { error: 'Initialization is already in progress' };
+  isExecuting = true;
+
+  const results = [];
+  let overallSuccess = true;
+
+  for (const script of getMigrationScripts()) {
+    console.log(`Running migration: ${script.fileName}`);
+    const res = await runPsqlCommand(script.filePath, true);
+    results.push({
+      fileName: script.fileName,
+      status: res.success ? 'success' : 'failed',
+      stdout: res.stdout,
+      stderr: res.stderr,
+      durationMs: res.durationMs
+    });
+
+    if (!res.success) {
+      overallSuccess = false;
+      break;
+    }
+  }
+
+  isExecuting = false;
+  return { success: overallSuccess, results };
 }
 
 /**
@@ -370,6 +413,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+
+  // Apply incremental migrations (15_*.sql and later) on an existing database.
+  if (url === '/execute/migrations' && req.method === 'POST') {
+    const result = await executeMigrations();
+    res.writeHead(result.error ? 400 : 200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(result));
+    return;
+  }
 
   // Reset database / drop tables endpoint
   if (url === '/reset' && req.method === 'POST') {

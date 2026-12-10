@@ -6,10 +6,12 @@
 #   POST /execute/00  -> 00_create_anon.sql
 #                        (pgcrypto + anon/authenticated roles, BEFORE
 #                         01_schema.sql tries to grant/own objects to them)
-#   POST /execute     -> 01_schema.sql, 02_postgrest_setup.sql, 03..14
+#   POST /execute     -> 01_schema.sql, 02_postgrest_setup.sql, 03..15
 #   POST /execute/02  -> repair the api schema/functions/grants on an
 #                        already-populated database (for example after a dump
 #                        restore, which does not recreate cluster roles)
+#   POST /execute/migrations -> idempotent 15_*.sql (and later) migrations,
+#                        applied on every run so existing databases stay current
 #
 # setup_runner is not exposed through nginx; this script talks to it from
 # inside the Docker network, so the destructive /reset endpoint is never
@@ -122,9 +124,14 @@ if [[ "$initialized" == "t" || "$schema_loaded" == "t" ]]; then
     echo "    veri betikleri çalıştırılmadı."
   fi
 else
-  echo "==> Yeni kurulum: 01..14 betikleri çalıştırılıyor."
+  echo "==> Yeni kurulum: 01..15 betikleri çalıştırılıyor."
   run_endpoint /execute
 fi
+
+# Incremental migrations (15_*.sql and later) are idempotent and must also run
+# on existing databases, otherwise new columns/tables never reach production.
+echo "==> Artımlı migration'lar uygulanıyor"
+run_endpoint /execute/migrations
 
 # PostgREST builds its schema cache at startup. If the roles did not exist
 # when it started, the cache is unusable until the container is restarted.

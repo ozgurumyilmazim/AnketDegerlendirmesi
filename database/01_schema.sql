@@ -142,7 +142,20 @@ CREATE TABLE IF NOT EXISTS reports (
     report_type VARCHAR(50) DEFAULT 'standard',
     generated_by VARCHAR(100),
     created TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    updated TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    psychologist_name TEXT,
+    evaluation_date DATE,
+    participation TEXT,
+    validity TEXT,
+    additional_evaluation_note TEXT,
+    pdp_results JSONB,
+    task_definitions_evaluation JSONB,
+    evaluation_process TEXT,
+    measurement_process TEXT,
+    competency_evaluation JSONB,
+    session_need_status TEXT,
+    session_explanation TEXT,
+    data_usage_recommendations TEXT
 );
 
 CREATE INDEX idx_reports_test_result ON reports(test_result_id);

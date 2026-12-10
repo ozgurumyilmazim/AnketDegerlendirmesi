@@ -252,7 +252,7 @@ Projenin kendi `setup_runner` servisi şemayı doğru sırayla uygular. Sıra ö
 1. `/execute/00` → `00_create_anon.sql`
    - `pgcrypto` eklenir, `anon` / `authenticated` rolleri **tablolardan önce** oluşturulur.
    - Betik idempotenttir; dump geri yüklemesinden sonra eksik rolleri de tamamlar.
-2. `/execute` → `01_schema.sql`, `02_postgrest_setup.sql`, `03..14`
+2. `/execute` → `01_schema.sql`, `02_postgrest_setup.sql`, `03..15`
    - `01_schema.sql` rollerine grant yapabilir; `02_postgrest_setup.sql` API şemasını/fonksiyonlarını kurar.
 3. `/execute/02` → yalnızca API onarımı
    - Dolu bir veritabanında (`public.system_init` veya temel tablolar mevcut)
@@ -275,7 +275,8 @@ Script şunları yapar:
 - her durumda `/execute/00` ile `pgcrypto` + `anon`/`authenticated` rollerini doğrular,
 - daha önce kurulum yapılmışsa (`public.system_init` veya temel tablolar varsa) veri betiklerini **tekrarlamaz**;
   `/execute/02` ile API nesnelerini ve `GRANT` izinlerini her zaman doğrular/onarır,
-- yeni kurulumda `/execute` ile `01..14` betiklerini çalıştırır,
+- yeni kurulumda `/execute` ile `01..15` betiklerini çalıştırır,
+- `/execute/migrations` ile `15_*.sql` ve sonrası artımlı migration'ları her kurulumda uygular,
 - işlem sonunda PostgREST şema önbelleği ve `PGRST_DB_SCHEMAS` değişiklikleri için `api` servisini yeniden oluşturur (henüz yoksa başlatır),
 - `questions` ve `users` tablolarını doğrular.
 
@@ -394,8 +395,13 @@ JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
 cd /opt/mmpi
 git pull --ff-only
 docker compose -f docker-compose.prod.yaml up -d --build
+bash scripts/init-db.sh   # yeni migration'ları uygular ve PostgREST'i yeniler
 docker image prune -f
 ```
+
+> Yeni bir `database/15_*.sql` (veya sonrası) eklendiğinde `scripts/init-db.sh`
+> çalıştırılmadan sütun/tablo değişiklikleri canlıya yansımaz; API `PGRST204`
+> hatası vermeye devam eder.
 
 ---
 
@@ -577,6 +583,7 @@ Kurulum zaten RDS'siz olduğu için ~22–24 USD/ay ile 200 USD yaklaşık 9 ay 
 | `api` sürekli restart | DB hazır değil veya URI hatası | `depends_on` healthcheck; `DB_PASSWORD` karakterleri; `logs api` |
 | `/api/rpc/login` 500 | JWT secret uyuşmuyor | `.env` içindeki `JWT_SECRET`; `docker compose ... up -d api` ile yeniden oluştur |
 | `role "anon" does not exist` / `permission denied to set role "anon"` | Roller oluşmamış (özellikle dump restore sonrası) | `bash scripts/init-db.sh` (önce `/execute/00`, gerekirse `/execute/02`) |
+| Rapor kaydederken `PGRST204` / `column ... of relation "reports" does not exist` | Şema eski; psikolog değerlendirme kolonları yok | `bash scripts/init-db.sh` (`/execute/migrations` ile `15_report_psychologist_fields.sql` uygulanır) |
 | `role "anon" already exists` | Kurulum tekrar çalıştı | Artık zararsız; rol oluşturma `IF NOT EXISTS` mantığıyla idempotenttir |
 | Frontend canlı siteye istek atıyor | `pg-config.js` eski | Üretim dalını `/api` yap |
 | nginx başlamıyor | Upstream host yok | `nginx/prod.conf` kullan; `pgadmin`/`setup_runner` referansı olmasın |

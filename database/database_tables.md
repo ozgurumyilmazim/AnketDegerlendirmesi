@@ -122,6 +122,19 @@ Generated evaluation reports for test results.
 - `generated_by` (varchar(100))
 - `created` (timestamptz) - default `now()`
 - `updated` (timestamptz) - default `now()`
+- `psychologist_name` (text) - psychologist who prepared the evaluation
+- `evaluation_date` (date)
+- `participation` (text) - participation assessment
+- `validity` (text) - validity assessment
+- `additional_evaluation_note` (text) - optional extra note
+- `pdp_results` (jsonb) - PDP parameter results
+- `task_definitions_evaluation` (jsonb) - task/role suitability evaluation
+- `evaluation_process` (text)
+- `measurement_process` (text)
+- `competency_evaluation` (jsonb) - competency evaluation
+- `session_need_status` (text) - session need assessment
+- `session_explanation` (text)
+- `data_usage_recommendations` (text)
 
 Indexes: `idx_reports_test_result`, `idx_reports_participant`, `idx_reports_created`.
 
