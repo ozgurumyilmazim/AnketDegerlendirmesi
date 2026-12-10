@@ -50,23 +50,27 @@ Hiçbir özel backend kodu bulunmaz. PostgREST, PostgreSQL'i doğrudan REST API'
 ### 2.2. Docker ile Kurulum (Önerilen)
 
 ```bash
-# 1. Ortam değişkenlerini ayarla
-cp env.example .env
-
-# 2. Eksikleri tamamla; şifre/secret üretmeyi teklif eder
-./scripts/init.sh
+# 1. Ortam değişkenlerini ayarla (profil seçin)
+./scripts/init.sh --dev            # geliştirme (docker-compose.yaml)
+# veya
+./scripts/init.sh --prod           # üretim (docker-compose.prod.yaml)
 
 # Tamamen otomatik: eksik veya örnek/placeholder şifre, secret ve
 # token değerlerini sormadan üretir (Cloudflare tunnel token gibi dış
 # servis değerleri yine elle girilir):
-./scripts/init.sh --generate
+./scripts/init.sh --prod --generate
 
-# 3. Docker servislerini başlat
-docker compose up -d
+# 2. Docker servislerini başlat (COMPOSE_FILE .env'den okunur, -f gerekmez)
+docker compose up -d --build
 
-# 4. Veritabanı migrasyonlarını çalıştır (ilk kurulumda)
+# 3. Veritabanı migrasyonlarını çalıştır (ilk kurulumda)
 docker compose exec db psql -U postgres -d mydatabase -f /docker-entrypoint-initdb.d/01_schema.sql
 ```
+
+`init.sh` seçilen profile göre `.env` içindeki `COMPOSE_FILE` değerini de yazar
+(`docker-compose.yaml` veya `docker-compose.prod.yaml`). Böylece `docker compose ...`
+komutları ve `scripts/update.sh` otomatik olarak doğru stack'i kullanır; prod'da
+yanlışlıkla dev stack'inin (`pgadmin`, `/execute` vb.) açılması engellenir.
 
 `init.sh` üretilen değerleri yalnızca harf ve rakamlardan oluşturur; böylece
 `postgres://` bağlantı adresleri ve JWT kullanımı bozulmaz. `--update` ile
@@ -87,8 +91,10 @@ docker compose start
 |---|---|---|---|
 | **db** | `selma_db` | 5432 | PostgreSQL veritabanı |
 | **api** | `selma_api` | 3000 | PostgREST API |
-| **pgadmin** | `selma_pgadmin` | 5050 | PostgreSQL yönetim arayüzü |
+| **pgadmin** | `selma_pgadmin` | 5050 | PostgreSQL yönetim arayüzü (yalnızca dev stack) |
 | **nginx** | `selma_onyuz` | 80 | Reverse proxy + statik dosya sunucusu |
+
+> Not: `docker-compose.yaml` (dev) ve `docker-compose.prod.yaml` (prod) ayrıdır. Hangi dosyanın kullanılacağı `.env` içindeki `COMPOSE_FILE` ile belirlenir; `./scripts/init.sh --dev/--prod` bunu otomatik ayarlar.
 
 ### 2.4. Yerel Geliştirme (Docker'sız)
 

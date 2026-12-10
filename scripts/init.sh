@@ -9,6 +9,7 @@ cd "$PROJECT_ROOT"
 ENV_FILE=".env"
 UPDATE_EXISTING=0
 GENERATE_MISSING=0
+PROFILE=""
 GENERATED_VARS=()
 
 usage() {
@@ -19,6 +20,11 @@ Kullanım: ./scripts/init.sh [SEÇENEKLER]
 şifre/secret gibi değerleri güvenli şekilde üretmeyi teklif eder.
 
 Seçenekler:
+      --dev             Geliştirme profili (docker-compose.yaml).
+      --prod            Üretim profili (docker-compose.prod.yaml).
+                        Profil seçildiğinde .env içindeki COMPOSE_FILE da
+                        buna göre ayarlanır; böylece 'docker compose ...'
+                        ve scripts/update.sh doğru dosyayı kullanır.
   -g, --generate        Eksik veya örnek/placeholder durumundaki şifre,
                         secret ve token değerlerini sormadan otomatik üretir.
   -u, --update          Mevcut değerleri de tek tek sorar/günceller.
@@ -27,8 +33,9 @@ Seçenekler:
   -h, --help            Bu yardım metnini gösterir.
 
 Örnekler:
-  ./scripts/init.sh                 # Eksikleri sor, secret üretmeyi teklif et
-  ./scripts/init.sh --generate      # Eksik/örnek secret'ları sormadan üret
+  ./scripts/init.sh --dev           # Dev .env hazırla, COMPOSE_FILE=dev
+  ./scripts/init.sh --prod          # Prod .env hazırla, COMPOSE_FILE=prod
+  ./scripts/init.sh --prod --generate  # Eksik/örnek secret'ları sormadan üret
   ./scripts/init.sh --update        # Tüm değişkenleri gözden geçir
 
 Not: Üretilen değerler yalnızca harf ve rakamlardan oluşur. Böylece
@@ -40,6 +47,12 @@ EOF
 
 for arg in "$@"; do
   case "$arg" in
+    --prod)
+      PROFILE="prod"
+      ;;
+    --dev)
+      PROFILE="dev"
+      ;;
     --update|-u)
       UPDATE_EXISTING=1
       ;;
@@ -59,6 +72,38 @@ for arg in "$@"; do
   esac
 done
 
+COMPOSE_TARGET=""
+case "$PROFILE" in
+  prod)
+    COMPOSE_TARGET="docker-compose.prod.yaml"
+    ;;
+  dev)
+    COMPOSE_TARGET="docker-compose.yaml"
+    ;;
+esac
+
+# Profil seçildiyse ona uygun zorunlu değişkenleri ayarla.
+# Prod stack'inde pgAdmin yoktur; dev'de vardır.
+if [[ "$PROFILE" == "prod" ]]; then
+  REQUIRED_VARS=(
+    "DB_USER"
+    "DB_PASSWORD"
+    "DB_NAME"
+    "JWT_SECRET"
+    "CLOUDFLARE_TUNNEL_TOKEN"
+  )
+elif [[ "$PROFILE" == "dev" ]]; then
+  REQUIRED_VARS=(
+    "DB_USER"
+    "DB_PASSWORD"
+    "DB_NAME"
+    "JWT_SECRET"
+    "PGADMIN_EMAIL"
+    "PGADMIN_PASSWORD"
+    "CLOUDFLARE_TUNNEL_TOKEN"
+  )
+fi
+
 # Temel zorunlu değişkenler
 REQUIRED_VARS=(
   "DB_USER"
@@ -75,15 +120,25 @@ OPTIONAL_VARS=(
   "APP_PORT"
 )
 
-# Örnek env dosyası: repoda 'env.example' adıyla tutuluyor; eski kurulumlarla
-# uyumluluk için '.env.example' da desteklenir.
+# Örnek env dosyası: profil seçildiyse ona uygun olan tercih edilir;
+# aksi halde repoda 'env.example' (ve eski kurulumlarla uyum için '.env.example')
+# kullanılır.
 EXAMPLE_FILE=""
-for candidate in ".env.example" "env.example"; do
-  if [[ -f "$candidate" ]]; then
-    EXAMPLE_FILE="$candidate"
-    break
-  fi
-done
+if [[ "$PROFILE" == "prod" ]]; then
+  for candidate in "env.prod.example" ".env.prod.example" ".env.example" "env.example"; do
+    if [[ -f "$candidate" ]]; then
+      EXAMPLE_FILE="$candidate"
+      break
+    fi
+  done
+else
+  for candidate in ".env.example" "env.example"; do
+    if [[ -f "$candidate" ]]; then
+      EXAMPLE_FILE="$candidate"
+      break
+    fi
+  done
+fi
 
 # Örnek dosyadaki değerler: bir değer hâlâ örnek değerdeyse
 # kullanıcı onu değiştirmemiş kabul edilir.
@@ -118,7 +173,8 @@ if [[ -n "$EXAMPLE_FILE" ]]; then
         break
       fi
     done
-    if [[ "$already_in_list" -eq 0 ]]; then
+    # COMPOSE_FILE profil tarafından yönetilir; otomatik listeye ekleme.
+    if [[ "$already_in_list" -eq 0 && "$key" != "COMPOSE_FILE" ]]; then
       REQUIRED_VARS+=("$key")
     fi
   done < "$EXAMPLE_FILE"
@@ -215,8 +271,13 @@ generate_value_for_var() {
 }
 
 if [[ ! -f "$ENV_FILE" ]]; then
-  echo "Bilgi: '$ENV_FILE' bulunamadı, oluşturuluyor..."
-  touch "$ENV_FILE"
+  if [[ -n "$EXAMPLE_FILE" ]]; then
+    echo "Bilgi: '$ENV_FILE' bulunamadı, '$EXAMPLE_FILE' dosyasından oluşturuluyor..."
+    cp "$EXAMPLE_FILE" "$ENV_FILE"
+  else
+    echo "Bilgi: '$ENV_FILE' bulunamadı, oluşturuluyor..."
+    touch "$ENV_FILE"
+  fi
   chmod 600 "$ENV_FILE"
 fi
 
@@ -417,6 +478,17 @@ prompt_and_set() {
     esac
   done
 }
+
+# Profil seçildiyse COMPOSE_FILE'ı .env'ye yaz (docker compose ve update.sh bunu okur).
+if [[ -n "$COMPOSE_TARGET" ]]; then
+  current_compose="${EXISTING_VALS[COMPOSE_FILE]:-}"
+  if [[ "$current_compose" != "$COMPOSE_TARGET" ]]; then
+    upsert_env_var "COMPOSE_FILE" "$COMPOSE_TARGET"
+    echo "OK: COMPOSE_FILE='$COMPOSE_TARGET' olarak ayarlandı ($PROFILE profili)."
+  else
+    echo "OK: COMPOSE_FILE zaten '$COMPOSE_TARGET'."
+  fi
+fi
 
 missing_count=0
 
