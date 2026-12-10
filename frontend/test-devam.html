@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="assets/js/pg-config.js"></script>
+    <script src="assets/js/mmpi-storage.js"></script>
 </head>
 <body>
     <div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light">
@@ -171,6 +172,13 @@
             const p = data.participant;
             const t = data.testResult;
 
+            // Devam edilecek oturum yüklenmeden önce, tarayıcıda kalmış eski
+            // test verilerini temizle. Böylece farklı bir kişiden kalan
+            // cevaplar/sonuçlar bu oturuma karışmaz.
+            if (window.MMPIStorage) {
+                MMPIStorage.clearSurveySession();
+            }
+
             // Katılımcı bilgilerini localStorage'a yükle
             const genderMap = { 'erkek': 'male', 'kadin': 'female', 'other': 'other' };
             const personalInfo = {
@@ -205,7 +213,9 @@
                 answers: answers,
                 dontKnowCount: dontKnowCount,
                 startTime: startTime,
-                lastSaved: new Date().toISOString()
+                lastSaved: new Date().toISOString(),
+                tcNo: p.tc_no || null,
+                participantId: p.id
             };
             localStorage.setItem('mmpiTestProgress', JSON.stringify(progress));
 

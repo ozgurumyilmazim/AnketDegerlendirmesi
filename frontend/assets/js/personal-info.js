@@ -62,7 +62,15 @@ $(document).ready(function() {
         if (hasCompletedTest) {
             return; // Test durduruldu
         }
-        
+
+        // Yeni bir test başlatılıyor: önceki katılımcıya ait kaydedilmiş
+        // ilerlemeyi, oturum kodunu ve test sonuçlarını temizle. Böylece
+        // aynı tarayıcıda yeni bilgilerle başlayan kişi tüm soruları
+        // baştan cevaplar.
+        if (window.MMPIStorage) {
+            MMPIStorage.clearSurveySession();
+        }
+
         // Verileri localStorage'a kaydet
         localStorage.setItem('mmpiPersonalInfo', JSON.stringify(formData));
         

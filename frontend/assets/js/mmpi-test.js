@@ -13,6 +13,9 @@ class MMPITest {
         this.isLoading = true;
         this.sessionCode = null;
         this.autoSaveTimer = null;
+        // Kaydet ve Çık / test tamamlandıktan sonra ilerlemeyi tekrar
+        // yazmayı engeller (örn. sekme değişiminde tetiklenen kayıt).
+        this.isSessionSaved = false;
 
         // DOM elementleri (jQuery ile)
         this.$questionText = $('#questionText');
@@ -725,6 +728,9 @@ class MMPITest {
         this.endTime = new Date().toISOString();
         localStorage.setItem('mmpiTestEndTime', this.endTime);
 
+        // Test tamamlandı; görünürlük değişiminde ilerlemeyi tekrar yazma.
+        this.isSessionSaved = true;
+
         // beforeunload event listener'ını kaldır
         this.removeBeforeUnloadListener();
 
@@ -765,6 +771,17 @@ class MMPITest {
 
         try {
             const progress = JSON.parse(savedProgress);
+
+            // Kaydedilmiş ilerleme şu anki katılımcıya ait değilse yükleme.
+            // Bu, aynı tarayıcıda farklı bir kişiyle yeni test başlatıldığında
+            // önceki cevapların yeni teste taşınmasını engeller.
+            if (typeof MMPIStorage !== 'undefined' &&
+                !MMPIStorage.progressBelongsToCurrentParticipant(progress)) {
+                console.warn('Kaydedilmiş oturum farklı bir katılımcıya ait, temizleniyor.');
+                MMPIStorage.clearSurveySession();
+                return false;
+            }
+
             if (progress.answers && Object.keys(progress.answers).length > 0) {
                 this.currentQuestionIndex = progress.currentQuestionIndex || 0;
                 this.answers = progress.answers || {};
@@ -891,6 +908,10 @@ class MMPITest {
         // Veritabanına kaydet
         await this.saveToDb(false);
 
+        // Oturum kaydedildi; sekme değişimi/görünürlük olaylarının eski
+        // ilerlemeyi yeniden yazmasını engelle.
+        this.isSessionSaved = true;
+
         // Otomatik kaydetme zamanlayıcısını durdur
         this.stopAutoSave();
 
@@ -955,12 +976,21 @@ if (remainingMs <= 0) {
     }
 
     saveProgress() {
+        // Oturum kaydedildikten veya test tamamlandıktan sonra tekrar
+        // yazma; yeni bir test başlatıldığında eski veriler geri gelmesin.
+        if (this.isSessionSaved) return;
+
         const progress = {
             currentQuestionIndex: this.currentQuestionIndex,
             answers: this.answers,
             dontKnowCount: this.dontKnowCount,
             startTime: this.startTime,
-            lastSaved: new Date().toISOString()
+            lastSaved: new Date().toISOString(),
+            // İlerlemenin hangi katılımcıya ait olduğunu kaydet; böylece
+            // farklı bir katılımcıyla yeni test başlatıldığında eski cevaplar
+            // yüklenmez.
+            tcNo: (typeof MMPIStorage !== 'undefined' ? MMPIStorage.getCurrentParticipantTcNo() : null),
+            participantId: (typeof MMPIStorage !== 'undefined' ? MMPIStorage.getCurrentParticipantId() : null)
         };
 
         localStorage.setItem('mmpiTestProgress', JSON.stringify(progress));
@@ -980,6 +1010,10 @@ if (remainingMs <= 0) {
         const testResults = {
             testType: 'MMPI',
             version: '1.0',
+            // Sonucun hangi katılımcıya ait olduğunu sakla. mmpi-test.html
+            // aynı kişinin tamamlanmış testini bu alanla kontrol eder.
+            tcNo: personalInfo.tcNo || null,
+            participantId: localStorage.getItem('mmpiParticipantId'),
             answers: this.answers,
             dontKnowCount: this.dontKnowCount,
             startTime: this.startTime,
