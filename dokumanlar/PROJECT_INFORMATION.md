@@ -9,7 +9,7 @@ This file contains essential guidance for agents working in this repository.
 ## Rules
 
 - No Turkish code comments or commit messages; commit messages are short English.
-- Vanilla HTML/CSS/JS. No bundler, no framework, no build step, no root `package.json`. Only `tests/e2e/` is npm-managed.
+- Vanilla HTML/CSS/JS. No bundler, no framework, no build step, no root `package.json`.
 
 ## Architecture
 
@@ -36,13 +36,6 @@ This file contains essential guidance for agents working in this repository.
 - `pg_restore` does **not** restore cluster roles; after restoring a dump run `bash scripts/init-db.sh` so `anon`/`authenticated` exist and PostgREST's schema cache is rebuilt.
 - Auth is `POST /rpc/login {email, password}` → JWT signed by the `api.login()` DB function (pgcrypto HMAC); `public.login()` is a wrapper for the default `public` PostgREST schema. `JWT_SECRET` is passed to PostgREST as `app.jwt_secret` via the DB URI `options` param in `docker-compose.yaml`.
 - PostgREST `db-schemas` is `public,api` (public is the default). Do not put `api` first: anonymous table requests like `/api/page_content` would then be resolved as `api.page_content` and fail with `42P01`.
-
-## E2E tests (`tests/e2e/`)
-
-- **DANGER: `playwright.config.js` defaults `baseURL` to the live production site** `https://www.selmaogulturk.com`. Running without `BASE_URL` set creates real test records in prod; `page-content.spec.js` deliberately modifies live page content. Always set `BASE_URL` (e.g. `http://localhost:8000` for local) unless you intend to test prod.
-- Run: `cd tests/e2e && BASE_URL=http://localhost:8000 node node_modules/@playwright/test/cli.js test --project=chromium`. If host `npm` is missing, use the wrapper `tests/e2e/bin/npm` (exports `NODE_PATH=/tmp/npm/usr/share/nodejs`). In Docker: `docker compose run --rm e2e`.
-- Test-runner web UI (admin page `frontend/admin/test-runner.html`): `node tests/e2e/server.js` listens on 3099, spawns Playwright, then copies the HTML report to `frontend/test-reports/index.html`. It inherits the same BASE_URL hazard.
-- Suite is Chromium-only, single worker, serial flow; full-flow spec answers all 566 questions.
 
 ## MMPI specifics
 

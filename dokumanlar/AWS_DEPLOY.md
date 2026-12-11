@@ -550,15 +550,6 @@ Ek olarak:
 - [ ] EBS snapshot policy aktif
 - [ ] Budgets alarmları açık
 - [ ] Admin parolası değiştirildi
-- [ ] E2E testleri **`BASE_URL` verilerek** çalıştırıldı (varsayılan canlı siteye yazar!)
-
-E2E:
-
-```bash
-cd /opt/mmpi/tests/e2e
-BASE_URL=https://<test-hostname> node node_modules/@playwright/test/cli.js test --project=chromium
-```
-
 ---
 
 ## 12. Krediyi uzatma / maliyeti düşürme
