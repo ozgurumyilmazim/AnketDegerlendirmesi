@@ -1,0 +1,58 @@
+// ====================================================================
+// MailService — sends email through mail_service via the nginx proxy.
+// The endpoint is proxied at /api/mail/send and uses the same JWT as
+// PG_API / MediaService.
+// ====================================================================
+window.MailService = {
+    getApiBase() {
+        const configured = window.PG_CONFIG && window.PG_CONFIG.apiUrl;
+        if (configured && /\/api\/?$/.test(configured)) {
+            try {
+                const url = new URL(configured, window.location.origin);
+                if (url.origin === window.location.origin) {
+                    return url.pathname.replace(/\/$/, '');
+                }
+            } catch (_) {
+                // Fall through to the same-origin proxy below.
+            }
+        }
+        return window.location.origin + '/api';
+    },
+
+    getToken() {
+        return localStorage.getItem('mmpi_token');
+    },
+
+    authHeaders() {
+        const token = this.getToken();
+        if (!token) throw new Error('Oturum bulunamadı. Lütfen tekrar giriş yapın.');
+        return { Authorization: 'Bearer ' + token };
+    },
+
+    async parseResponse(res) {
+        let body = null;
+        try {
+            body = await res.json();
+        } catch (_) {
+            body = null;
+        }
+        if (!res.ok) {
+            const message = (body && (body.error || body.message)) || ('E-posta gönderilemedi (HTTP ' + res.status + ')');
+            throw new Error(message);
+        }
+        return body;
+    },
+
+    async send(message) {
+        const payload = message || {};
+        const res = await fetch(this.getApiBase() + '/mail/send', {
+            method: 'POST',
+            headers: Object.assign(
+                { 'Content-Type': 'application/json', Accept: 'application/json' },
+                this.authHeaders()
+            ),
+            body: JSON.stringify(payload)
+        });
+        return this.parseResponse(res);
+    }
+};
