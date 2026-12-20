@@ -13,7 +13,7 @@ This file contains essential guidance for agents working in this repository.
 
 ## Architecture
 
-- Backend is **PostgreSQL + PostgREST only** — there is no custom API server. All DB access goes through `window.PG_API` / `window.AuthService` in `frontend/assets/js/pg-config.js` (`PostGrestClient`-style chainable queries, e.g. `PG_API.from('table').eq('x',1)`).
+- Data API is **PostgreSQL + PostgREST**. All DB access goes through `window.PG_API` / `window.AuthService` in `frontend/assets/js/pg-config.js` (`PostGrestClient`-style chainable queries, e.g. `PG_API.from('table').eq('x',1)`). Small Express sidecars handle files (`upload_service`) and outgoing email (`mail_service`); nginx proxies them under `/api/`.
 - Frontend is static files served from `frontend/` by nginx; nginx proxies `/api/` → postgrest:3000 (same origin). `pg-config.js` auto-switches: localhost → `http://postgrest:3000`, otherwise prod `https://www.selmaogulturk.com/api`.
 - Page flow: `index.html → testebasla.html → personal-info.html → kvkk-consent.html → mmpi-test.html → test-complete.html → report.html`. State is passed via `localStorage` keys (`mmpiTestProgress`, `mmpiSessionCode`, `mmpiTestResults`; auth tokens `mmpi_token`, admin session `adminLogin`) — no query params/server session.
 - Script loading is **per-page, not a global chain**. Only `mmpi-test.html` loads the full chain in strict order: Bootstrap/jQuery → `test-config.js` → `mmpi-scoring.js` → `pg-config.js` → `mmpi-test.js`. Do not reorder; globals are set on `window`.

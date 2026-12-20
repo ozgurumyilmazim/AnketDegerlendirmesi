@@ -190,7 +190,7 @@ is_secret_var() {
 # Dış servisten alınması gereken, rastgele üretilemeyecek değerler
 is_external_secret_var() {
   case "$1" in
-    CLOUDFLARE_TUNNEL_TOKEN|GITHUB_TOKEN|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN)
+    CLOUDFLARE_TUNNEL_TOKEN|GITHUB_TOKEN|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|SMTP_PASSWORD|SMTP_KEY|SMTP_PASS)
       return 0
       ;;
     *) return 1 ;;

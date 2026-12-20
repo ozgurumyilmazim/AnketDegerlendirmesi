@@ -139,6 +139,26 @@ services:
       db:
         condition: service_healthy
 
+  mail_service:
+    build:
+      context: ./mail_service
+      dockerfile: Dockerfile
+    container_name: selma_mail_service
+    restart: unless-stopped
+    environment:
+      PORT: 3100
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET zorunludur}"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_KEY: ${SMTP_KEY:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_FROM: ${SMTP_FROM:-}
+    networks:
+      - backend-network
+
   nginx:
     image: nginx:alpine
     container_name: selma_onyuz
@@ -162,6 +182,8 @@ services:
       setup_runner:
         condition: service_started
       upload_service:
+        condition: service_started
+      mail_service:
         condition: service_started
 
   cloudflare:

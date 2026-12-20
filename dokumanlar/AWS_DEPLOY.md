@@ -1,6 +1,6 @@
 # AWS Üzerinde Üretim Kurulumu (Tek EC2 + Docker Compose)
 
-Bu doküman projeyi **tek bir EC2 sunucusunda, mevcut Docker Compose yapısıyla** (PostgreSQL container + PostgREST + nginx + upload_service + Cloudflare Tunnel) çalıştırmak için adım adım runbook'tur.
+Bu doküman projeyi **tek bir EC2 sunucusunda, mevcut Docker Compose yapısıyla** (PostgreSQL container + PostgREST + nginx + upload_service + mail_service + Cloudflare Tunnel) çalıştırmak için adım adım runbook'tur.
 
 Veritabanı yönetilen bir servis (RDS) değil, projenin kendi `db` container'ıdır. Bu sayede:
 
@@ -25,6 +25,7 @@ EC2 t4g.small (Ubuntu 24.04, 2 GB RAM, 40 GB gp3)
   ├─ nginx           → frontend/ (statik) + /api proxy + /uploads
   ├─ api (PostgREST) → :3000   (yalnızca Docker ağı)
   ├─ upload_service  → :3099   (yalnızca Docker ağı)
+  ├─ mail_service    → :3100   (yalnızca Docker ağı)
   ├─ db (postgres:15) → pg_data volume (EBS üzerinde)
   ├─ db_backup       → ./backups içine gecelik pg_dump
   ├─ setup_runner    → yalnızca ilk şema kurulumu (dışarı kapalı)
@@ -204,6 +205,7 @@ nano .env
 - `DB_USER`, `DB_PASSWORD`, `DB_NAME`
 - `JWT_SECRET` (en az 32 karakter, rastgele: `openssl rand -base64 48`)
 - `CLOUDFLARE_TUNNEL_TOKEN` (bölüm 5'te alınacak)
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` (e-posta gönderimi için)
 - `BACKUP_BUCKET` (S3 kullanacaksan)
 
 > `DB_PASSWORD` içinde `@ : / ? #` gibi karakterler kullanma; `postgres://` URI'si bozulur. Harf/rakam/`-`/`_` kullan veya `openssl rand -hex 24` üret.
@@ -341,7 +343,7 @@ Bu komut rolleri oluşturur, eksikse `api` fonksiyonlarını onarır ve PostgRES
 yeniden oluşturur. Ardından gerekirse servisleri kontrol edin:
 
 ```bash
-docker compose -f docker-compose.prod.yaml restart api upload_service
+docker compose -f docker-compose.prod.yaml restart api upload_service mail_service
 ```
 
 ---
@@ -362,6 +364,8 @@ curl -fsS http://127.0.0.1:8080/ >/dev/null && echo "frontend OK"
 curl -fsS http://127.0.0.1:8080/api/ >/dev/null && echo "api OK"
 docker compose -f docker-compose.prod.yaml exec upload_service \
   node -e "fetch('http://localhost:3099/health').then(r=>r.text()).then(console.log)"
+docker compose -f docker-compose.prod.yaml exec mail_service \
+  node -e "fetch('http://localhost:3100/health?verify=1').then(r=>r.text()).then(console.log)"
 ```
 
 Login testi:
