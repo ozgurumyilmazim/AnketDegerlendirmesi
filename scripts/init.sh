@@ -21,7 +21,7 @@ Kullanım: ./scripts/init.sh [SEÇENEKLER]
 
 Seçenekler:
       --dev             Geliştirme profili (docker-compose-dev.yaml).
-      --prod            Üretim profili (docker-compose.prod.yaml).
+      --prod            Üretim profili (docker-compose-prod.yaml).
                         Profil seçildiğinde .env içindeki COMPOSE_FILE da
                         buna göre ayarlanır; böylece 'docker compose ...'
                         ve scripts/update.sh doğru dosyayı kullanır.
@@ -75,7 +75,7 @@ done
 COMPOSE_TARGET=""
 case "$PROFILE" in
   prod)
-    COMPOSE_TARGET="docker-compose.prod.yaml"
+    COMPOSE_TARGET="docker-compose-prod.yaml"
     ;;
   dev)
     COMPOSE_TARGET="docker-compose-dev.yaml"

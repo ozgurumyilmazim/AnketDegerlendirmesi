@@ -9,7 +9,7 @@
 #
 # Usage:
 #   cp env.prod.example .env   # then fill in real values
-#   docker compose -f docker-compose.prod.yaml up -d --build
+#   docker compose -f docker-compose-prod.yaml up -d --build
 
 services:
   db:

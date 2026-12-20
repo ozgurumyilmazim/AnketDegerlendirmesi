@@ -53,7 +53,7 @@ Hiçbir özel backend kodu bulunmaz. PostgREST, PostgreSQL'i doğrudan REST API'
 # 1. Ortam değişkenlerini ayarla (profil seçin)
 ./scripts/init.sh --dev            # geliştirme (docker-compose-dev.yaml)
 # veya
-./scripts/init.sh --prod           # üretim (docker-compose.prod.yaml)
+./scripts/init.sh --prod           # üretim (docker-compose-prod.yaml)
 
 # Tamamen otomatik: eksik veya örnek/placeholder şifre, secret ve
 # token değerlerini sormadan üretir (Cloudflare tunnel token gibi dış
@@ -68,7 +68,7 @@ docker compose exec db psql -U postgres -d mydatabase -f /docker-entrypoint-init
 ```
 
 `init.sh` seçilen profile göre `.env` içindeki `COMPOSE_FILE` değerini de yazar
-(`docker-compose-dev.yaml` veya `docker-compose.prod.yaml`). Böylece `docker compose ...`
+(`docker-compose-dev.yaml` veya `docker-compose-prod.yaml`). Böylece `docker compose ...`
 komutları ve `scripts/update.sh` otomatik olarak doğru stack'i kullanır; prod'da
 yanlışlıkla dev stack'inin (`pgadmin`, `/execute` vb.) açılması engellenir.
 
@@ -94,7 +94,7 @@ docker compose start
 | **pgadmin** | `selma_pgadmin` | 5050 | PostgreSQL yönetim arayüzü (yalnızca dev stack) |
 | **nginx** | `selma_onyuz` | 80 | Reverse proxy + statik dosya sunucusu |
 
-> Not: `docker-compose-dev.yaml` (dev) ve `docker-compose.prod.yaml` (prod) ayrıdır. `docker-compose.yaml` isteğe bağlı yerel bir symlink'tir (`ln -s docker-compose-dev.yaml docker-compose.yaml`) ve `.gitignore` içindedir. Hangi dosyanın kullanılacağı `.env` içindeki `COMPOSE_FILE` ile belirlenir; `./scripts/init.sh --dev/--prod` bunu otomatik ayarlar.
+> Not: `docker-compose-dev.yaml` (dev) ve `docker-compose-prod.yaml` (prod) ayrıdır. `docker-compose.yaml` isteğe bağlı yerel bir symlink'tir (`ln -s docker-compose-dev.yaml docker-compose.yaml`) ve `.gitignore` içindedir. Hangi dosyanın kullanılacağı `.env` içindeki `COMPOSE_FILE` ile belirlenir; `./scripts/init.sh --dev/--prod` bunu otomatik ayarlar.
 
 ### 2.4. Yerel Geliştirme (Docker'sız)
 
@@ -494,7 +494,7 @@ Authorization: Bearer <jwt_token>
 ├── nginx/
 │   └── default.conf          # Nginx yapılandırması
 ├── docker-compose-dev.yaml   # Docker servis tanımları (dev)
-├── docker-compose.prod.yaml  # Docker servis tanımları (prod)
+├── docker-compose-prod.yaml  # Docker servis tanımları (prod)
 ├── docker-compose.yaml       # isteğe bağlı yerel symlink (gitignore)
 ├── postgrest.conf            # PostgREST konfigürasyonu
 ├── env.example               # Örnek çevre değişkenleri

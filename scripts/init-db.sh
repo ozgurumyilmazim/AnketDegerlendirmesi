@@ -21,7 +21,7 @@
 #   bash scripts/init-db.sh
 #
 # Optional:
-#   COMPOSE_FILE=docker-compose.prod.yaml bash scripts/init-db.sh
+#   COMPOSE_FILE=docker-compose-prod.yaml bash scripts/init-db.sh
 
 set -euo pipefail
 
@@ -29,7 +29,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yaml}"
+COMPOSE_FILE="${COMPOSE_FILE:-docker-compose-prod.yaml}"
 COMPOSE=(docker compose -f "$COMPOSE_FILE")
 
 if [[ ! -f .env ]]; then

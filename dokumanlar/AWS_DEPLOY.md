@@ -284,7 +284,7 @@ Script şunları yapar:
 
 ### 6.2. JWT secret nerede?
 
-`docker-compose.prod.yaml` PostgREST'e JWT secret'ı iki yerden verir:
+`docker-compose-prod.yaml` PostgREST'e JWT secret'ı iki yerden verir:
 
 - `PGRST_JWT_SECRET` (token doğrulama),
 - `PGRST_DB_URI` içindeki `options=-c app.jwt_secret=...` (SQL içindeki `api.login()` token üretirken kullanır).
@@ -295,7 +295,7 @@ Bu yüzden RDS'li kurulumdaki gibi ayrıca `ALTER DATABASE ... SET app.jwt_secre
 
 ```bash
 cd /opt/mmpi
-docker compose -f docker-compose.prod.yaml exec -T db \
+docker compose -f docker-compose-prod.yaml exec -T db \
   psql -U super_admin_user -d mmpi_db \
   -c "SELECT count(*) AS soru_sayisi FROM public.questions;" \
   -c "SELECT email, role FROM public.users ORDER BY created;"
@@ -326,7 +326,7 @@ scp -i mmpi-key.pem mmpi.dump ubuntu@<ELASTIC_IP>:/opt/mmpi/
 
 # Yeni sunucuda (temiz db üzerine)
 cd /opt/mmpi
-docker compose -f docker-compose.prod.yaml exec -T db sh -c \
+docker compose -f docker-compose-prod.yaml exec -T db sh -c \
   'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore --no-owner --clean --if-exists \
    -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < mmpi.dump
 ```
@@ -343,7 +343,7 @@ Bu komut rolleri oluşturur, eksikse `api` fonksiyonlarını onarır ve PostgRES
 yeniden oluşturur. Ardından gerekirse servisleri kontrol edin:
 
 ```bash
-docker compose -f docker-compose.prod.yaml restart api upload_service mail_service
+docker compose -f docker-compose-prod.yaml restart api upload_service mail_service
 ```
 
 ---
@@ -352,9 +352,9 @@ docker compose -f docker-compose.prod.yaml restart api upload_service mail_servi
 
 ```bash
 cd /opt/mmpi
-docker compose -f docker-compose.prod.yaml up -d --build
-docker compose -f docker-compose.prod.yaml ps
-docker compose -f docker-compose.prod.yaml logs -f --tail=100
+docker compose -f docker-compose-prod.yaml up -d --build
+docker compose -f docker-compose-prod.yaml ps
+docker compose -f docker-compose-prod.yaml logs -f --tail=100
 ```
 
 Sağlık kontrolleri:
@@ -362,9 +362,9 @@ Sağlık kontrolleri:
 ```bash
 curl -fsS http://127.0.0.1:8080/ >/dev/null && echo "frontend OK"
 curl -fsS http://127.0.0.1:8080/api/ >/dev/null && echo "api OK"
-docker compose -f docker-compose.prod.yaml exec upload_service \
+docker compose -f docker-compose-prod.yaml exec upload_service \
   node -e "fetch('http://localhost:3099/health').then(r=>r.text()).then(console.log)"
-docker compose -f docker-compose.prod.yaml exec mail_service \
+docker compose -f docker-compose-prod.yaml exec mail_service \
   node -e "fetch('http://localhost:3100/health?verify=1').then(r=>r.text()).then(console.log)"
 ```
 
@@ -378,9 +378,9 @@ curl -s -X POST http://127.0.0.1:8080/api/rpc/login \
 
 JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
 
-### 7.1. `docker-compose.prod.yaml` farkları
+### 7.1. `docker-compose-prod.yaml` farkları
 
-| Konu | `docker-compose-dev.yaml` (dev) | `docker-compose.prod.yaml` |
+| Konu | `docker-compose-dev.yaml` (dev) | `docker-compose-prod.yaml` |
 |---|---|---|
 | nginx config | `nginx/default.conf` | `nginx/prod.conf` |
 | pgAdmin | var | **yok** (RAM + saldırı yüzeyi) |
@@ -389,7 +389,7 @@ JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
 | db tuning | yok | `shared_buffers=256MB`, `max_connections=50` |
 | nginx portu | `127.0.0.1:8080` | `127.0.0.1:8080` (aynı) |
 
-> `docker-compose.yaml`, isteğe bağlı yerel bir kolaylık symlink'idir ve `.gitignore` içindedir; üretimde her zaman `-f docker-compose.prod.yaml` kullanılır.
+> `docker-compose.yaml`, isteğe bağlı yerel bir kolaylık symlink'idir ve `.gitignore` içindedir; üretimde her zaman `-f docker-compose-prod.yaml` kullanılır.
 >
 > `setup_runner` prod compose'da vardır ama **hiçbir porta publish edilmez ve nginx route'u yoktur**. Sadece ilk kurulumda Docker ağı içinden kullanılır.
 
@@ -400,7 +400,7 @@ JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
 ```bash
 cd /opt/mmpi
 git pull --ff-only
-docker compose -f docker-compose.prod.yaml up -d --build
+docker compose -f docker-compose-prod.yaml up -d --build
 bash scripts/init-db.sh   # yeni migration'ları uygular ve PostgREST'i yeniler
 docker image prune -f
 ```
@@ -421,7 +421,7 @@ Kontrol:
 
 ```bash
 cd /opt/mmpi
-docker compose -f docker-compose.prod.yaml logs --tail=50 db_backup
+docker compose -f docker-compose-prod.yaml logs --tail=50 db_backup
 ls -lh backups/
 ```
 
@@ -547,7 +547,7 @@ Ek olarak:
 - [ ] `pg-config.js` üretimde `/api` kullanıyor
 - [ ] `.env` güçlü `DB_PASSWORD` + `JWT_SECRET` içeriyor
 - [ ] `bash scripts/init-db.sh` başarılı, `system_init` yazıldı
-- [ ] `docker compose -f docker-compose.prod.yaml ps` tüm servisler up/healthy
+- [ ] `docker compose -f docker-compose-prod.yaml ps` tüm servisler up/healthy
 - [ ] `/api/rpc/login` JWT dönüyor
 - [ ] Ana sayfa + test akışı uçtan uca çalışıyor
 - [ ] Cloudflare tunnel + DNS + TLS çalışıyor
@@ -576,7 +576,7 @@ Kurulum zaten RDS'siz olduğu için ~22–24 USD/ay ile 200 USD yaklaşık 9 ay 
 
 | Belirti | Olası neden | Çözüm |
 |---|---|---|
-| `db` sürekli restart | Disk dolu / bozuk volume / düşük RAM | `docker compose -f docker-compose.prod.yaml logs db`; disk ve swap kontrol |
+| `db` sürekli restart | Disk dolu / bozuk volume / düşük RAM | `docker compose -f docker-compose-prod.yaml logs db`; disk ve swap kontrol |
 | `api` sürekli restart | DB hazır değil veya URI hatası | `depends_on` healthcheck; `DB_PASSWORD` karakterleri; `logs api` |
 | `/api/rpc/login` 500 | JWT secret uyuşmuyor | `.env` içindeki `JWT_SECRET`; `docker compose ... up -d api` ile yeniden oluştur |
 | `role "anon" does not exist` / `permission denied to set role "anon"` | Roller oluşmamış (özellikle dump restore sonrası) | `bash scripts/init-db.sh` (önce `/execute/00`, gerekirse `/execute/02`) |
@@ -586,6 +586,6 @@ Kurulum zaten RDS'siz olduğu için ~22–24 USD/ay ile 200 USD yaklaşık 9 ay 
 | nginx başlamıyor | Upstream host yok | `nginx/prod.conf` kullan; `pgadmin`/`setup_runner` referansı olmasın |
 | Upload 500 | `uploads/` izni veya disk | `mkdir -p uploads`; `df -h` |
 | Cloudflare 502 | Tunnel hedefi yanlış | Public hostname servisini `http://nginx:80` yap |
-| `setup_runner` cevap vermiyor | Build/psql sorunu | `docker compose -f docker-compose.prod.yaml logs setup_runner` |
+| `setup_runner` cevap vermiyor | Build/psql sorunu | `docker compose -f docker-compose-prod.yaml logs setup_runner` |
 | `docker compose` "CLOUDFLARE_TUNNEL_TOKEN zorunludur" | `.env` eksik | Tunnel token'ını `.env`'e yaz (veya geçici placeholder) |
 | Sunucu çok yavaş / OOM | 2 GB RAM + swap yok | Swap adımını uygula; `t4g.medium`'a geç |
