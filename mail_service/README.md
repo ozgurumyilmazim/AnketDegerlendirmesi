@@ -102,5 +102,4 @@ docker compose up -d mail_service nginx
 curl http://127.0.0.1:3100/health
 ```
 
-SMTP credentials must be set in the root `.env` file. See `env.example` and
-`env.prod.example`.
+SMTP credentials must be set in the root `.env` file. See `env.example`.

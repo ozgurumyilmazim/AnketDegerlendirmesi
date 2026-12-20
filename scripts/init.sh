@@ -92,7 +92,7 @@ if [[ "$PROFILE" == "prod" ]]; then
     "JWT_SECRET"
     "CLOUDFLARE_TUNNEL_TOKEN"
   )
-elif [[ "$PROFILE" == "dev" ]]; then
+else
   REQUIRED_VARS=(
     "DB_USER"
     "DB_PASSWORD"
@@ -104,41 +104,22 @@ elif [[ "$PROFILE" == "dev" ]]; then
   )
 fi
 
-# Temel zorunlu değişkenler
-REQUIRED_VARS=(
-  "DB_USER"
-  "DB_PASSWORD"
-  "DB_NAME"
-  "JWT_SECRET"
-  "PGADMIN_EMAIL"
-  "PGADMIN_PASSWORD"
-  "CLOUDFLARE_TUNNEL_TOKEN"
-)
-
 # İsteğe bağlı değişkenler
 OPTIONAL_VARS=(
   "APP_PORT"
+  "PGADMIN_EMAIL"
+  "PGADMIN_PASSWORD"
 )
 
-# Örnek env dosyası: profil seçildiyse ona uygun olan tercih edilir;
-# aksi halde repoda 'env.example' (ve eski kurulumlarla uyum için '.env.example')
+# Örnek env dosyası: repoda 'env.example' (ve eski kurulumlarla uyum için '.env.example')
 # kullanılır.
 EXAMPLE_FILE=""
-if [[ "$PROFILE" == "prod" ]]; then
-  for candidate in "env.prod.example" ".env.prod.example" ".env.example" "env.example"; do
-    if [[ -f "$candidate" ]]; then
-      EXAMPLE_FILE="$candidate"
-      break
-    fi
-  done
-else
-  for candidate in ".env.example" "env.example"; do
-    if [[ -f "$candidate" ]]; then
-      EXAMPLE_FILE="$candidate"
-      break
-    fi
-  done
-fi
+for candidate in ".env.example" "env.example"; do
+  if [[ -f "$candidate" ]]; then
+    EXAMPLE_FILE="$candidate"
+    break
+  fi
+done
 
 # Örnek dosyadaki değerler: bir değer hâlâ örnek değerdeyse
 # kullanıcı onu değiştirmemiş kabul edilir.

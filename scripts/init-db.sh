@@ -33,7 +33,7 @@ COMPOSE_FILE="${COMPOSE_FILE:-docker-compose-prod.yaml}"
 COMPOSE=(docker compose -f "$COMPOSE_FILE")
 
 if [[ ! -f .env ]]; then
-  echo "Hata: .env bulunamadı. 'cp env.prod.example .env' ile oluşturup doldurun." >&2
+  echo "Hata: .env bulunamadı. 'cp env.example .env' ile oluşturup doldurun." >&2
   exit 1
 fi
 

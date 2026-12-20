@@ -195,7 +195,7 @@ sudo chown ubuntu:ubuntu /opt/mmpi
 git clone https://github.com/ozgurumyilmazim/AnketDegerlendirmesi.git /opt/mmpi
 cd /opt/mmpi
 mkdir -p uploads backups
-cp env.prod.example .env
+cp env.example .env
 chmod 600 .env
 nano .env
 ```

@@ -8,7 +8,7 @@
 #   - setup_runner stays internal; it is used once for schema init
 #
 # Usage:
-#   cp env.prod.example .env   # then fill in real values
+#   cp env.example .env   # then fill in real values and set COMPOSE_FILE
 #   docker compose -f docker-compose-prod.yaml up -d --build
 
 services:
