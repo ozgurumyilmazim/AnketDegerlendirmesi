@@ -389,7 +389,7 @@ JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
 | db tuning | yok | `shared_buffers=256MB`, `max_connections=50` |
 | nginx portu | `127.0.0.1:8080` | `127.0.0.1:8080` (aynı) |
 
-> `docker-compose.yaml`, `docker-compose-dev.yaml` dosyasına sembolik bağlantıdır; üretimde her zaman `-f docker-compose.prod.yaml` kullanılır.
+> `docker-compose.yaml`, isteğe bağlı yerel bir kolaylık symlink'idir ve `.gitignore` içindedir; üretimde her zaman `-f docker-compose.prod.yaml` kullanılır.
 >
 > `setup_runner` prod compose'da vardır ama **hiçbir porta publish edilmez ve nginx route'u yoktur**. Sadece ilk kurulumda Docker ağı içinden kullanılır.
 

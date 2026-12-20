@@ -9,6 +9,9 @@
 # Environment variables with real secrets
 .env
 
+# Optional local dev compose symlink (docker-compose-dev.yaml)
+/docker-compose.yaml
+
 # Editor swap files
 *.swp
 *.swo

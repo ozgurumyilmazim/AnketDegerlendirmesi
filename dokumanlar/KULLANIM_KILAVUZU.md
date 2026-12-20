@@ -94,7 +94,7 @@ docker compose start
 | **pgadmin** | `selma_pgadmin` | 5050 | PostgreSQL yönetim arayüzü (yalnızca dev stack) |
 | **nginx** | `selma_onyuz` | 80 | Reverse proxy + statik dosya sunucusu |
 
-> Not: `docker-compose-dev.yaml` (dev) ve `docker-compose.prod.yaml` (prod) ayrıdır. `docker-compose.yaml` dosyası `docker-compose-dev.yaml` dosyasına sembolik bağlantıdır. Hangi dosyanın kullanılacağı `.env` içindeki `COMPOSE_FILE` ile belirlenir; `./scripts/init.sh --dev/--prod` bunu otomatik ayarlar.
+> Not: `docker-compose-dev.yaml` (dev) ve `docker-compose.prod.yaml` (prod) ayrıdır. `docker-compose.yaml` isteğe bağlı yerel bir symlink'tir (`ln -s docker-compose-dev.yaml docker-compose.yaml`) ve `.gitignore` içindedir. Hangi dosyanın kullanılacağı `.env` içindeki `COMPOSE_FILE` ile belirlenir; `./scripts/init.sh --dev/--prod` bunu otomatik ayarlar.
 
 ### 2.4. Yerel Geliştirme (Docker'sız)
 
@@ -495,7 +495,7 @@ Authorization: Bearer <jwt_token>
 │   └── default.conf          # Nginx yapılandırması
 ├── docker-compose-dev.yaml   # Docker servis tanımları (dev)
 ├── docker-compose.prod.yaml  # Docker servis tanımları (prod)
-├── docker-compose.yaml       # docker-compose-dev.yaml sembolik bağlantısı
+├── docker-compose.yaml       # isteğe bağlı yerel symlink (gitignore)
 ├── postgrest.conf            # PostgREST konfigürasyonu
 ├── env.example               # Örnek çevre değişkenleri
 └── AGENTS.md                 # Geliştirici notları

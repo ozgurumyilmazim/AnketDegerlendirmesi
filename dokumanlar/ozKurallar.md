@@ -21,7 +21,7 @@ Vanilla HTML/CSS/JS MMPI-2 test app (no bundler, no framework, no build step). T
 - `dokumanlar/` — All documentation files (you are reading this file now).
 - `belgeler` — These documents are in Turkish and should be read to understand the project better.
 - `tasks` — The tasks defined for the LLM to work.
-- `docker-compose-dev.yaml` — Docker compose file for postgres, postgrest, nginx, redis (`docker-compose.yaml` is a symlink to it)
+- `docker-compose-dev.yaml` — Docker compose file for postgres, postgrest, nginx, redis (`docker-compose.yaml` is an optional local symlink to it, ignored by git)
 - `env.example` — Environment variables to copy as .env and modify according to the installation environment.
 
 ## Page flow
