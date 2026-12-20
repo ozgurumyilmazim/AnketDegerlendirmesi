@@ -199,6 +199,7 @@
 <script src="../assets/js/test-config.js"></script>
 <script src="../assets/js/mmpi-scoring.js"></script>
 <script src="../assets/js/pg-config.js"></script>
+<script src="../assets/js/mail-service.js"></script>
 <script>
 // ================================================================
 // Sistem Durumu Kontrol Paneli
@@ -215,6 +216,7 @@ function define(id, title, runFn, opts = {}) {
         message: 'Test bekliyor...',
         detail: null,
         dependsOn: opts.dependsOn || null,
+        extraHtml: opts.extraHtml || '',
     };
     CHECKS.push(c);
     return c;
@@ -250,6 +252,7 @@ define('jsLibs', 'JavaScript Kütüphaneleri Yüklü', async () => {
         'test-config': typeof testConfig !== 'undefined',
         'mmpi-scoring': typeof MMPIScoring !== 'undefined',
         'pg-config': typeof PG_CONFIG !== 'undefined' && typeof PG_API !== 'undefined',
+        'mail-service': typeof MailService !== 'undefined',
         'PG_API (compat)': typeof PG_API !== 'undefined',
     };
     const allOk = Object.values(libs).every(Boolean);
@@ -370,6 +373,158 @@ define('authInvalidJwt', 'Geçersiz JWT Reddi', async () => {
     throw new Error('Geçersiz JWT kabul edildi: ' + JSON.stringify(body));
 }, { dependsOn: 'apiReachable' });
 
+// --- Mail / SMTP Tests ---
+
+function setMailTestBoxVisible(visible) {
+    const box = document.getElementById('mailTestBox');
+    if (box) box.classList.toggle('d-none', !visible);
+}
+
+async function ensureMailAuthToken() {
+    if (AUTH_TOKEN) return AUTH_TOKEN;
+
+    const stored = localStorage.getItem('mmpi_token');
+    if (stored) {
+        AUTH_TOKEN = stored;
+        return stored;
+    }
+
+    const res = await fetch(PG_CONFIG.apiUrl + '/rpc/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'admin@psikolog.com', password: 'admin123' }),
+    });
+    const body = await res.json().catch(() => null);
+    if (!res.ok || typeof body !== 'string' || body.split('.').length !== 3) {
+        throw new Error('Test için JWT alınamadı (HTTP ' + res.status + ')');
+    }
+
+    AUTH_TOKEN = body;
+    localStorage.setItem('mmpi_token', body);
+    return body;
+}
+
+async function sendTestMail() {
+    const input = document.getElementById('mailTestTo');
+    const button = document.getElementById('mailTestSendBtn');
+    const resultEl = document.getElementById('mailTestResult');
+    if (!input || !button || !resultEl) return;
+
+    const to = String(input.value || '').trim();
+    if (!to) {
+        resultEl.className = 'small text-danger mt-2';
+        resultEl.textContent = 'Lütfen bir alıcı e-posta adresi girin.';
+        input.focus();
+        return;
+    }
+
+    const originalHtml = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin-custom me-1"></i>Gönderiliyor...';
+    resultEl.className = 'small text-muted mt-2';
+    resultEl.textContent = 'Test e-postası gönderiliyor...';
+
+    const message = {
+        to,
+        subject: 'MMPI Sistem Test E-postası',
+        text: 'Bu mesaj sistem durumu sayfasındaki SMTP testi tarafından gönderilmiştir.',
+    };
+
+    try {
+        await ensureMailAuthToken();
+
+        let result;
+        try {
+            result = await MailService.send(message);
+        } catch (err) {
+            if (!/401|403|token|oturum|yetki|permission/i.test(err.message || '')) throw err;
+            AUTH_TOKEN = null;
+            localStorage.removeItem('mmpi_token');
+            await ensureMailAuthToken();
+            result = await MailService.send(message);
+        }
+
+        resultEl.className = 'small text-success mt-2';
+        resultEl.textContent = 'Test e-postası gönderildi: ' + to +
+            (result && result.messageId ? ' (' + result.messageId + ')' : '');
+        updateCheck('mailSmtp', {
+            status: 'pass',
+            message: 'SMTP çalışıyor — test e-postası gönderildi',
+            detail: result,
+        });
+    } catch (err) {
+        resultEl.className = 'small text-danger mt-2';
+        resultEl.textContent = 'Gönderilemedi: ' + (err.message || err);
+        updateCheck('mailSmtp', {
+            status: 'fail',
+            message: 'SMTP ayarlı ancak test e-postası gönderilemedi',
+            detail: { error: err.message || String(err) },
+        });
+    } finally {
+        button.disabled = false;
+        button.innerHTML = originalHtml;
+    }
+}
+
+define('mailSmtp', 'E-posta (SMTP) Yapılandırması', async () => {
+    if (typeof MailService === 'undefined') {
+        setMailTestBoxVisible(false);
+        return { status: 'fail', message: 'mail-service.js yüklenmedi', detail: null };
+    }
+
+    const url = MailService.getApiBase() + '/mail/health';
+    let res;
+    try {
+        res = await fetch(url, { headers: { Accept: 'application/json' } });
+    } catch (err) {
+        setMailTestBoxVisible(false);
+        return { status: 'fail', message: 'Mail servisine ulaşılamadı: ' + err.message, detail: { url } };
+    }
+
+    const body = await res.json().catch(() => null);
+    if (!res.ok) {
+        setMailTestBoxVisible(false);
+        return { status: 'fail', message: 'Mail servisi HTTP ' + res.status, detail: { url, body } };
+    }
+
+    const configured = Boolean(body && body.configured);
+    setMailTestBoxVisible(configured);
+
+    if (!configured) {
+        return {
+            status: 'fail',
+            message: 'SMTP parametreleri ayarlı değil',
+            detail: {
+                url,
+                body,
+                expected: ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD'],
+            },
+        };
+    }
+
+    return {
+        status: 'pass',
+        message: 'SMTP parametreleri ayarlı',
+        detail: { url, body },
+    };
+}, {
+    extraHtml: `
+        <div class="border-top pt-3 mt-3 d-none" id="mailTestBox">
+            <label for="mailTestTo" class="form-label small fw-semibold mb-1">Test alıcı e-postası</label>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <input type="email" class="form-control form-control-sm" id="mailTestTo"
+                       placeholder="ornek@example.com" autocomplete="email" style="max-width: 320px;">
+                <button type="button" class="btn btn-primary btn-sm" id="mailTestSendBtn">
+                    <i class="fas fa-paper-plane me-1"></i>Test E-postası Gönder
+                </button>
+            </div>
+            <div class="small text-muted mt-2" id="mailTestResult">
+                Bu buton yalnızca tıklandığında test e-postası gönderir.
+            </div>
+        </div>
+    `,
+});
+
 define('dbTables', 'PostgreSQL Tabloları Tam', async () => {
     const expected = [
         'users', 'participants', 'test_results', 'questions', 'reports',
@@ -486,6 +641,7 @@ function render() {
             <div class="check-body" id="body-${c.id}">
                 <div class="mb-2" id="msg-${c.id}">Test bekliyor...</div>
                 <pre id="detail-${c.id}"></pre>
+                ${c.extraHtml || ''}
             </div>
         </div>
     `).join('');
@@ -574,7 +730,7 @@ async function runCheck(id) {
     updateCheck(id, { status: 'running', message: 'Test çalıştırılıyor...', detail: null });
     try {
         const result = await c.runFn();
-        updateCheck(id, { status: 'pass', message: result.message, detail: result.detail || null });
+        updateCheck(id, { status: result.status || 'pass', message: result.message, detail: result.detail || null });
     } catch (err) {
         updateCheck(id, { status: 'fail', message: err.message || 'Beklenmeyen hata', detail: err.stack || null });
     }
@@ -599,6 +755,10 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
 
     document.getElementById('runAllBtn').addEventListener('click', runAll);
+    document.getElementById('mailTestSendBtn').addEventListener('click', sendTestMail);
+    document.getElementById('mailTestTo').addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') sendTestMail();
+    });
     document.getElementById('expandAllBtn').addEventListener('click', () => {
         document.querySelectorAll('.check-body').forEach(el => el.classList.add('open'));
     });
