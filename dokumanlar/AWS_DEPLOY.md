@@ -380,7 +380,7 @@ JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
 
 ### 7.1. `docker-compose.prod.yaml` farkları
 
-| Konu | `docker-compose.yaml` (dev) | `docker-compose.prod.yaml` |
+| Konu | `docker-compose-dev.yaml` (dev) | `docker-compose.prod.yaml` |
 |---|---|---|
 | nginx config | `nginx/default.conf` | `nginx/prod.conf` |
 | pgAdmin | var | **yok** (RAM + saldırı yüzeyi) |
@@ -389,6 +389,8 @@ JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
 | db tuning | yok | `shared_buffers=256MB`, `max_connections=50` |
 | nginx portu | `127.0.0.1:8080` | `127.0.0.1:8080` (aynı) |
 
+> `docker-compose.yaml`, `docker-compose-dev.yaml` dosyasına sembolik bağlantıdır; üretimde her zaman `-f docker-compose.prod.yaml` kullanılır.
+>
 > `setup_runner` prod compose'da vardır ama **hiçbir porta publish edilmez ve nginx route'u yoktur**. Sadece ilk kurulumda Docker ağı içinden kullanılır.
 
 ### 7.2. Güncelleme

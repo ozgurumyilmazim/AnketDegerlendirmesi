@@ -20,7 +20,7 @@ Kullanım: ./scripts/init.sh [SEÇENEKLER]
 şifre/secret gibi değerleri güvenli şekilde üretmeyi teklif eder.
 
 Seçenekler:
-      --dev             Geliştirme profili (docker-compose.yaml).
+      --dev             Geliştirme profili (docker-compose-dev.yaml).
       --prod            Üretim profili (docker-compose.prod.yaml).
                         Profil seçildiğinde .env içindeki COMPOSE_FILE da
                         buna göre ayarlanır; böylece 'docker compose ...'
@@ -78,7 +78,7 @@ case "$PROFILE" in
     COMPOSE_TARGET="docker-compose.prod.yaml"
     ;;
   dev)
-    COMPOSE_TARGET="docker-compose.yaml"
+    COMPOSE_TARGET="docker-compose-dev.yaml"
     ;;
 esac
 

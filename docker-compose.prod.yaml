@@ -1,6 +1,6 @@
 # Production stack for a single EC2 host with self-hosted PostgreSQL.
 #
-# This file is intentionally a near-copy of docker-compose.yaml:
+# This file is intentionally a near-copy of docker-compose-dev.yaml:
 #   - database runs as a container (portable to any Docker host)
 #   - db_backup sidecar keeps the project's existing backup system
 #   - pgAdmin is removed (RAM + attack surface)

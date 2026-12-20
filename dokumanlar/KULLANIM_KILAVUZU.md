@@ -51,7 +51,7 @@ Hiçbir özel backend kodu bulunmaz. PostgREST, PostgreSQL'i doğrudan REST API'
 
 ```bash
 # 1. Ortam değişkenlerini ayarla (profil seçin)
-./scripts/init.sh --dev            # geliştirme (docker-compose.yaml)
+./scripts/init.sh --dev            # geliştirme (docker-compose-dev.yaml)
 # veya
 ./scripts/init.sh --prod           # üretim (docker-compose.prod.yaml)
 
@@ -68,7 +68,7 @@ docker compose exec db psql -U postgres -d mydatabase -f /docker-entrypoint-init
 ```
 
 `init.sh` seçilen profile göre `.env` içindeki `COMPOSE_FILE` değerini de yazar
-(`docker-compose.yaml` veya `docker-compose.prod.yaml`). Böylece `docker compose ...`
+(`docker-compose-dev.yaml` veya `docker-compose.prod.yaml`). Böylece `docker compose ...`
 komutları ve `scripts/update.sh` otomatik olarak doğru stack'i kullanır; prod'da
 yanlışlıkla dev stack'inin (`pgadmin`, `/execute` vb.) açılması engellenir.
 
@@ -94,7 +94,7 @@ docker compose start
 | **pgadmin** | `selma_pgadmin` | 5050 | PostgreSQL yönetim arayüzü (yalnızca dev stack) |
 | **nginx** | `selma_onyuz` | 80 | Reverse proxy + statik dosya sunucusu |
 
-> Not: `docker-compose.yaml` (dev) ve `docker-compose.prod.yaml` (prod) ayrıdır. Hangi dosyanın kullanılacağı `.env` içindeki `COMPOSE_FILE` ile belirlenir; `./scripts/init.sh --dev/--prod` bunu otomatik ayarlar.
+> Not: `docker-compose-dev.yaml` (dev) ve `docker-compose.prod.yaml` (prod) ayrıdır. `docker-compose.yaml` dosyası `docker-compose-dev.yaml` dosyasına sembolik bağlantıdır. Hangi dosyanın kullanılacağı `.env` içindeki `COMPOSE_FILE` ile belirlenir; `./scripts/init.sh --dev/--prod` bunu otomatik ayarlar.
 
 ### 2.4. Yerel Geliştirme (Docker'sız)
 
@@ -493,7 +493,9 @@ Authorization: Bearer <jwt_token>
 │   └── scripts/              # Ek scriptler
 ├── nginx/
 │   └── default.conf          # Nginx yapılandırması
-├── docker-compose.yaml       # Docker servis tanımları
+├── docker-compose-dev.yaml   # Docker servis tanımları (dev)
+├── docker-compose.prod.yaml  # Docker servis tanımları (prod)
+├── docker-compose.yaml       # docker-compose-dev.yaml sembolik bağlantısı
 ├── postgrest.conf            # PostgREST konfigürasyonu
 ├── env.example               # Örnek çevre değişkenleri
 └── AGENTS.md                 # Geliştirici notları
