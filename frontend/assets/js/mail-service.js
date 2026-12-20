@@ -37,8 +37,15 @@ window.MailService = {
             body = null;
         }
         if (!res.ok) {
-            const message = (body && (body.error || body.message)) || ('E-posta gönderilemedi (HTTP ' + res.status + ')');
-            throw new Error(message);
+            let message = '';
+            if (body) {
+                if (body.error && body.detail) {
+                    message = body.error + ': ' + body.detail;
+                } else {
+                    message = body.detail || body.error || body.message || '';
+                }
+            }
+            throw new Error(message || ('E-posta gönderilemedi (HTTP ' + res.status + ')'));
         }
         return body;
     },

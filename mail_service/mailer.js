@@ -39,7 +39,7 @@ export function createMailTransport(config = readMailConfig()) {
     throw error;
   }
 
-  return nodemailer.createTransport({
+  const transporter = nodemailer.createTransport({
     host: config.host,
     port: config.port,
     secure: config.secure,
@@ -54,6 +54,14 @@ export function createMailTransport(config = readMailConfig()) {
     greetingTimeout: readPositiveInteger(process.env.SMTP_GREETING_TIMEOUT_MS, 15000),
     socketTimeout: readPositiveInteger(process.env.SMTP_SOCKET_TIMEOUT_MS, 30000)
   });
+
+  // Pooled transports emit "error" for connection failures. Without a
+  // listener Node treats it as an uncaught exception and the process exits.
+  transporter.on('error', (err) => {
+    console.error('SMTP transport error:', err && err.message ? err.message : err);
+  });
+
+  return transporter;
 }
 
 export async function sendMail(message, options = {}) {
