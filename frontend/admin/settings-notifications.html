@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-posta Bildirim Ayarları - MMPI Test Sistemi</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Admin CSS -->
+    <link href="style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .breadcrumb-nav {
+            margin-bottom: 1.5rem;
+        }
+
+        .breadcrumb-nav a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .breadcrumb-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb-nav span {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin: 0 0.5rem;
+        }
+
+        .breadcrumb-nav .current {
+            color: #1a1d2e;
+            font-weight: 600;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a1d2e;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .settings-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            margin: 0;
+        }
+
+        .settings-body {
+            padding: 2rem;
+        }
+
+        .setting-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .setting-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-outline-secondary {
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb-nav">
+            <a href="settings.html"><i class="fas fa-cog me-1"></i>Ayarlar</a>
+            <span>/</span>
+            <span class="current">E-posta Bildirim Ayarları</span>
+        </div>
+
+        <!-- Header -->
+        <div class="header-section d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title"><i class="fas fa-bell me-2" style="color:#667eea;"></i>E-posta Bildirim Ayarları</h1>
+                <p class="page-subtitle">Otomatik e-posta bildirimlerini ve günlük rapor gönderimini yönetin</p>
+            </div>
+            <div>
+                <a href="settings.html" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Ayarlara Dön
+                </a>
+            </div>
+        </div>
+
+        <form id="notificationSettingsForm">
+            <!-- Notification Settings -->
+            <div class="settings-section">
+                <h5 class="settings-header">
+                    <i class="fas fa-envelope me-2"></i>Bildirim Ayarları
+                </h5>
+                <div class="settings-body">
+                    <div class="setting-item">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="emailNotifications">
+                            <label class="form-check-label setting-label" for="emailNotifications">
+                                Test tamamlandığında bildirim e-postası gönder
+                            </label>
+                        </div>
+                        <div class="setting-description mb-0">
+                            Yeni bir katılımcı testi tamamladığında aşağıdaki adreslere bildirim e-postası gönderilir.
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">Bildirim Alıcıları</div>
+                        <div class="setting-description">
+                            Bildirim ve günlük rapor e-postalarının gönderileceği adresler. Birden fazla adresi virgül veya noktalı virgülle ayırabilirsiniz.
+                        </div>
+                        <input type="text" class="form-control" id="notificationEmail" maxlength="1000"
+                            placeholder="ornek@kurum.com, ikinci@kurum.com">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Report Settings -->
+            <div class="settings-section">
+                <h5 class="settings-header">
+                    <i class="fas fa-chart-line me-2"></i>Günlük Rapor
+                </h5>
+                <div class="settings-body">
+                    <div class="setting-item">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="dailyReport">
+                            <label class="form-check-label setting-label" for="dailyReport">
+                                Günlük özet raporu e-postası gönder
+                            </label>
+                        </div>
+                        <div class="setting-description mb-0">
+                            Her gün belirlenen saatte günün katılımcı, test ve rapor istatistiklerini içeren bir özet e-postası gönderilir.
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">Gönderim Saati</div>
+                        <div class="setting-description">
+                            Günlük raporun gönderileceği saat (Türkiye saati).
+                        </div>
+                        <input type="time" class="form-control" id="dailyReportTime" style="max-width: 200px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Letter Contact Info -->
+            <div class="settings-section">
+                <h5 class="settings-header">
+                    <i class="fas fa-address-card me-2"></i>Mektup İletişim Bilgisi
+                </h5>
+                <div class="settings-body">
+                    <div class="setting-item">
+                        <div class="setting-label">İletişim Bilgisi</div>
+                        <div class="setting-description">
+                            Katılımcı mektuplarındaki <code>{{ILETISIM_BILGISI}}</code> değişkeninde kullanılacak iletişim bilgisi.
+                        </div>
+                        <input type="text" class="form-control" id="contactInfo" maxlength="500"
+                            placeholder="ornek@kurum.com | 0212 000 00 00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-3 mb-4">
+                <button type="button" class="btn btn-outline-secondary" id="resetNotificationBtn">
+                    <i class="fas fa-undo me-2"></i>Sıfırla
+                </button>
+                <button type="submit" class="btn btn-save" id="saveNotificationBtn">
+                    <i class="fas fa-save me-2"></i>Bildirim Ayarlarını Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+        <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-success text-white">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong class="me-auto">Başarılı</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="successToastBody"></div>
+        </div>
+        <div id="errorToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-danger text-white">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <strong class="me-auto">Hata</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="errorToastBody"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/pg-config.js"></script>
+    <script src="../assets/js/page-permissions.js"></script>
+
+    <!-- Load Sidebar -->
+    <script>
+        fetch('sidebar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('sidebar-container').innerHTML = data;
+            })
+            .catch(error => console.error('Error loading sidebar:', error));
+    </script>
+
+    <script>
+        const DEFAULTS = {
+            email_notifications: 'true',
+            notification_email: '',
+            daily_report: 'false',
+            daily_report_time: '08:00',
+            contact_info: 'uzmanklinikpsikolog@selmaogulturk.com'
+        };
+
+        function showToast(type, message) {
+            const toast = document.getElementById(type + 'Toast');
+            const body = document.getElementById(type + 'ToastBody');
+            if (!toast || !body) {
+                alert(message);
+                return;
+            }
+            body.textContent = message;
+            new bootstrap.Toast(toast, { delay: 4000 }).show();
+        }
+
+        function parseBoolean(value) {
+            return ['1', 'true', 'yes', 'on'].includes(String(value || '').trim().toLowerCase());
+        }
+
+        function parseRecipients(value) {
+            return String(value || '')
+                .split(/[,;\n]+/)
+                .map(item => item.trim())
+                .filter(Boolean);
+        }
+
+        function applySettings(values) {
+            document.getElementById('emailNotifications').checked =
+                parseBoolean(values.email_notifications ?? DEFAULTS.email_notifications);
+            document.getElementById('notificationEmail').value =
+                values.notification_email || '';
+            document.getElementById('dailyReport').checked =
+                parseBoolean(values.daily_report ?? DEFAULTS.daily_report);
+            document.getElementById('dailyReportTime').value =
+                values.daily_report_time || DEFAULTS.daily_report_time;
+            document.getElementById('contactInfo').value =
+                values.contact_info || DEFAULTS.contact_info;
+        }
+
+        async function loadSettings() {
+            if (!window.PG_API) {
+                applySettings(DEFAULTS);
+                throw new Error('Veritabanı bağlantısı bulunamadı.');
+            }
+
+            const { data, error } = await window.PG_API
+                .from('settings')
+                .select('setting_key, setting_value')
+                .in('setting_key', Object.keys(DEFAULTS));
+
+            if (error) {
+                applySettings(DEFAULTS);
+                throw new Error(typeof error === 'string' ? error : (error.message || 'Ayarlar yüklenemedi.'));
+            }
+
+            const values = { ...DEFAULTS };
+            (data || []).forEach(row => {
+                if (row && row.setting_key) {
+                    values[row.setting_key] = row.setting_value;
+                }
+            });
+            applySettings(values);
+        }
+
+        async function saveSettings() {
+            if (!window.PG_API) {
+                showToast('error', 'Veritabanı bağlantısı bulunamadı.');
+                return;
+            }
+
+            const emailNotifications = document.getElementById('emailNotifications').checked;
+            const dailyReport = document.getElementById('dailyReport').checked;
+            const recipients = parseRecipients(document.getElementById('notificationEmail').value);
+            const reportTime = document.getElementById('dailyReportTime').value || DEFAULTS.daily_report_time;
+            const contactInfo = document.getElementById('contactInfo').value.trim();
+
+            if (recipients.length > 50) {
+                showToast('error', 'En fazla 50 alıcı e-posta adresi ekleyebilirsiniz.');
+                return;
+            }
+
+            if (recipients.length > 0) {
+                const invalid = recipients.find(addr => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr));
+                if (invalid) {
+                    showToast('error', 'Geçersiz e-posta adresi: ' + invalid);
+                    return;
+                }
+            }
+
+            if ((emailNotifications || dailyReport) && recipients.length === 0) {
+                showToast('error', 'Bildirim veya günlük rapor açıkken en az bir alıcı e-posta adresi girmelisiniz.');
+                return;
+            }
+
+            if (dailyReport && !/^([01]\d|2[0-3]):[0-5]\d$/.test(reportTime)) {
+                showToast('error', 'Geçerli bir günlük rapor saati giriniz (SS:DD).');
+                return;
+            }
+
+            const rows = [
+                { setting_key: 'email_notifications', setting_value: emailNotifications ? 'true' : 'false' },
+                { setting_key: 'notification_email', setting_value: recipients.join(', ') },
+                { setting_key: 'daily_report', setting_value: dailyReport ? 'true' : 'false' },
+                { setting_key: 'daily_report_time', setting_value: reportTime },
+                { setting_key: 'contact_info', setting_value: contactInfo }
+            ];
+
+            const button = document.getElementById('saveNotificationBtn');
+            const originalHtml = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Kaydediliyor...';
+
+            try {
+                const { error } = await window.PG_API
+                    .from('settings')
+                    .upsert(rows, { onConflict: 'setting_key' });
+
+                if (error) {
+                    throw new Error(typeof error === 'string' ? error : (error.message || 'Ayarlar kaydedilemedi.'));
+                }
+
+                showToast('success', 'E-posta bildirim ayarları kaydedildi.');
+            } catch (error) {
+                console.error('Bildirim ayarları kaydedilemedi:', error);
+                showToast('error', 'Ayarlar kaydedilemedi: ' + (error?.message || error));
+            } finally {
+                button.disabled = false;
+                button.innerHTML = originalHtml;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const hasPermission = await checkPagePermission('settings-notifications');
+            if (!hasPermission) return;
+
+            try {
+                await loadSettings();
+            } catch (error) {
+                console.error('Ayarlar yüklenemedi:', error);
+                showToast('error', 'Ayarlar yüklenemedi: ' + (error?.message || error));
+            }
+
+            document.getElementById('notificationSettingsForm').addEventListener('submit', function (event) {
+                event.preventDefault();
+                saveSettings();
+            });
+
+            document.getElementById('resetNotificationBtn').addEventListener('click', function () {
+                if (!confirm('Bildirim ayarlarını varsayılan değerlere döndürmek istediğinizden emin misiniz? Değişiklikler kaydedilene kadar uygulanmaz.')) return;
+                applySettings(DEFAULTS);
+                showToast('success', 'Form varsayılan değerlere döndürüldü. Kaydetmeyi unutmayın.');
+            });
+        });
+    </script>
+</body>
+</html>

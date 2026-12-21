@@ -6,7 +6,7 @@
 #   POST /execute/00  -> 00_create_anon.sql
 #                        (pgcrypto + anon/authenticated roles, BEFORE
 #                         01_schema.sql tries to grant/own objects to them)
-#   POST /execute     -> 01_schema.sql, 02_postgrest_setup.sql, 03..15
+#   POST /execute     -> 01_schema.sql, 02_postgrest_setup.sql, 03..16
 #   POST /execute/02  -> repair the api schema/functions/grants on an
 #                        already-populated database (for example after a dump
 #                        restore, which does not recreate cluster roles)
@@ -124,7 +124,7 @@ if [[ "$initialized" == "t" || "$schema_loaded" == "t" ]]; then
     echo "    veri betikleri çalıştırılmadı."
   fi
 else
-  echo "==> Yeni kurulum: 01..15 betikleri çalıştırılıyor."
+  echo "==> Yeni kurulum: 01..16 betikleri çalıştırılıyor."
   run_endpoint /execute
 fi
 

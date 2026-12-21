@@ -1077,6 +1077,7 @@ if (remainingMs <= 0) {
                         first_name: personalInfo.firstName,
                         last_name: personalInfo.lastName,
                         tc_no: personalInfo.tcNo,
+                        email: personalInfo.email || null,
                         gender: dbGender,
                         age: personalInfo.age,
                         institution_code: personalInfo.institutionCode,
@@ -1250,6 +1251,7 @@ if (remainingMs <= 0) {
                 $('#editFirstName').val(info.firstName || '');
                 $('#editLastName').val(info.lastName || '');
                 $('#editTcNo').val(info.tcNo || '');
+                $('#editEmail').val(info.email || '');
                 $('#editAge').val(info.age || '');
                 // Gender değerini yeni formata dönüştür
                 let genderValue = info.gender || '';
@@ -1279,6 +1281,7 @@ if (remainingMs <= 0) {
             firstName: $('#editFirstName').val().trim(),
             lastName: $('#editLastName').val().trim(),
             tcNo: $('#editTcNo').val().trim(),
+            email: $('#editEmail').val().trim(),
             age: parseInt($('#editAge').val()),
             gender: $('#editGender').val(),
             education: $('#editEducation').val(),
@@ -1304,6 +1307,12 @@ if (remainingMs <= 0) {
         // TC No kontrolü
         if (formData.tcNo.length !== 11 || !/^\d+$/.test(formData.tcNo)) {
             alert('TC Kimlik No 11 haneli olmalıdır.');
+            return;
+        }
+
+        // Email validation
+        if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+            alert('Geçerli bir e-posta adresi giriniz.');
             return;
         }
 
@@ -1349,6 +1358,7 @@ if (remainingMs <= 0) {
                     first_name: participantData.firstName,
                     last_name: participantData.lastName,
                     tc_no: participantData.tcNo,
+                    email: participantData.email || null,
                     gender: dbGender,
                     age: participantData.age,
                     institution_code: participantData.institutionCode || null,

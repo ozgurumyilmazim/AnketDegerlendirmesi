@@ -324,7 +324,11 @@
                     <!-- Test detayları buraya yüklenecek -->
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary me-auto" id="testDetailViewAnswersBtn"
+                    <button type="button" class="btn btn-outline-primary me-auto" id="testDetailSendEmailBtn"
+                        style="display:none">
+                        <i class="fas fa-envelope me-1"></i>E-posta Gönder
+                    </button>
+                    <button type="button" class="btn btn-primary" id="testDetailViewAnswersBtn"
                         style="display:none">
                         <i class="fas fa-list-check me-1"></i>Test Cevaplarını Göster
                     </button>
@@ -340,6 +344,59 @@
                         style="display:none">
                         <i class="fas fa-trash me-2"></i>
                         Raporu Sil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Email Modal -->
+    <div class="modal fade" id="sendEmailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-envelope me-2"></i>Katılımcıya E-posta Gönder
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="sendEmailAlert" class="alert alert-danger d-none" role="alert"></div>
+                    <input type="hidden" id="sendEmailTestId">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="sendEmailTo" class="form-label">Alıcı E-posta *</label>
+                            <input type="email" class="form-control" id="sendEmailTo" maxlength="320"
+                                placeholder="ornek@email.com" required>
+                            <div class="form-text">Katılımcı kaydındaki e-posta bu adresle güncellenir.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="sendEmailType" class="form-label">Mektup Türü</label>
+                            <select class="form-select" id="sendEmailType">
+                                <option value="invite">Davet Mektubu</option>
+                                <option value="result">Sonuç Bildirimi</option>
+                                <option value="reminder">Hatırlatma Mektubu</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 mt-3">
+                        <label for="sendEmailSubject" class="form-label">Konu *</label>
+                        <input type="text" class="form-control" id="sendEmailSubject" maxlength="200">
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="sendEmailBody" class="form-label">İçerik *</label>
+                        <textarea class="form-control" id="sendEmailBody" rows="12"></textarea>
+                        <div class="form-text">İçerik, Mektup Şablonları sayfasındaki güncel şablondan yüklenir.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" id="sendEmailSubmitBtn">
+                        <i class="fas fa-paper-plane me-2"></i>Gönder
                     </button>
                 </div>
             </div>
@@ -429,6 +486,9 @@
     <script src="../assets/js/pg-config.js"></script>
     <!-- Page Permissions -->
     <script src="../assets/js/page-permissions.js"></script>
+    <!-- Mail Service / Templates -->
+    <script src="../assets/js/mail-service.js"></script>
+    <script src="../assets/js/mail-templates.js"></script>
     <!-- Test Results JS -->
     <script src="../assets/js/test-results.js"></script>
 

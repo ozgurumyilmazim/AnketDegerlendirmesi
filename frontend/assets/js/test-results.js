@@ -7,6 +7,172 @@ let currentUser = null;
 let allTestResults = [];
 let filteredResults = [];
 let lastViewedTestId = null; // Detay modalında görüntülenen son test ID'si
+let currentEmailTest = null;
+let cachedContactInfo = null;
+
+// Send email modal helpers
+async function getContactInfo() {
+    if (cachedContactInfo !== null) return cachedContactInfo;
+    cachedContactInfo = 'uzmanklinikpsikolog@selmaogulturk.com';
+    try {
+        if (window.MailTemplates && window.MailTemplates.loadSetting) {
+            const value = await window.MailTemplates.loadSetting('contact_info', cachedContactInfo);
+            if (value) cachedContactInfo = value;
+        }
+    } catch (_) {
+        // Keep fallback.
+    }
+    return cachedContactInfo;
+}
+
+function hideSendEmailAlert() {
+    const alertBox = document.getElementById('sendEmailAlert');
+    if (alertBox) {
+        alertBox.classList.add('d-none');
+        alertBox.textContent = '';
+    }
+}
+
+function showSendEmailAlert(message) {
+    const alertBox = document.getElementById('sendEmailAlert');
+    if (alertBox) {
+        alertBox.textContent = message;
+        alertBox.classList.remove('d-none');
+    }
+}
+
+function openSendEmailModal(testId) {
+    const test = allTestResults.find(t => t.id == testId);
+    if (!test) {
+        showNotification('Test bulunamadı.', 'error');
+        return;
+    }
+    if (!window.MailService) {
+        showNotification('E-posta servisi kullanılamıyor.', 'error');
+        return;
+    }
+    if (!window.MailTemplates) {
+        showNotification('Mektup şablonları yüklenemedi.', 'error');
+        return;
+    }
+
+    currentEmailTest = test;
+    hideSendEmailAlert();
+    document.getElementById('sendEmailTestId').value = test.id;
+    document.getElementById('sendEmailTo').value = (test.personalInfo && test.personalInfo.email) || '';
+
+    const typeSelect = document.getElementById('sendEmailType');
+    typeSelect.value = test.status === 'completed' ? 'result' : 'invite';
+
+    new bootstrap.Modal(document.getElementById('sendEmailModal')).show();
+    loadSendEmailTemplate();
+}
+
+async function loadSendEmailTemplate() {
+    const test = currentEmailTest;
+    if (!test || !window.MailTemplates) return;
+
+    const type = document.getElementById('sendEmailType').value || 'invite';
+    const template = await window.MailTemplates.load(type);
+    const p = test.personalInfo || {};
+    const contactInfo = await getContactInfo();
+    const participantName = test.participantName ||
+        [p.firstName, p.lastName].filter(Boolean).join(' ').trim();
+
+    const variables = {
+        AD_SOYAD: participantName || '',
+        TCKN: p.tcNo || '',
+        TEST_TARIHI: formatDate(test.completedAt || new Date().toISOString()),
+        KURUM_ADI: p.institutionName || p.institutionCode || 'MMPI Psikolojik Değerlendirme Sistemi',
+        SINAV_LINKI: window.location.origin + '/testebasla.html',
+        SONUC_TARIHI: formatDate(new Date().toISOString()),
+        PSIKOLOG_ADI: (currentUser && currentUser.name) || 'Psikolog',
+        ILETISIM_BILGISI: contactInfo || ''
+    };
+
+    document.getElementById('sendEmailSubject').value =
+        window.MailTemplates.render(template.subject, variables);
+    document.getElementById('sendEmailBody').value =
+        window.MailTemplates.render(template.body, variables);
+}
+
+async function sendParticipantEmail() {
+    const test = currentEmailTest;
+    if (!test) return;
+
+    hideSendEmailAlert();
+
+    const to = document.getElementById('sendEmailTo').value.trim();
+    const subject = document.getElementById('sendEmailSubject').value.trim();
+    const body = document.getElementById('sendEmailBody').value;
+    const submitBtn = document.getElementById('sendEmailSubmitBtn');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+        showSendEmailAlert('Geçerli bir alıcı e-posta adresi giriniz.');
+        return;
+    }
+    if (!subject) {
+        showSendEmailAlert('E-posta konusu boş olamaz.');
+        return;
+    }
+    if (!body || !body.trim()) {
+        showSendEmailAlert('E-posta içeriği boş olamaz.');
+        return;
+    }
+    if (!window.MailService) {
+        showSendEmailAlert('E-posta servisi kullanılamıyor.');
+        return;
+    }
+
+    const originalHtml = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Gönderiliyor...';
+
+    try {
+        const previousEmail = (test.personalInfo && test.personalInfo.email) || '';
+        if (test.participantId && previousEmail !== to) {
+            const { error } = await PG_API
+                .from('participants')
+                .eq('id', test.participantId)
+                .update({ email: to });
+            if (error) {
+                const msg = typeof error === 'string' ? error : (error.message || 'Katılımcı e-postası güncellenemedi.');
+                throw new Error('Katılımcı e-postası güncellenemedi: ' + msg);
+            }
+        }
+
+        const html = window.MailTemplates
+            ? window.MailTemplates.textToHtml(body)
+            : undefined;
+        await window.MailService.send({
+            to,
+            subject,
+            text: body,
+            ...(html ? { html } : {})
+        });
+
+        if (!test.personalInfo) test.personalInfo = {};
+        test.personalInfo.email = to;
+
+        if (test.participantId) {
+            const completedAt = test.completedAt ? new Date(test.completedAt).toLocaleDateString('tr-TR') : '-';
+            console.log('E-posta gönderildi:', { testId: test.id, to, completedAt });
+        }
+
+        const modalEl = document.getElementById('sendEmailModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+
+        showNotification('E-posta başarıyla gönderildi.', 'success');
+    } catch (error) {
+        console.error('E-posta gönderme hatası:', error);
+        showSendEmailAlert('E-posta gönderilemedi: ' + (error?.message || error));
+        showNotification('E-posta gönderilemedi.', 'error');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+    }
+}
 
 // ─── Debug Yardımcısı ────────────────────────────────────────────────────────
 // Admin ayarlar sayfasından (settings-debug.html) localStorage üzerinden
@@ -301,7 +467,7 @@ async function getTestResults() {
         // Katılımcı bilgilerini çek (gerekli alanlar)
         const { data: participants, error: participantError } = await PG_API
             .from('participants')
-            .select('id, first_name, last_name, tc_no, age, gender, education, profession, institution_code, marital_status');
+            .select('id, first_name, last_name, tc_no, email, age, gender, education, profession, institution_code, marital_status');
 
         if (participantError) {
             console.error('Katılımcı bilgileri çekilirken hata:', participantError);
@@ -380,10 +546,12 @@ async function getTestResults() {
                 completedQuestions: test.completed_questions,
                 totalQuestions: test.total_questions,
                 questionsMap: questionsMap,
+                participantId: test.participant_id,
                 personalInfo: participant ? {
                     firstName: participant.first_name,
                     lastName: participant.last_name,
                     tcNo: participant.tc_no,
+                    email: participant.email || '',
                     age: participant.age,
                     gender: participant.gender,
                     education: participant.education,
@@ -479,6 +647,22 @@ function setupEventListeners() {
     window.generateReport = generateReport;
     window.downloadResult = downloadResult;
     window.deleteResult = deleteResult;
+
+    // Send email modal events
+    const sendEmailType = document.getElementById('sendEmailType');
+    if (sendEmailType) {
+        sendEmailType.addEventListener('change', loadSendEmailTemplate);
+    }
+    const sendEmailSubmitBtn = document.getElementById('sendEmailSubmitBtn');
+    if (sendEmailSubmitBtn) {
+        sendEmailSubmitBtn.addEventListener('click', sendParticipantEmail);
+    }
+    const sendEmailModal = document.getElementById('sendEmailModal');
+    if (sendEmailModal) {
+        sendEmailModal.addEventListener('hidden.bs.modal', function () {
+            currentEmailTest = null;
+        });
+    }
     
     // Enter tuşu ile filtreleme
     const filterInputs = ['filterName', 'filterDateFrom', 'filterDateTo', 'filterInstitutionCode', 'filterInstitutionName'];
@@ -662,6 +846,7 @@ async function viewTestDetail(testId) {
                     <h6 class="text-primary fw-bold mb-3"><i class="fas fa-id-card me-2"></i>Katılımcı Bilgileri</h6>
                     <p class="mb-1"><strong>Ad Soyad:</strong> ${escapeHtml(test.participantName || '')}</p>
                     <p class="mb-1"><strong>TC No:</strong> ${escapeHtml(p.tcNo || '-')}</p>
+                    <p class="mb-1"><strong>E-posta:</strong> <span id="testDetailEmail">${escapeHtml(p.email || '-')}</span></p>
                     <p class="mb-1"><strong>Yaş / Cinsiyet:</strong> ${p.age || '-'} / ${p.gender === 'erkek' ? 'Erkek' : (p.gender === 'kadin' ? 'Kadın' : '-')}</p>
                     <p class="mb-1"><strong>Meslek / Eğitim:</strong> ${escapeHtml(p.profession || '-')} / ${escapeHtml(p.education || '-')}</p>
                     <p class="mb-0"><strong>Kurum:</strong> ${escapeHtml(p.institutionName || '-')} (${escapeHtml(p.institutionCode || '-')})</p>
@@ -727,6 +912,15 @@ async function viewTestDetail(testId) {
                 detailModalInstance.hide();
             }
             openAnswersModal(test);
+        };
+    }
+
+    // Wire up the send email button
+    const sendEmailBtn = document.getElementById('testDetailSendEmailBtn');
+    if (sendEmailBtn) {
+        sendEmailBtn.style.display = 'inline-block';
+        sendEmailBtn.onclick = function () {
+            openSendEmailModal(testId);
         };
     }
     

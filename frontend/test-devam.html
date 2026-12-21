@@ -119,7 +119,7 @@
             // Önce katılımcıyı TC No ile bul
             const { data: participants, error: pErr } = await PG_API
                 .from('participants')
-                .select('id, first_name, last_name, tc_no, gender, age, institution_code, profession, education, marital_status')
+                .select('id, first_name, last_name, tc_no, email, gender, age, institution_code, profession, education, marital_status')
                 .eq('tc_no', tcNo)
                 .limit(1);
 
@@ -185,6 +185,7 @@
                 firstName: p.first_name,
                 lastName: p.last_name,
                 tcNo: p.tc_no,
+                email: p.email || '',
                 gender: genderMap[p.gender] || p.gender,
                 age: p.age,
                 institutionCode: p.institution_code || '',

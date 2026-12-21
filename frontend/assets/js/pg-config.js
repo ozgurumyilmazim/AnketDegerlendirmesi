@@ -75,6 +75,59 @@ window.AuthService = {
         this.setToken(null);
     },
 
+    async resetPassword(email) {
+        const base = (window.MailService && typeof window.MailService.getApiBase === 'function')
+            ? window.MailService.getApiBase()
+            : (window.location.origin + '/api');
+        const res = await fetch(base + '/mail/password-reset/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        let body = null;
+        try {
+            body = await res.json();
+        } catch (_) {
+            body = null;
+        }
+        if (!res.ok) {
+            let message = '';
+            if (body) {
+                if (body.error && body.detail) {
+                    message = body.error + ': ' + body.detail;
+                } else {
+                    message = body.detail || body.error || body.message || '';
+                }
+            }
+            throw new Error(message || 'Şifre sıfırlama isteği gönderilemedi.');
+        }
+        return body || { ok: true };
+    },
+
+    async confirmPasswordReset(resetToken, newPassword) {
+        const base = (window.MailService && typeof window.MailService.getApiBase === 'function')
+            ? window.MailService.getApiBase()
+            : (window.location.origin + '/api');
+        // Call anonymously on purpose: a stale token in localStorage must not
+        // block completing the reset flow.
+        const res = await fetch(base + '/rpc/reset_password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ reset_token: resetToken, new_password: newPassword })
+        });
+        let body = null;
+        try {
+            body = await res.json();
+        } catch (_) {
+            body = null;
+        }
+        if (!res.ok) {
+            const message = body && (body.message || body.error || body.details);
+            throw new Error(message || 'Şifre sıfırlama başarısız.');
+        }
+        return body || { ok: true };
+    },
+
     async getSession() {
         if (!this._token) return { data: { session: null } };
         const claims = this._decodeJWT(this._token);

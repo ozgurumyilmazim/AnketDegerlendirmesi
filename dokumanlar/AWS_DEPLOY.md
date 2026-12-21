@@ -206,6 +206,9 @@ nano .env
 - `JWT_SECRET` (en az 32 karakter, rastgele: `openssl rand -base64 48`)
 - `CLOUDFLARE_TUNNEL_TOKEN` (bölüm 5'te alınacak)
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` (e-posta gönderimi için)
+- `APP_BASE_URL` (e-postalardaki bağlantılar için, örn. `https://www.selmaogulturk.com`)
+- İsteğe bağlı: `APP_TIMEZONE` (`Europe/Istanbul`), `EMAIL_JOB_INTERVAL_MS` (`60000`),
+  `PASSWORD_RESET_TTL_MINUTES` (`60`)
 - `BACKUP_BUCKET` (S3 kullanacaksan)
 
 > `DB_PASSWORD` içinde `@ : / ? #` gibi karakterler kullanma; `postgres://` URI'si bozulur. Harf/rakam/`-`/`_` kullan veya `openssl rand -hex 24` üret.
@@ -377,6 +380,12 @@ curl -s -X POST http://127.0.0.1:8080/api/rpc/login \
 ```
 
 JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
+
+E-posta akışları için `scripts/init-db.sh` çalıştırıldığında `database/16_email_flows.sql`
+migration'ı da uygulanır (`participants.email`, şifre sıfırlama token tablosu/RPC'si,
+bildirim ayarları ve `settings-notifications` sayfa izni). `mail_service` sağlık
+kontrolünde `configured: true` görünmeli; ayarlar
+`/admin/settings-notifications.html` sayfasından yönetilir.
 
 ### 7.1. `docker-compose-prod.yaml` farkları
 

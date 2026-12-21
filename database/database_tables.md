@@ -24,14 +24,15 @@ The database is built in numeric order by `database/setup_runner.js`. The author
 | `12_page_permissions_interpretations.sql` | Ensures the `settings-interpretations` page permission exists |
 | `13_psychologists.sql` | Creates and seeds the `psychologists` table, psychologist page content, and `settings-psychologists` permission |
 | `14_files.sql` | Creates the `files` media metadata table and `settings-media` permission |
+| `16_email_flows.sql` | Adds `participants.email`, password reset tokens/RPC, notification job state, email settings defaults, and the `settings-notifications` permission |
 
 Note: `00_postgrest_setup.sql` and `02_postgrest_setup.sql` contain the same API setup. The runner only auto-runs `02_postgrest_setup.sql` after `01_schema.sql`; `00_postgrest_setup.sql` is a legacy copy that requires the tables to exist already.
 
 ## Roles & Schemas
 
 ### Database Roles
-- `anon` — Unauthenticated access. Used by the public site and the participant-facing front-end (personal-info, test pages). Can read/insert/update `participants` and `test_results`, read `questions`, `reports`, `kvkk`, `test_results_min`, `page_content`, `psychologists` (and the personal-info reference tables), and execute `api.login()`.
-- `authenticated` — Logged-in users (psychologists/admins). Full CRUD on all `public` tables and executes `api` functions.
+- `anon` — Unauthenticated access. Used by the public site and the participant-facing front-end (personal-info, test pages). Can read/insert/update `participants` and `test_results`, read `questions`, `reports`, `kvkk`, `test_results_min`, `page_content`, `psychologists` (and the personal-info reference tables), and execute `api.login()` / `public.reset_password()`. Has no access to `password_reset_tokens` or `email_job_state`.
+- `authenticated` — Logged-in users (psychologists/admins). Full CRUD on all `public` tables (except the internal email tables) and executes `api` functions plus `public.reset_password()`.
 
 ### Schemas
 - `public` — All application tables. Also the **default** PostgREST schema (`db-schemas = "public,api"`), so `/api/page_content` works without an `Accept-Profile` header.
@@ -59,6 +60,7 @@ Individuals taking the test.
 - `first_name` (varchar(100)) - Required
 - `last_name` (varchar(100)) - Required
 - `tc_no` (varchar(11)) - Unique
+- `email` (varchar(320)) - Participant email for invites/reminders/results letters (added by `16_email_flows.sql`)
 - `gender` (varchar(10)) - CHECK (`erkek`, `kadin`, `other`)
 - `age` (integer) - CHECK (`0 <= age <= 150`)
 - `institution_code` (varchar(50))
@@ -240,7 +242,7 @@ General application settings (key-value).
 - `created` (timestamptz) - default `now()`
 - `updated` (timestamptz) - default `now()`
 
-Seed data: `test_version=MMPI`, `max_dont_know=10`, `auto_save_interval=30000`, `app_name=MMPI Psikolojik Degerlendirme Sistemi`.
+Seed data: `test_version=MMPI`, `max_dont_know=10`, `auto_save_interval=30000`, `app_name=MMPI Psikolojik Degerlendirme Sistemi`. Migration `16_email_flows.sql` adds `email_notifications=true`, `notification_email=''`, `daily_report=false`, `daily_report_time=08:00`, and `contact_info=uzmanklinikpsikolog@selmaogulturk.com`. Letter templates are stored under `letter_template_invite`, `letter_template_result`, and `letter_template_reminder`.
 
 ### 15. `sessions`
 Authentication sessions (replaces PG_API Auth sessions).
@@ -262,7 +264,7 @@ Role-based permission control per page. Created by `06_page_permissions.sql`.
 - `created` (timestamptz) - default `now()`
 - `updated` (timestamptz) - default `now()`
 
-Owner: `anon`. Seed data (17 rows across `06`, `08`, `10`, and `13`):
+Owner: `anon`. Seed data (19 rows across `06`, `08`, `10`, `13`, `14`, and `16`):
 
 | page_name | admin | psychologist |
 |-----------|:-----:|:------------:|
@@ -279,6 +281,7 @@ Owner: `anon`. Seed data (17 rows across `06`, `08`, `10`, and `13`):
 | settings-psychologists | ✓ | ✓ |
 | settings-media | ✓ | ✓ |
 | settings-admins | ✓ | ✗ |
+| settings-notifications | ✓ | ✗ |
 | settings-categories | ✓ | ✗ |
 | settings-debug | ✓ | ✗ |
 | settings-interpretations | ✓ | ✗ |
@@ -323,6 +326,25 @@ Metadata for files uploaded through `upload_service`. The binaries themselves ar
 
 Indexes: `idx_files_created(created DESC)`, `idx_files_category(category)`. Owner: database migration role (not `anon`). Grants: no access for `anon`, `ALL` to `authenticated` (only `upload_service` writes this table; the admin UI goes through the service).
 
+### 19. `password_reset_tokens`
+One-time password reset tokens issued by `mail_service`. Created by `16_email_flows.sql`.
+- `id` (uuid) - PK, defaults to `gen_random_uuid()`
+- `user_id` (uuid) - Required, FK → `users(id)` ON DELETE CASCADE
+- `token_hash` (text) - Required, Unique; SHA-256 hex digest of the emailed token
+- `expires_at` (timestamptz) - Required
+- `used_at` (timestamptz) - set when the token is consumed or superseded
+- `created` (timestamptz) - default `now()`
+
+Indexes: `idx_password_reset_tokens_user`, `idx_password_reset_tokens_expires`. Grants: revoked from `PUBLIC`, `anon`, and `authenticated`; only the database role used by `mail_service` and the `SECURITY DEFINER` `reset_password()` RPC touch this table.
+
+### 20. `email_job_state`
+Scheduler state for `mail_service` notification and daily report jobs. Created by `16_email_flows.sql`.
+- `state_key` (text) - PK (`last_completed_test_at`, `daily_report_last_sent`)
+- `state_value` (text) - last processed timestamp / date
+- `updated` (timestamptz) - default `now()`
+
+Grants: revoked from `PUBLIC`, `anon`, and `authenticated`; used only by `mail_service`.
+
 ## Views
 
 ### `test_results_min`
@@ -350,6 +372,7 @@ Functions for PostgREST auth (defined in `00_postgrest_setup.sql` / `02_postgres
 - `public.me()` → `jsonb` — Wrapper for `api.me()`; keeps `/rpc/me` working with the default schema `public`.
 - `public.create_user(name text, email text, password text, role text DEFAULT 'psychologist')` → `jsonb` — Hashes password and inserts into `users`. SECURITY DEFINER. Executable by `authenticated`.
 - `public.update_user(user_id uuid, name text DEFAULT NULL, email text DEFAULT NULL, role text DEFAULT NULL, password text DEFAULT NULL, is_active boolean DEFAULT NULL)` → `jsonb` — Updates only the provided fields. SECURITY DEFINER. Executable by `authenticated`.
+- `public.reset_password(reset_token text, new_password text)` → `jsonb` — Consumes a valid, unused, unexpired reset token, updates the user's bcrypt password hash, and marks the user's unused tokens as used. SECURITY DEFINER. Executable by `anon` and `authenticated`.
 
 ## Triggers
 
@@ -363,8 +386,8 @@ Dedicated trigger on `page_permissions` (applied in `06_page_permissions.sql`):
 
 - `api` schema: USAGE granted to `anon` and `authenticated`; EXECUTE on `api.login` for `anon`; EXECUTE on all `api` functions for `authenticated`.
 - `public` schema: USAGE for `anon` and `authenticated`.
-- `anon` table grants: SELECT, INSERT, UPDATE on `participants` and `test_results`; SELECT on `questions`, `reports`, `kvkk`, `test_results_min`; USAGE on all sequences. Default privileges: SELECT, INSERT, UPDATE on new tables.
-- `authenticated`: ALL privileges on all `public` tables and sequences. Default privileges grant ALL to `authenticated` for new tables/sequences.
+- `anon` table grants: SELECT, INSERT, UPDATE on `participants` and `test_results`; SELECT on `questions`, `reports`, `kvkk`, `test_results_min`; USAGE on all sequences. Default privileges: SELECT, INSERT, UPDATE on new tables, except `password_reset_tokens` and `email_job_state`, which are explicitly revoked.
+- `authenticated`: ALL privileges on all `public` tables and sequences (except `password_reset_tokens` and `email_job_state`, which are revoked in `16_email_flows.sql`; the email UI reads/writes `settings` only). Default privileges grant ALL to `authenticated` for new tables/sequences.
 - `page_content`, `page_permissions`, `test_results` are owned by `anon`; all three (plus `reports`) get ALL grants to both `anon` and `authenticated`.
 
 ### JWT Payload

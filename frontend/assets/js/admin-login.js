@@ -77,6 +77,10 @@ function setupEventListeners() {
 
     // Şifre sıfırlama
     $sendResetLinkBtn.on('click', handlePasswordReset);
+    $('#forgotPasswordForm').on('submit', function (e) {
+        e.preventDefault();
+        handlePasswordReset();
+    });
 
     // Enter tuşu ile giriş
     $(document).on('keypress', function (e) {
@@ -270,10 +274,10 @@ async function handlePasswordReset() {
     $sendResetLinkBtn.prop('disabled', true);
 
     try {
-        // PG_API ile şifre sıfırlama e-postası gönder
+        // Send the password reset email through mail_service
         await AuthService.resetPassword(email);
 
-        alert('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.');
+        alert('Eğer bu e-posta adresine kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi.');
 
         // Modal'ı kapat
         const modal = bootstrap.Modal.getInstance(document.getElementById('forgotPasswordModal'));
@@ -286,7 +290,7 @@ async function handlePasswordReset() {
 
     } catch (error) {
         console.error('Şifre sıfırlama hatası:', error);
-        alert('Şifre sıfırlama e-postası gönderilirken bir hata oluştu.');
+        alert('Şifre sıfırlama e-postası gönderilirken bir hata oluştu: ' + (error?.message || error));
     } finally {
         // Loading durumunu sıfırla
         $sendResetLinkBtn.html('<i class="fas fa-paper-plane me-2"></i>Sıfırlama Bağlantısı Gönder');

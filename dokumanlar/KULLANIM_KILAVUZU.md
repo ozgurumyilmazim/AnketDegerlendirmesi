@@ -225,6 +225,11 @@ Rapor sayfasına `?id=` parametresi ile test sonucu ID'si verilerek erişilir.
 - PostgREST'in `/rpc/login` fonksiyonunu kullanır
 - Oturum `localStorage`'da (`mmpi_token`) ve `adminLogin` anahtarıyla saklanır
 - Başarılı girişte dashboard'a yönlendirir
+- **Şifremi unuttum:** E-posta adresini girer; kayıtlı ve aktif bir hesapsa
+  `mail_service` üzerinden tek kullanımlık bağlantı gönderilir. Bağlantı
+  `/admin/reset-password.html?token=...` sayfasını açar ve yeni şifre
+  `reset_password` RPC'si ile belirlenir. Bağlantı varsayılan olarak 60 dakika
+  geçerlidir.
 
 ### 4.2. Kullanıcı Rolleri
 
@@ -250,12 +255,34 @@ Rapor sayfasına `?id=` parametresi ile test sonucu ID'si verilerek erişilir.
 | `questions.html` | Soru yönetimi |
 | `analytics.html` | İstatistik ve analizler |
 | `settings.html` | Genel ayarlar |
-| `settings-admins.html` | Psikolog tanımları (sadece admin) |
+| `settings-admins.html` | Psikolog tanımları ve yeni kullanıcı bilgilendirme e-postası (sadece admin) |
+| `settings-notifications.html` | E-posta bildirim, günlük rapor ve mektup iletişim ayarları (sadece admin) |
 | `settings-kvkk.html` | KVKK metni düzenleme |
 | `settings-pages.html` | Sayfa içerikleri (anasayfa, hakkımızda vb.) |
 | `settings-categories.html` | Kategori yönetimi |
-| `settings-letters.html` | Mektup şablonları |
+| `settings-letters.html` | Mektup şablonları (davet, sonuç, hatırlatma) |
 | `task-definitions.html` | Görev tanımları (Ayarlar altında) |
+
+### 4.5. E-posta İşlemleri
+
+Tüm e-posta gönderimleri `mail_service` (`/api/mail/`) üzerinden yapılır:
+
+- **Katılımcı e-postası:** `personal-info.html` formunda zorunlu olarak alınır,
+  `participants.email` alanında saklanır; test sırasında ve test sonuçları
+  ekranında güncellenebilir.
+- **Katılımcı mektubu:** `test-results.html` → test detayı → **E-posta Gönder**.
+  Mektup Şablonları sayfasındaki davet / sonuç / hatırlatma şablonu önizlenir,
+  düzenlenebilir ve gönderilir. Alıcı adres değiştirilirse katılımcı kaydı da
+  güncellenir.
+- **Yeni kullanıcı bilgilendirmesi:** `settings-admins.html` üzerinden kullanıcı
+  eklenirken onay kutusu işaretliyse hesap oluşturma e-postası gönderilir.
+- **Otomatik bildirimler:** `settings-notifications.html` üzerinden test
+  tamamlanma bildirimleri ve günlük özet raporu açılabilir, alıcı adresleri ve
+  gönderim saati ayarlanabilir. Zamanlayıcı `mail_service` içinde çalışır ve
+  durumunu `email_job_state` tablosunda tutar.
+- **Mektup değişkenleri:** `{{AD_SOYAD}}`, `{{TCKN}}`, `{{TEST_TARIHI}}`,
+  `{{KURUM_ADI}}`, `{{SINAV_LINKI}}`, `{{SONUC_TARIHI}}`, `{{PSIKOLOG_ADI}}`,
+  `{{ILETISIM_BILGISI}}`.
 
 ---
 
@@ -381,9 +408,11 @@ Proje PostgreSQL kullanır. Ana tablolar:
 | `page_content` | Sayfa içerikleri (anasayfa, hakkımızda vb.) |
 | `kvkk` | KVKK metni |
 | `task_definitions` | Görev tanımları |
-| `settings` | Sistem ayarları |
+| `settings` | Sistem ayarları (mektup şablonları, bildirim ayarları dahil) |
 | `sessions` | Oturum yönetimi |
 | `question_category` | Soru kategorileri |
+| `password_reset_tokens` | Tek kullanımlık şifre sıfırlama token'ları (hash'lenmiş) |
+| `email_job_state` | Bildirim/günlük rapor zamanlayıcı durumu |
 
 ### 7.2. PostgREST API
 
@@ -424,8 +453,8 @@ Authorization: Bearer <jwt_token>
 
 ### 7.4. Veritabanı Rolleri
 
-- **anon:** Kimlik doğrulaması olmayan istekler. Sadece `api.login()` çağırabilir.
-- **authenticated:** JWT ile gelen istekler. Tüm tablolarda CRUD yetkisi vardır.
+- **anon:** Kimlik doğrulaması olmayan istekler. `api.login()` ve `reset_password()` çağırabilir; `password_reset_tokens` ve `email_job_state` tablolarına erişemez.
+- **authenticated:** JWT ile gelen istekler. Tüm tablolarda CRUD yetkisi vardır (şifre sıfırlama token'ları ve e-posta iş durumu hariç).
 
 ### 7.5. pgAdmin Yönetim Arayüzü
 

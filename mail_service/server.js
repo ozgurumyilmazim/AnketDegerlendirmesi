@@ -6,6 +6,8 @@ import {
   readMailConfig,
   sendMail
 } from './mailer.js';
+import { db, isDbConfigured } from './db.js';
+import { startNotificationScheduler } from './notifications.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3100);
@@ -13,6 +15,9 @@ const JWT_SECRET = process.env.JWT_SECRET || '';
 const MAX_RECIPIENTS = 50;
 const MAX_SUBJECT_LENGTH = 200;
 const MAX_BODY_LENGTH = 500 * 1024;
+const RESET_REQUEST_WINDOW_MS = 15 * 60 * 1000;
+const RESET_REQUEST_LIMIT = 5;
+const resetRequestLog = new Map();
 
 const mailConfig = readMailConfig();
 const mailConfigured = isMailConfigured(mailConfig);
@@ -21,6 +26,8 @@ const transporter = mailConfigured ? createMailTransport(mailConfig) : null;
 class ValidationError extends Error {}
 
 app.disable('x-powered-by');
+// mail_service is only reachable behind nginx, which sets X-Forwarded-For.
+app.set('trust proxy', 1);
 app.use(express.json({ limit: process.env.MAIL_BODY_LIMIT || '2mb' }));
 
 function base64UrlDecode(input) {
@@ -145,6 +152,62 @@ function buildMessage(body) {
   };
 }
 
+function readPositiveInteger(value, fallback) {
+  const parsed = Number.parseInt(String(value || ''), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function textToHtml(text) {
+  return `<div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6;">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`;
+}
+
+function getBaseUrl(req) {
+  const configured = String(process.env.APP_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
+
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+  const proto = forwardedProto || req.protocol || 'http';
+  const host = forwardedHost || req.get('host');
+  return `${proto}://${host}`.replace(/\/+$/, '');
+}
+
+function isRateLimited(key) {
+  const now = Date.now();
+  const cutoff = now - RESET_REQUEST_WINDOW_MS;
+  for (const [entryKey, timestamps] of resetRequestLog.entries()) {
+    const active = timestamps.filter((ts) => ts > cutoff);
+    if (active.length === 0) {
+      resetRequestLog.delete(entryKey);
+    } else if (entryKey === key) {
+      resetRequestLog.set(entryKey, active);
+    }
+  }
+
+  const timestamps = resetRequestLog.get(key) || [];
+  if (timestamps.length >= RESET_REQUEST_LIMIT) return true;
+  timestamps.push(now);
+  resetRequestLog.set(key, timestamps);
+  return false;
+}
+
+async function sendSystemMail(message) {
+  if (!mailConfigured || !transporter) {
+    throw new Error('Mail service is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
+  }
+  const built = buildMessage(message);
+  return sendMail(built, { transporter, config: mailConfig });
+}
+
 app.get('/health', async (req, res) => {
   const health = { ok: true, configured: mailConfigured };
 
@@ -183,6 +246,97 @@ app.post('/send', requireAuth, async (req, res) => {
   }
 });
 
+app.post('/password-reset/request', async (req, res) => {
+  const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+  if (!email || email.length > 320 || /[\r\n]/.test(email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'Valid email is required' });
+  }
+
+  if (!mailConfigured || !transporter) {
+    return res.status(503).json({
+      error: 'Mail service is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.'
+    });
+  }
+
+  if (!isDbConfigured || !db) {
+    return res.status(503).json({ error: 'Database is not configured for mail service' });
+  }
+
+  const rateKey = `${req.ip || 'unknown'}:${email}`;
+  if (isRateLimited(rateKey)) {
+    return res.status(429).json({ error: 'Too many password reset requests. Please try again later.' });
+  }
+
+  try {
+    const userResult = await db.query(
+      `SELECT id, name, email
+       FROM public.users
+       WHERE lower(email) = $1 AND is_active = true
+       LIMIT 1`,
+      [email]
+    );
+
+    const genericResponse = {
+      ok: true,
+      message: 'If the email address belongs to an account, a password reset link has been sent.'
+    };
+
+    if (userResult.rows.length === 0) {
+      return res.json(genericResponse);
+    }
+
+    const user = userResult.rows[0];
+    const token = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const ttlMinutes = readPositiveInteger(process.env.PASSWORD_RESET_TTL_MINUTES, 60);
+    const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+
+    await db.query('DELETE FROM public.password_reset_tokens WHERE expires_at <= NOW()');
+    await db.query('DELETE FROM public.password_reset_tokens WHERE user_id = $1 AND used_at IS NULL', [user.id]);
+    await db.query(
+      `INSERT INTO public.password_reset_tokens (user_id, token_hash, expires_at)
+       VALUES ($1, $2, $3)`,
+      [user.id, tokenHash, expiresAt]
+    );
+
+    const resetLink = `${getBaseUrl(req)}/admin/reset-password.html?token=${encodeURIComponent(token)}`;
+    const displayName = user.name || user.email;
+    const text = [
+      `Merhaba ${displayName},`,
+      '',
+      'MMPI Test Sistemi hesabınız için şifre sıfırlama talebi aldık.',
+      '',
+      `Şifrenizi belirlemek için aşağıdaki bağlantıyı kullanın:`,
+      resetLink,
+      '',
+      `Bu bağlantı ${ttlMinutes} dakika geçerlidir ve yalnızca bir kez kullanılabilir.`,
+      'Bu talebi siz yapmadıysanız bu e-postayı dikkate almayın.',
+      '',
+      'MMPI Test Yönetim Sistemi'
+    ].join('\n');
+
+    const message = buildMessage({
+      to: [user.email],
+      subject: 'MMPI Test Sistemi - Şifre Sıfırlama',
+      text,
+      html: textToHtml(text)
+    });
+
+    try {
+      await sendMail(message, { transporter, config: mailConfig });
+    } catch (mailErr) {
+      await db.query('DELETE FROM public.password_reset_tokens WHERE token_hash = $1', [tokenHash]).catch(() => {});
+      console.error('Password reset email failed:', mailErr.message);
+      return res.status(502).json({ error: 'Failed to send email', detail: mailErr.message });
+    }
+
+    return res.json(genericResponse);
+  } catch (err) {
+    console.error('Password reset request failed:', err.message);
+    return res.status(500).json({ error: 'Password reset request failed' });
+  }
+});
+
 app.use((err, req, res, next) => {
   if (!err) return next();
   if (err.type === 'entity.parse.failed') {
@@ -195,6 +349,12 @@ app.use((err, req, res, next) => {
   return res.status(500).json({ error: 'Internal server error' });
 });
 
+const scheduler = startNotificationScheduler({
+  db,
+  sendMailFn: sendSystemMail,
+  logger: console.log
+});
+
 const server = app.listen(PORT, () => {
   console.log(`Mail service listening on port ${PORT}`);
   if (!mailConfigured) {
@@ -203,9 +363,16 @@ const server = app.listen(PORT, () => {
   if (!JWT_SECRET) {
     console.warn('JWT_SECRET is not configured; authenticated requests will fail.');
   }
+  if (!isDbConfigured) {
+    console.warn('PGRST_DB_URI is not configured; password reset and notification jobs are disabled.');
+  }
 });
 
 function shutdown() {
+  if (scheduler) scheduler.stop();
+  if (db) {
+    db.end().catch(() => {});
+  }
   if (transporter) transporter.close();
   server.close(() => process.exit(0));
 }

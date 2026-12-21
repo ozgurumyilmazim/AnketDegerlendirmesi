@@ -36,6 +36,7 @@ $(document).ready(function() {
             firstName: $('#firstName').val(),
             lastName: $('#lastName').val(),
             tcNo: $('#tcNo').val(),
+            email: $('#email').val().trim(),
             gender: $('#gender').val(),
             age: parseInt($('#age').val()),
             institutionCode: $('#institutionCode').val(),
@@ -48,6 +49,12 @@ $(document).ready(function() {
         // TC Kimlik No kontrolü
         if (formData.tcNo.length !== 11) {
             alert('TC Kimlik No 11 haneli olmalıdır.');
+            return;
+        }
+
+        // Email validation
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+            alert('Geçerli bir e-posta adresi giriniz.');
             return;
         }
         
@@ -269,9 +276,29 @@ async function saveParticipantToPostgreSQL(participantData) {
         }
         
         if (existingParticipant) {
-            console.log('Bu TC No ile zaten kayıt mevcut.');
+            console.log('Bu TC No ile kayıt mevcut, bilgiler güncelleniyor.');
+            const { data: updated, error: updateError } = await PG_API
+                .from('participants')
+                .eq('id', existingParticipant.id)
+                .update({
+                    first_name: participantData.firstName,
+                    last_name: participantData.lastName,
+                    gender: participantData.gender,
+                    age: participantData.age,
+                    institution_code: participantData.institutionCode,
+                    profession: participantData.profession,
+                    education: participantData.education,
+                    marital_status: participantData.maritalStatus,
+                    email: participantData.email
+                })
+                .select();
+
+            if (updateError) {
+                throw updateError;
+            }
+
             localStorage.setItem('mmpiParticipantId', existingParticipant.id);
-            return existingParticipant;
+            return updated;
         }
         
         console.log('Gender değeri:', participantData.gender);
@@ -284,6 +311,7 @@ async function saveParticipantToPostgreSQL(participantData) {
                 first_name: participantData.firstName,
                 last_name: participantData.lastName,
                 tc_no: participantData.tcNo,
+                email: participantData.email,
                 gender: participantData.gender,
                 age: participantData.age,
                 institution_code: participantData.institutionCode,
@@ -451,6 +479,7 @@ function fillTestData() {
         if (!$('#firstName').val()) $('#firstName').val('Test');
         if (!$('#lastName').val()) $('#lastName').val('Kullanıcı');
         if (!$('#tcNo').val()) $('#tcNo').val('12345678921');
+        if (!$('#email').val()) $('#email').val('test@example.com');
         if (!$('#age').val()) $('#age').val('16');
         
         // Referans verileri yüklendikten sonra dropdown değerlerini ayarla
