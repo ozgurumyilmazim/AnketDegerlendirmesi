@@ -257,6 +257,7 @@ Rapor sayfasına `?id=` parametresi ile test sonucu ID'si verilerek erişilir.
 | `settings.html` | Genel ayarlar |
 | `settings-admins.html` | Psikolog tanımları ve yeni kullanıcı bilgilendirme e-postası (sadece admin) |
 | `settings-notifications.html` | E-posta bildirim, günlük rapor ve mektup iletişim ayarları (sadece admin) |
+| `email-logs.html` | Gönderilen e-postaların listesi, filtrelenmesi, detayı ve yeniden gönderimi (sadece admin) |
 | `settings-kvkk.html` | KVKK metni düzenleme |
 | `settings-pages.html` | Sayfa içerikleri (anasayfa, hakkımızda vb.) |
 | `settings-categories.html` | Kategori yönetimi |
@@ -280,6 +281,16 @@ Tüm e-posta gönderimleri `mail_service` (`/api/mail/`) üzerinden yapılır:
   tamamlanma bildirimleri ve günlük özet raporu açılabilir, alıcı adresleri ve
   gönderim saati ayarlanabilir. Zamanlayıcı `mail_service` içinde çalışır ve
   durumunu `email_job_state` tablosunda tutar.
+- **Gönderilen e-posta kayıtları:** `email-logs.html` sayfasında (sadece admin)
+  sistemden gönderilen tüm e-postalar listelenir. Kayıtlar tarih, şablon, amaç,
+  alıcı, tam mesaj, gönderen kullanıcı, SMTP sunucusu/kullanıcısı ve sunucu
+  cevabı bilgilerini içerir; tarih, amaç, şablon, durum ve metin aramasıyla
+  filtrelenebilir. Satırdaki **Yeniden Gönder** butonu mesajı aynı içerikle
+  tekrar gönderir ve yeni bir kayıt oluşturur. Başarısız gönderimler de
+  `failed` durumuyla kaydedilir. Süreli bağlantı içeren e-postalarda (örneğin
+  şifre sıfırlama) yeniden gönderim kayıtlı içeriği aynen ilettiği için eski
+  bağlantı kullanılamayabilir; bu durumda yeni şifre sıfırlama talebi
+  oluşturulmalıdır.
 - **Mektup değişkenleri:** `{{AD_SOYAD}}`, `{{TCKN}}`, `{{TEST_TARIHI}}`,
   `{{KURUM_ADI}}`, `{{SINAV_LINKI}}`, `{{SONUC_TARIHI}}`, `{{PSIKOLOG_ADI}}`,
   `{{ILETISIM_BILGISI}}`.
@@ -413,6 +424,7 @@ Proje PostgreSQL kullanır. Ana tablolar:
 | `question_category` | Soru kategorileri |
 | `password_reset_tokens` | Tek kullanımlık şifre sıfırlama token'ları (hash'lenmiş) |
 | `email_job_state` | Bildirim/günlük rapor zamanlayıcı durumu |
+| `email_logs` | Gönderilen/denenen e-postaların tam kaydı, SMTP ve sunucu cevabı |
 
 ### 7.2. PostgREST API
 
@@ -453,8 +465,8 @@ Authorization: Bearer <jwt_token>
 
 ### 7.4. Veritabanı Rolleri
 
-- **anon:** Kimlik doğrulaması olmayan istekler. `api.login()` ve `reset_password()` çağırabilir; `password_reset_tokens` ve `email_job_state` tablolarına erişemez.
-- **authenticated:** JWT ile gelen istekler. Tüm tablolarda CRUD yetkisi vardır (şifre sıfırlama token'ları ve e-posta iş durumu hariç).
+- **anon:** Kimlik doğrulaması olmayan istekler. `api.login()` ve `reset_password()` çağırabilir; `password_reset_tokens`, `email_job_state` ve `email_logs` tablolarına erişemez.
+- **authenticated:** JWT ile gelen istekler. Tüm tablolarda CRUD yetkisi vardır (şifre sıfırlama token'ları, e-posta iş durumu ve e-posta kayıtları hariç).
 
 ### 7.5. pgAdmin Yönetim Arayüzü
 

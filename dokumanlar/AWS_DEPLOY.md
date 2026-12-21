@@ -381,11 +381,14 @@ curl -s -X POST http://127.0.0.1:8080/api/rpc/login \
 
 JWT dönüyorsa API + DB + JWT zinciri çalışıyor demektir.
 
-E-posta akışları için `scripts/init-db.sh` çalıştırıldığında `database/16_email_flows.sql`
-migration'ı da uygulanır (`participants.email`, şifre sıfırlama token tablosu/RPC'si,
-bildirim ayarları ve `settings-notifications` sayfa izni). `mail_service` sağlık
-kontrolünde `configured: true` görünmeli; ayarlar
-`/admin/settings-notifications.html` sayfasından yönetilir.
+E-posta akışları için `scripts/init-db.sh` çalıştırıldığında
+`database/16_email_flows.sql` ve `database/17_email_logs.sql` migration'ları da
+uygulanır (`participants.email`, şifre sıfırlama token tablosu/RPC'si, bildirim
+ayarları, gönderilen e-posta kayıt tablosu ve `settings-notifications` /
+`email-logs` sayfa izinleri). `mail_service` sağlık kontrolünde
+`configured: true` ve `logging: true` görünmeli; ayarlar
+`/admin/settings-notifications.html`, gönderim kayıtları ise
+`/admin/email-logs.html` sayfasından yönetilir (yalnızca admin).
 
 ### 7.1. `docker-compose-prod.yaml` farkları
 

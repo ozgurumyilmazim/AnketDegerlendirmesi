@@ -8,6 +8,13 @@ import {
 } from './mailer.js';
 import { db, isDbConfigured } from './db.js';
 import { startNotificationScheduler } from './notifications.js';
+import {
+  ANONYMOUS_SENDER,
+  SYSTEM_SENDER,
+  getSenderFromRequest,
+  logEmailAttemptSafe,
+  normalizeMailMeta
+} from './email-log.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3100);
@@ -18,6 +25,13 @@ const MAX_BODY_LENGTH = 500 * 1024;
 const RESET_REQUEST_WINDOW_MS = 15 * 60 * 1000;
 const RESET_REQUEST_LIMIT = 5;
 const resetRequestLog = new Map();
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PASSWORD_RESET_META = {
+  templateKey: 'password_reset',
+  templateName: 'Şifre Sıfırlama',
+  purposeKey: 'password_reset',
+  purposeLabel: 'Şifre Sıfırlama Talebi'
+};
 
 const mailConfig = readMailConfig();
 const mailConfigured = isMailConfigured(mailConfig);
@@ -92,6 +106,20 @@ function requireAuth(req, res, next) {
   } catch (err) {
     return res.status(401).json({ error: err.message || 'Invalid token' });
   }
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin permission required' });
+  }
+  next();
+}
+
+function requireDb(req, res, next) {
+  if (!isDbConfigured || !db) {
+    return res.status(503).json({ error: 'Database is not configured for mail service' });
+  }
+  next();
 }
 
 function normalizeRecipients(value, field) {
@@ -200,16 +228,121 @@ function isRateLimited(key) {
   return false;
 }
 
-async function sendSystemMail(message) {
+async function deliverMail(message, options = {}) {
   if (!mailConfigured || !transporter) {
     throw new Error('Mail service is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
   }
+
+  const meta = normalizeMailMeta(options.meta);
+  const baseLog = {
+    db,
+    message,
+    config: mailConfig,
+    sender: options.sender,
+    meta,
+    originalEmailId: options.originalEmailId || null,
+    isResend: Boolean(options.isResend)
+  };
+
+  try {
+    const result = await sendMail(message, { transporter, config: mailConfig });
+    const logId = await logEmailAttemptSafe({ ...baseLog, status: 'sent', result });
+    return { result, logId };
+  } catch (err) {
+    await logEmailAttemptSafe({ ...baseLog, status: 'failed', error: err });
+    throw err;
+  }
+}
+
+async function sendSystemMail(message, meta) {
   const built = buildMessage(message);
-  return sendMail(built, { transporter, config: mailConfig });
+  const { result } = await deliverMail(built, { meta, sender: SYSTEM_SENDER });
+  return result;
+}
+
+function parseDateBoundary(value) {
+  if (!value) return null;
+  const date = new Date(String(value));
+  if (Number.isNaN(date.getTime())) return { error: true };
+  return { iso: date.toISOString() };
+}
+
+function parseLogFilters(query = {}) {
+  const filters = {
+    limit: Math.min(Math.max(Number.parseInt(query.limit, 10) || 50, 1), 200),
+    offset: Math.max(Number.parseInt(query.offset, 10) || 0, 0),
+    q: String(query.q || '').trim().slice(0, 200),
+    purpose: String(query.purpose || '').trim().slice(0, 100),
+    template: String(query.template || '').trim().slice(0, 100),
+    status: String(query.status || '').trim(),
+    from: null,
+    to: null
+  };
+
+  if (!['', 'sent', 'failed'].includes(filters.status)) {
+    throw new ValidationError('Invalid status filter');
+  }
+
+  const from = parseDateBoundary(query.from);
+  if (from && from.error) throw new ValidationError('Invalid from filter');
+  filters.from = from ? from.iso : null;
+
+  const to = parseDateBoundary(query.to);
+  if (to && to.error) throw new ValidationError('Invalid to filter');
+  filters.to = to ? to.iso : null;
+
+  return filters;
+}
+
+function escapeLike(value) {
+  return String(value).replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+}
+
+function buildEmailLogWhere(filters) {
+  const clauses = [];
+  const params = [];
+  const add = (value) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+
+  if (filters.from) clauses.push(`created >= ${add(filters.from)}::timestamptz`);
+  if (filters.to) clauses.push(`created <= ${add(filters.to)}::timestamptz`);
+  if (filters.purpose) clauses.push(`purpose_key = ${add(filters.purpose)}`);
+  if (filters.template) clauses.push(`template_key = ${add(filters.template)}`);
+  if (filters.status) clauses.push(`status = ${add(filters.status)}`);
+
+  if (filters.q) {
+    const placeholder = add(`%${escapeLike(filters.q)}%`);
+    clauses.push(`(
+      to_addresses::text ILIKE ${placeholder}
+      OR cc_addresses::text ILIKE ${placeholder}
+      OR bcc_addresses::text ILIKE ${placeholder}
+      OR subject ILIKE ${placeholder}
+      OR COALESCE(text_body, '') ILIKE ${placeholder}
+      OR COALESCE(html_body, '') ILIKE ${placeholder}
+      OR COALESCE(sender_name, '') ILIKE ${placeholder}
+      OR COALESCE(sender_email, '') ILIKE ${placeholder}
+      OR COALESCE(purpose_label, '') ILIKE ${placeholder}
+      OR COALESCE(template_name, '') ILIKE ${placeholder}
+      OR COALESCE(smtp_host, '') ILIKE ${placeholder}
+      OR COALESCE(smtp_user, '') ILIKE ${placeholder}
+      OR COALESCE(server_response, '') ILIKE ${placeholder}
+    )`);
+  }
+
+  return {
+    whereSql: clauses.length ? `WHERE ${clauses.join(' AND ')}` : '',
+    params
+  };
 }
 
 app.get('/health', async (req, res) => {
-  const health = { ok: true, configured: mailConfigured };
+  const health = {
+    ok: true,
+    configured: mailConfigured,
+    logging: Boolean(isDbConfigured && db)
+  };
 
   if (req.query.verify === '1' && transporter) {
     try {
@@ -234,15 +367,174 @@ app.post('/send', requireAuth, async (req, res) => {
   }
 
   try {
-    const message = buildMessage(req.body || {});
-    const result = await sendMail(message, { transporter, config: mailConfig });
-    return res.json({ ok: true, ...result });
+    const body = req.body || {};
+    const message = buildMessage(body);
+    const { result, logId } = await deliverMail(message, {
+      meta: normalizeMailMeta(body),
+      sender: getSenderFromRequest(req)
+    });
+    return res.json({ ok: true, ...result, logId });
   } catch (err) {
     if (err instanceof ValidationError) {
       return res.status(400).json({ error: err.message });
     }
     console.error('Mail send failed:', err.message);
     return res.status(502).json({ error: 'Failed to send email', detail: err.message });
+  }
+});
+
+app.get('/email-logs/options', requireAuth, requireAdmin, requireDb, async (req, res) => {
+  try {
+    const [purposesResult, templatesResult] = await Promise.all([
+      db.query(
+        `SELECT DISTINCT purpose_key, purpose_label
+         FROM public.email_logs
+         ORDER BY purpose_label`
+      ),
+      db.query(
+        `SELECT DISTINCT template_key, template_name
+         FROM public.email_logs
+         ORDER BY template_name`
+      )
+    ]);
+
+    return res.json({
+      purposes: purposesResult.rows.map((row) => ({
+        key: row.purpose_key,
+        label: row.purpose_label
+      })),
+      templates: templatesResult.rows.map((row) => ({
+        key: row.template_key,
+        label: row.template_name
+      }))
+    });
+  } catch (err) {
+    console.error('Failed to load email log options:', err.message);
+    return res.status(500).json({ error: 'Failed to load email log options' });
+  }
+});
+
+app.get('/email-logs', requireAuth, requireAdmin, requireDb, async (req, res) => {
+  try {
+    const filters = parseLogFilters(req.query || {});
+    const { whereSql, params } = buildEmailLogWhere(filters);
+
+    const countResult = await db.query(
+      `SELECT COUNT(*)::int AS total FROM public.email_logs ${whereSql}`,
+      params
+    );
+    const total = countResult.rows[0] ? countResult.rows[0].total : 0;
+
+    const limitPlaceholder = `$${params.length + 1}`;
+    const offsetPlaceholder = `$${params.length + 2}`;
+    const rowsResult = await db.query(
+      `SELECT id, created, template_key, template_name, purpose_key, purpose_label, status,
+              to_addresses, cc_addresses, bcc_addresses, reply_to_addresses, subject,
+              LEFT(COALESCE(NULLIF(text_body, ''), html_body, ''), 400) AS text_preview,
+              (html_body IS NOT NULL AND html_body <> '') AS has_html,
+              sender_user_id, sender_name, sender_email, sender_role,
+              smtp_host, smtp_port, smtp_user, smtp_from,
+              server_response, message_id, accepted, rejected,
+              is_resend, original_email_id
+       FROM public.email_logs
+       ${whereSql}
+       ORDER BY created DESC, id DESC
+       LIMIT ${limitPlaceholder} OFFSET ${offsetPlaceholder}`,
+      [...params, filters.limit, filters.offset]
+    );
+
+    return res.json({
+      logs: rowsResult.rows,
+      total,
+      limit: filters.limit,
+      offset: filters.offset
+    });
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      return res.status(400).json({ error: err.message });
+    }
+    console.error('Failed to load email logs:', err.message);
+    return res.status(500).json({ error: 'Failed to load email logs' });
+  }
+});
+
+app.get('/email-logs/:id', requireAuth, requireAdmin, requireDb, async (req, res) => {
+  const id = String(req.params.id || '').trim();
+  if (!UUID_PATTERN.test(id)) {
+    return res.status(400).json({ error: 'Invalid email log id' });
+  }
+
+  try {
+    const result = await db.query('SELECT * FROM public.email_logs WHERE id = $1', [id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Email log not found' });
+    }
+    return res.json({ log: result.rows[0] });
+  } catch (err) {
+    console.error('Failed to load email log:', err.message);
+    return res.status(500).json({ error: 'Failed to load email log' });
+  }
+});
+
+app.post('/email-logs/:id/resend', requireAuth, requireAdmin, requireDb, async (req, res) => {
+  if (!mailConfigured || !transporter) {
+    return res.status(503).json({
+      error: 'Mail service is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.'
+    });
+  }
+
+  const id = String(req.params.id || '').trim();
+  if (!UUID_PATTERN.test(id)) {
+    return res.status(400).json({ error: 'Invalid email log id' });
+  }
+
+  try {
+    const result = await db.query('SELECT * FROM public.email_logs WHERE id = $1', [id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Email log not found' });
+    }
+
+    const row = result.rows[0];
+    const nonEmptyList = (value) => (Array.isArray(value) && value.length > 0 ? value : undefined);
+
+    let message;
+    try {
+      message = buildMessage({
+        to: nonEmptyList(row.to_addresses),
+        cc: nonEmptyList(row.cc_addresses),
+        bcc: nonEmptyList(row.bcc_addresses),
+        replyTo: nonEmptyList(row.reply_to_addresses),
+        subject: row.subject,
+        text: row.text_body || undefined,
+        html: row.html_body || undefined
+      });
+    } catch (err) {
+      if (err instanceof ValidationError) {
+        return res.status(400).json({ error: `Stored email cannot be resent: ${err.message}` });
+      }
+      throw err;
+    }
+
+    try {
+      const { result: mailResult, logId } = await deliverMail(message, {
+        meta: {
+          templateKey: row.template_key,
+          templateName: row.template_name,
+          purposeKey: row.purpose_key,
+          purposeLabel: row.purpose_label
+        },
+        sender: getSenderFromRequest(req),
+        originalEmailId: row.id,
+        isResend: true
+      });
+      return res.json({ ok: true, logId, ...mailResult });
+    } catch (mailErr) {
+      console.error('Mail resend failed:', mailErr.message);
+      return res.status(502).json({ error: 'Failed to resend email', detail: mailErr.message });
+    }
+  } catch (err) {
+    console.error('Failed to resend email log:', err.message);
+    return res.status(500).json({ error: 'Failed to resend email' });
   }
 });
 
@@ -323,7 +615,10 @@ app.post('/password-reset/request', async (req, res) => {
     });
 
     try {
-      await sendMail(message, { transporter, config: mailConfig });
+      await deliverMail(message, {
+        meta: PASSWORD_RESET_META,
+        sender: ANONYMOUS_SENDER
+      });
     } catch (mailErr) {
       await db.query('DELETE FROM public.password_reset_tokens WHERE token_hash = $1', [tokenHash]).catch(() => {});
       console.error('Password reset email failed:', mailErr.message);

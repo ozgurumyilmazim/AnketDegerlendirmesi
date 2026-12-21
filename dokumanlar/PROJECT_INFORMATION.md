@@ -17,7 +17,7 @@ This file contains essential guidance for agents working in this repository.
 - Frontend is static files served from `frontend/` by nginx; nginx proxies `/api/` → postgrest:3000 (same origin). `pg-config.js` auto-switches: localhost → `http://postgrest:3000`, otherwise prod `https://www.selmaogulturk.com/api`.
 - Page flow: `index.html → testebasla.html → personal-info.html → kvkk-consent.html → mmpi-test.html → test-complete.html → report.html`. State is passed via `localStorage` keys (`mmpiTestProgress`, `mmpiSessionCode`, `mmpiTestResults`; auth tokens `mmpi_token`, admin session `adminLogin`) — no query params/server session.
 - Script loading is **per-page, not a global chain**. Only `mmpi-test.html` loads the full chain in strict order: Bootstrap/jQuery → `test-config.js` → `mmpi-scoring.js` → `pg-config.js` → `mmpi-test.js`. Do not reorder; globals are set on `window`.
-- Email flows (`/admin/settings-notifications.html`, `/admin/reset-password.html`, participant letters from test results, new-user notices, password reset) all use `mail_service` and `frontend/assets/js/mail-service.js`; letter templates live in `settings` (`letter_template_*`) and are shared through `frontend/assets/js/mail-templates.js`.
+- Email flows (`/admin/settings-notifications.html`, `/admin/reset-password.html`, participant letters from test results, new-user notices, password reset) all use `mail_service` and `frontend/assets/js/mail-service.js`; letter templates live in `settings` (`letter_template_*`) and are shared through `frontend/assets/js/mail-templates.js`. Every send is logged to `email_logs` and inspected/resend from the admin-only `/admin/email-logs.html` page via `mail_service` (`/api/mail/email-logs`).
 
 ## Commands
 

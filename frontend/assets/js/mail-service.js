@@ -61,5 +61,58 @@ window.MailService = {
             body: JSON.stringify(payload)
         });
         return this.parseResponse(res);
+    },
+
+    async listEmailLogs(filters) {
+        const query = new URLSearchParams();
+        Object.keys(filters || {}).forEach((key) => {
+            const value = filters[key];
+            if (value !== undefined && value !== null && value !== '') {
+                query.set(key, String(value));
+            }
+        });
+        const suffix = query.toString() ? '?' + query.toString() : '';
+        const res = await fetch(this.getApiBase() + '/mail/email-logs' + suffix, {
+            method: 'GET',
+            headers: Object.assign(
+                { Accept: 'application/json' },
+                this.authHeaders()
+            )
+        });
+        return this.parseResponse(res);
+    },
+
+    async emailLogOptions() {
+        const res = await fetch(this.getApiBase() + '/mail/email-logs/options', {
+            method: 'GET',
+            headers: Object.assign(
+                { Accept: 'application/json' },
+                this.authHeaders()
+            )
+        });
+        return this.parseResponse(res);
+    },
+
+    async getEmailLog(id) {
+        const res = await fetch(this.getApiBase() + '/mail/email-logs/' + encodeURIComponent(id), {
+            method: 'GET',
+            headers: Object.assign(
+                { Accept: 'application/json' },
+                this.authHeaders()
+            )
+        });
+        return this.parseResponse(res);
+    },
+
+    async resendEmailLog(id) {
+        const res = await fetch(this.getApiBase() + '/mail/email-logs/' + encodeURIComponent(id) + '/resend', {
+            method: 'POST',
+            headers: Object.assign(
+                { 'Content-Type': 'application/json', Accept: 'application/json' },
+                this.authHeaders()
+            ),
+            body: '{}'
+        });
+        return this.parseResponse(res);
     }
 };

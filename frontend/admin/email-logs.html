@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gönderilen E-postalar - MMPI Test Sistemi</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Admin CSS -->
+    <link href="style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .breadcrumb-nav {
+            margin-bottom: 1.5rem;
+        }
+
+        .breadcrumb-nav a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .breadcrumb-nav a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb-nav span {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin: 0 0.5rem;
+        }
+
+        .breadcrumb-nav .current {
+            color: #1a1d2e;
+            font-weight: 600;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a1d2e;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .header-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-card,
+        .table-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-card {
+            padding: 1.25rem 1.5rem;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .table-header h5 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .table-header p {
+            margin: 0.2rem 0 0;
+            font-size: 0.82rem;
+            opacity: 0.88;
+        }
+
+        .logs-table {
+            margin-bottom: 0;
+            font-size: 0.84rem;
+        }
+
+        .logs-table thead th {
+            background: #f8f9fc;
+            color: #4b5563;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            font-weight: 700;
+            border-bottom: 2px solid #e9ecf3;
+            white-space: nowrap;
+            padding: 0.85rem;
+        }
+
+        .logs-table tbody td {
+            padding: 0.85rem;
+            vertical-align: top;
+            border-bottom: 1px solid #eef0f5;
+            color: #374151;
+        }
+
+        .logs-table tbody tr:hover {
+            background: #f8f9ff;
+        }
+
+        .logs-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cell-subject {
+            font-weight: 600;
+            color: #1a1d2e;
+            margin-bottom: 0.2rem;
+            min-width: 180px;
+        }
+
+        .cell-preview {
+            color: #6b7280;
+            font-size: 0.78rem;
+            line-height: 1.4;
+            max-width: 260px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .cell-muted {
+            color: #6b7280;
+            font-size: 0.78rem;
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.55rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-sent {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-resend {
+            background: #ede9fe;
+            color: #5b21b6;
+            font-size: 0.68rem;
+            padding: 0.15rem 0.45rem;
+            border-radius: 12px;
+            margin-left: 0.35rem;
+        }
+
+        .btn-action {
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.35rem 0.65rem;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: #9ca3af;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.4;
+        }
+
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #eef0f5;
+            flex-wrap: wrap;
+        }
+
+        .detail-block {
+            margin-bottom: 1rem;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #6b7280;
+            margin-bottom: 0.3rem;
+        }
+
+        .detail-value {
+            color: #1f2937;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .detail-pre {
+            background: #f8f9fc;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 0.85rem;
+            margin: 0;
+            font-size: 0.82rem;
+            color: #1f2937;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 280px;
+            overflow: auto;
+        }
+
+        .detail-frame {
+            width: 100%;
+            height: 340px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb-nav">
+            <a href="settings.html"><i class="fas fa-cog me-1"></i>Ayarlar</a>
+            <span>/</span>
+            <span class="current">Gönderilen E-postalar</span>
+        </div>
+
+        <!-- Header -->
+        <div class="header-section d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="page-title">
+                    <i class="fas fa-paper-plane me-2" style="color:#667eea;"></i>Gönderilen E-postalar
+                </h1>
+                <p class="page-subtitle">Sistemden gönderilen tüm e-postaları inceleyin, filtreleyin ve yeniden gönderin</p>
+            </div>
+            <div>
+                <a href="settings.html" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Ayarlara Dön
+                </a>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <form id="filterForm" class="filter-card">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label for="filterFrom" class="form-label fw-semibold small">Başlangıç Tarihi</label>
+                    <input type="date" class="form-control" id="filterFrom">
+                </div>
+                <div class="col-md-2">
+                    <label for="filterTo" class="form-label fw-semibold small">Bitiş Tarihi</label>
+                    <input type="date" class="form-control" id="filterTo">
+                </div>
+                <div class="col-md-2">
+                    <label for="filterPurpose" class="form-label fw-semibold small">Amaç</label>
+                    <select class="form-select" id="filterPurpose">
+                        <option value="">Tüm amaçlar</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="filterTemplate" class="form-label fw-semibold small">Şablon</label>
+                    <select class="form-select" id="filterTemplate">
+                        <option value="">Tüm şablonlar</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <label for="filterStatus" class="form-label fw-semibold small">Durum</label>
+                    <select class="form-select" id="filterStatus">
+                        <option value="">Tümü</option>
+                        <option value="sent">Gönderildi</option>
+                        <option value="failed">Hata</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filterSearch" class="form-label fw-semibold small">Arama</label>
+                    <input type="text" class="form-control" id="filterSearch" maxlength="200"
+                        placeholder="Alıcı, konu, mesaj, kullanıcı, sunucu cevabı...">
+                </div>
+                <div class="col-12 d-flex gap-2 justify-content-end">
+                    <button type="button" class="btn btn-outline-secondary" id="clearFiltersBtn">
+                        <i class="fas fa-eraser me-1"></i>Temizle
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="refreshLogsBtn">
+                        <i class="fas fa-sync-alt me-1"></i>Yenile
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="applyFiltersBtn">
+                        <i class="fas fa-filter me-1"></i>Filtrele
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Logs Table -->
+        <div class="table-card">
+            <div class="table-header">
+                <div>
+                    <h5><i class="fas fa-envelope-open-text me-2"></i>E-posta Kayıtları</h5>
+                    <p>Tarih, şablon, amaç, alıcı, mesaj, kullanıcı ve SMTP sunucu bilgileri</p>
+                </div>
+            </div>
+
+            <div id="logsLoading" class="text-center py-5 d-none">
+                <i class="fas fa-spinner fa-spin fa-2x text-secondary mb-2"></i>
+                <div class="text-muted">Kayıtlar yükleniyor...</div>
+            </div>
+
+            <div id="logsEmpty" class="empty-state d-none">
+                <i class="fas fa-inbox"></i>
+                <div class="fw-semibold mb-1">Kayıt bulunamadı</div>
+                <div class="small">Seçtiğiniz filtrelerle eşleşen gönderilmiş e-posta yok.</div>
+            </div>
+
+            <div id="logsTableWrapper" class="table-responsive d-none">
+                <table class="table logs-table align-middle" id="logsTable">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Şablon</th>
+                            <th>Amaç</th>
+                            <th>Alıcı</th>
+                            <th>Mesaj</th>
+                            <th>Kullanıcı</th>
+                            <th>Sunucu</th>
+                            <th>Sunucu Cevabı</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination-bar">
+                <div class="small text-muted" id="paginationInfo">Kayıtlar yükleniyor...</div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="prevPageBtn" disabled>
+                        <i class="fas fa-chevron-left me-1"></i>Önceki
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="nextPageBtn" disabled>
+                        Sonraki<i class="fas fa-chevron-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Detail Modal -->
+    <div class="modal fade" id="logDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-envelope-open-text me-2"></i>E-posta Detayı
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="detailResendInfo" class="alert alert-info d-none py-2 small"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <div class="detail-label">Tarih</div>
+                            <div class="detail-value" id="detailCreated">-</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="detail-label">Şablon</div>
+                            <div class="detail-value" id="detailTemplate">-</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="detail-label">Amaç</div>
+                            <div class="detail-value" id="detailPurpose">-</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="detail-label">Durum</div>
+                            <div class="detail-value" id="detailStatus">-</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="detail-label">Gönderen Kullanıcı</div>
+                            <div class="detail-value" id="detailSender">-</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-label">SMTP Sunucu</div>
+                            <div class="detail-value" id="detailSmtp">-</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <div class="detail-label">Alıcı</div>
+                            <div class="detail-value" id="detailTo">-</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="detail-label">CC</div>
+                            <div class="detail-value" id="detailCc">-</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="detail-label">BCC</div>
+                            <div class="detail-value" id="detailBcc">-</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="detail-label">Reply-To</div>
+                            <div class="detail-value" id="detailReplyTo">-</div>
+                        </div>
+                    </div>
+
+                    <div class="detail-block">
+                        <div class="detail-label">Konu</div>
+                        <div class="detail-value fw-semibold" id="detailSubject">-</div>
+                    </div>
+
+                    <div class="detail-block">
+                        <div class="detail-label">Mesaj (Düz Metin)</div>
+                        <pre class="detail-pre" id="detailText"></pre>
+                    </div>
+
+                    <div class="detail-block" id="detailHtmlPreviewBlock">
+                        <div class="detail-label">HTML Önizleme</div>
+                        <iframe class="detail-frame" id="detailHtmlPreview" sandbox="" title="E-posta HTML önizleme"></iframe>
+                    </div>
+
+                    <div class="detail-block" id="detailHtmlSourceBlock">
+                        <details>
+                            <summary class="small fw-semibold text-muted">HTML Kaynağını Göster</summary>
+                            <pre class="detail-pre mt-2" id="detailHtmlSource"></pre>
+                        </details>
+                    </div>
+
+                    <div class="detail-block">
+                        <div class="detail-label">Sunucu Cevabı</div>
+                        <pre class="detail-pre" id="detailResponse"></pre>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="detail-label">Message ID</div>
+                            <div class="detail-value small" id="detailMessageId">-</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-label">Kabul Edilen Alıcılar</div>
+                            <div class="detail-value small" id="detailAccepted">-</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-label">Reddedilen Alıcılar</div>
+                            <div class="detail-value small" id="detailRejected">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" id="detailResendBtn">
+                        <i class="fas fa-paper-plane me-1"></i>Yeniden Gönder
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+        <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-success text-white">
+                <i class="fas fa-check-circle me-2"></i>
+                <strong class="me-auto">Başarılı</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="successToastBody"></div>
+        </div>
+        <div id="errorToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-danger text-white">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <strong class="me-auto">Hata</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="errorToastBody"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/pg-config.js"></script>
+    <script src="../assets/js/mail-service.js"></script>
+    <script src="../assets/js/page-permissions.js"></script>
+
+    <!-- Load Sidebar -->
+    <script>
+        fetch('sidebar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('sidebar-container').innerHTML = data;
+            })
+            .catch(error => console.error('Error loading sidebar:', error));
+    </script>
+
+    <script>
+        const PAGE_SIZE = 50;
+        let currentLogs = [];
+        let currentDetail = null;
+        let state = { offset: 0, total: 0, limit: PAGE_SIZE };
+
+        function showToast(type, message) {
+            const toast = document.getElementById(type + 'Toast');
+            const body = document.getElementById(type + 'ToastBody');
+            if (!toast || !body) {
+                alert(message);
+                return;
+            }
+            body.textContent = message;
+            new bootstrap.Toast(toast, { delay: 4500 }).show();
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatDate(value) {
+            if (!value) return '-';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return String(value);
+            return date.toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+        }
+
+        function formatAddresses(value) {
+            if (!Array.isArray(value) || value.length === 0) return '-';
+            return value.join(', ');
+        }
+
+        function formatListText(value) {
+            if (!Array.isArray(value) || value.length === 0) return '-';
+            return value.join(', ');
+        }
+
+        function roleLabel(role) {
+            const labels = {
+                admin: 'Admin',
+                psychologist: 'Psikolog',
+                system: 'Sistem / Zamanlayıcı',
+                anonymous: 'Anonim'
+            };
+            return labels[role] || role || '-';
+        }
+
+        function statusBadge(status) {
+            if (status === 'failed') {
+                return '<span class="badge-status badge-failed"><i class="fas fa-times-circle"></i>Hata</span>';
+            }
+            return '<span class="badge-status badge-sent"><i class="fas fa-check-circle"></i>Gönderildi</span>';
+        }
+
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value === undefined || value === null || value === '' ? '-' : String(value);
+        }
+
+        function populateSelect(id, items, defaultLabel) {
+            const select = document.getElementById(id);
+            if (!select) return;
+            const current = select.value;
+            const options = (items || []).map((item) => {
+                const key = item.key || '';
+                const label = item.label || key;
+                return `<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`;
+            });
+            select.innerHTML = `<option value="">${escapeHtml(defaultLabel)}</option>` + options.join('');
+            if (items && items.some((item) => item.key === current)) {
+                select.value = current;
+            } else {
+                select.value = '';
+            }
+        }
+
+        async function loadOptions() {
+            if (!window.MailService) return;
+            try {
+                const data = await window.MailService.emailLogOptions();
+                populateSelect('filterPurpose', data.purposes || [], 'Tüm amaçlar');
+                populateSelect('filterTemplate', data.templates || [], 'Tüm şablonlar');
+            } catch (error) {
+                console.warn('E-posta filtre seçenekleri yüklenemedi:', error);
+            }
+        }
+
+        function getFilters() {
+            const fromValue = document.getElementById('filterFrom').value;
+            const toValue = document.getElementById('filterTo').value;
+
+            if (fromValue && toValue && fromValue > toValue) {
+                showToast('error', 'Başlangıç tarihi bitiş tarihinden sonra olamaz.');
+                return null;
+            }
+
+            const filters = {
+                purpose: document.getElementById('filterPurpose').value,
+                template: document.getElementById('filterTemplate').value,
+                status: document.getElementById('filterStatus').value,
+                q: document.getElementById('filterSearch').value.trim()
+            };
+
+            if (fromValue) filters.from = new Date(fromValue + 'T00:00:00').toISOString();
+            if (toValue) filters.to = new Date(toValue + 'T23:59:59.999').toISOString();
+            return filters;
+        }
+
+        function setLoading(isLoading) {
+            document.getElementById('logsLoading').classList.toggle('d-none', !isLoading);
+            if (isLoading) {
+                document.getElementById('logsTableWrapper').classList.add('d-none');
+                document.getElementById('logsEmpty').classList.add('d-none');
+            }
+        }
+
+        async function loadLogs() {
+            if (!window.MailService) {
+                showToast('error', 'E-posta servisi kullanılamıyor.');
+                return;
+            }
+
+            const filters = getFilters();
+            if (!filters) return;
+            filters.limit = state.limit;
+            filters.offset = state.offset;
+
+            setLoading(true);
+            try {
+                const data = await window.MailService.listEmailLogs(filters);
+                currentLogs = Array.isArray(data.logs) ? data.logs : [];
+                state.total = Number(data.total) || 0;
+                state.limit = Number(data.limit) || PAGE_SIZE;
+                renderLogs();
+                renderPagination();
+            } catch (error) {
+                currentLogs = [];
+                state.total = 0;
+                renderLogs();
+                renderPagination();
+                showToast('error', 'E-posta kayıtları yüklenemedi: ' + (error?.message || error));
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function renderLogs() {
+            const wrapper = document.getElementById('logsTableWrapper');
+            const empty = document.getElementById('logsEmpty');
+            const tbody = document.getElementById('logsTableBody');
+
+            if (currentLogs.length === 0) {
+                tbody.innerHTML = '';
+                wrapper.classList.add('d-none');
+                empty.classList.remove('d-none');
+                return;
+            }
+
+            empty.classList.add('d-none');
+            wrapper.classList.remove('d-none');
+
+            tbody.innerHTML = currentLogs.map((log) => {
+                const toText = formatAddresses(log.to_addresses);
+                const ccCount = Array.isArray(log.cc_addresses) ? log.cc_addresses.length : 0;
+                const bccCount = Array.isArray(log.bcc_addresses) ? log.bcc_addresses.length : 0;
+                const extraRecipients = [
+                    ccCount ? `CC: ${ccCount}` : '',
+                    bccCount ? `BCC: ${bccCount}` : ''
+                ].filter(Boolean).join(' · ');
+
+                const previewRaw = String(log.text_preview || '').replace(/\s+/g, ' ').trim();
+                const preview = previewRaw.length > 220 ? previewRaw.slice(0, 220) + '…' : previewRaw;
+
+                const smtpServer = log.smtp_host
+                    ? `${log.smtp_host}${log.smtp_port ? ':' + log.smtp_port : ''}`
+                    : '-';
+                const smtpLines = [
+                    smtpServer,
+                    log.smtp_user ? `Kullanıcı: ${log.smtp_user}` : '',
+                    log.smtp_from ? `From: ${log.smtp_from}` : ''
+                ].filter(Boolean);
+
+                const senderLines = [
+                    log.sender_name || '-',
+                    log.sender_email || '',
+                    roleLabel(log.sender_role)
+                ].filter(Boolean);
+
+                const responseText = log.server_response || '-';
+                const resendBadge = log.is_resend ? '<span class="badge-resend">Yeniden</span>' : '';
+
+                return `
+                    <tr>
+                        <td class="text-nowrap">${escapeHtml(formatDate(log.created))}</td>
+                        <td>
+                            <div class="fw-semibold">${escapeHtml(log.template_name || log.template_key || '-')}</div>
+                            <div class="cell-muted">${escapeHtml(log.template_key || '')}</div>
+                        </td>
+                        <td>
+                            <div>${escapeHtml(log.purpose_label || log.purpose_key || '-')}</div>
+                            <div class="cell-muted">${escapeHtml(log.purpose_key || '')}</div>
+                        </td>
+                        <td>
+                            <div class="text-break">${escapeHtml(toText)}</div>
+                            ${extraRecipients ? `<div class="cell-muted">${escapeHtml(extraRecipients)}</div>` : ''}
+                        </td>
+                        <td>
+                            <div class="cell-subject">
+                                ${escapeHtml(log.subject || '(Konu yok)')}${resendBadge}
+                            </div>
+                            <div class="cell-preview">${escapeHtml(preview)}</div>
+                            <button type="button" class="btn btn-link btn-sm p-0 mt-1"
+                                onclick="openLogDetail('${escapeHtml(log.id)}')">Tamamını Gör</button>
+                        </td>
+                        <td>
+                            ${senderLines.map((line, index) => `
+                                <div class="${index === 0 ? 'fw-semibold' : 'cell-muted'}">${escapeHtml(line)}</div>
+                            `).join('')}
+                        </td>
+                        <td>
+                            ${smtpLines.map((line, index) => `
+                                <div class="${index === 0 ? '' : 'cell-muted'} text-break">${escapeHtml(line)}</div>
+                            `).join('')}
+                        </td>
+                        <td>
+                            <div class="mb-1">${statusBadge(log.status)}</div>
+                            <div class="cell-muted text-break" style="max-width: 220px;">${escapeHtml(responseText)}</div>
+                            ${log.message_id ? `<div class="cell-muted text-break">ID: ${escapeHtml(log.message_id)}</div>` : ''}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column gap-1">
+                                <button type="button" class="btn btn-outline-secondary btn-action"
+                                    onclick="openLogDetail('${escapeHtml(log.id)}')">
+                                    <i class="fas fa-eye me-1"></i>Görüntüle
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-action"
+                                    onclick="resendLog('${escapeHtml(log.id)}', this)">
+                                    <i class="fas fa-paper-plane me-1"></i>Yeniden Gönder
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderPagination() {
+            const totalPages = Math.max(1, Math.ceil(state.total / state.limit));
+            const currentPage = Math.floor(state.offset / state.limit) + 1;
+            const info = document.getElementById('paginationInfo');
+            if (info) {
+                info.textContent = state.total === 0
+                    ? 'Kayıt bulunamadı'
+                    : `Toplam ${state.total} kayıt — Sayfa ${currentPage} / ${totalPages}`;
+            }
+            document.getElementById('prevPageBtn').disabled = state.offset <= 0;
+            document.getElementById('nextPageBtn').disabled = state.offset + state.limit >= state.total;
+        }
+
+        function populateDetail(log) {
+            const templateText = log.template_name || log.template_key || '-';
+            const templateKey = log.template_key && log.template_name && log.template_key !== log.template_name
+                ? ` (${log.template_key})`
+                : '';
+            const purposeText = log.purpose_label || log.purpose_key || '-';
+            const purposeKey = log.purpose_key && log.purpose_label && log.purpose_key !== log.purpose_label
+                ? ` (${log.purpose_key})`
+                : '';
+
+            setText('detailCreated', formatDate(log.created));
+            setText('detailTemplate', templateText + templateKey);
+            setText('detailPurpose', purposeText + purposeKey);
+            setText('detailStatus', log.status === 'failed' ? 'Hata' : 'Gönderildi');
+
+            const sender = [log.sender_name, log.sender_email, roleLabel(log.sender_role)]
+                .filter(Boolean)
+                .join(' · ');
+            setText('detailSender', sender);
+
+            const smtp = [
+                log.smtp_host ? `${log.smtp_host}${log.smtp_port ? ':' + log.smtp_port : ''}` : null,
+                log.smtp_user ? `SMTP Kullanıcı: ${log.smtp_user}` : null,
+                log.smtp_from ? `From: ${log.smtp_from}` : null
+            ].filter(Boolean).join('\n');
+            setText('detailSmtp', smtp);
+
+            setText('detailTo', formatAddresses(log.to_addresses));
+            setText('detailCc', formatAddresses(log.cc_addresses));
+            setText('detailBcc', formatAddresses(log.bcc_addresses));
+            setText('detailReplyTo', formatAddresses(log.reply_to_addresses));
+            setText('detailSubject', log.subject || '-');
+            setText('detailText', log.text_body || '(Düz metin içerik yok)');
+            setText('detailHtmlSource', log.html_body || '(HTML içerik yok)');
+            setText('detailResponse', log.server_response || '-');
+            setText('detailMessageId', log.message_id || '-');
+            setText('detailAccepted', formatListText(log.accepted));
+            setText('detailRejected', formatListText(log.rejected));
+
+            const previewBlock = document.getElementById('detailHtmlPreviewBlock');
+            const sourceBlock = document.getElementById('detailHtmlSourceBlock');
+            const previewFrame = document.getElementById('detailHtmlPreview');
+            if (log.html_body) {
+                previewBlock.classList.remove('d-none');
+                sourceBlock.classList.remove('d-none');
+                previewFrame.srcdoc = log.html_body;
+            } else {
+                previewBlock.classList.add('d-none');
+                sourceBlock.classList.add('d-none');
+                previewFrame.srcdoc = '';
+            }
+
+            const resendInfo = document.getElementById('detailResendInfo');
+            if (log.is_resend || log.original_email_id) {
+                const original = log.original_email_id ? ` (kaynak kayıt: ${log.original_email_id})` : '';
+                resendInfo.textContent = 'Bu e-posta, daha önce gönderilmiş bir e-postanın yeniden gönderimidir' + original + '.';
+                resendInfo.classList.remove('d-none');
+            } else {
+                resendInfo.classList.add('d-none');
+                resendInfo.textContent = '';
+            }
+        }
+
+        async function openLogDetail(id) {
+            try {
+                const data = await window.MailService.getEmailLog(id);
+                currentDetail = data.log;
+                populateDetail(currentDetail);
+                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('logDetailModal'));
+                modal.show();
+            } catch (error) {
+                showToast('error', 'E-posta detayı yüklenemedi: ' + (error?.message || error));
+            }
+        }
+
+        async function resendLog(id, trigger) {
+            const log = currentLogs.find((item) => item.id === id)
+                || (currentDetail && currentDetail.id === id ? currentDetail : null);
+            const recipient = log ? formatAddresses(log.to_addresses) : '';
+            const recipientLabel = recipient && recipient !== '-' ? ` "${recipient}" adresine` : '';
+
+            if (!confirm(`Bu e-postayı${recipientLabel} yeniden göndermek istediğinizden emin misiniz?`)) {
+                return;
+            }
+
+            const originalHtml = trigger ? trigger.innerHTML : null;
+            if (trigger) {
+                trigger.disabled = true;
+                trigger.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Gönderiliyor...';
+            }
+
+            try {
+                await window.MailService.resendEmailLog(id);
+                showToast('success', 'E-posta yeniden gönderildi.');
+                await loadLogs();
+                await loadOptions();
+            } catch (error) {
+                showToast('error', 'E-posta yeniden gönderilemedi: ' + (error?.message || error));
+                await loadLogs();
+            } finally {
+                if (trigger) {
+                    trigger.disabled = false;
+                    trigger.innerHTML = originalHtml;
+                }
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('filterForm').reset();
+            document.getElementById('filterPurpose').value = '';
+            document.getElementById('filterTemplate').value = '';
+            document.getElementById('filterStatus').value = '';
+            state.offset = 0;
+            loadLogs();
+        }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const hasPermission = await checkPagePermission('email-logs');
+            if (!hasPermission) return;
+
+            const isAdmin = await window.AuthService.isAdmin();
+            if (!isAdmin) {
+                showPagePermissionError('Bu sayfaya erişim yalnızca admin kullanıcılar içindir.');
+                return;
+            }
+
+            document.getElementById('filterForm').addEventListener('submit', function (event) {
+                event.preventDefault();
+                state.offset = 0;
+                loadLogs();
+            });
+
+            document.getElementById('clearFiltersBtn').addEventListener('click', resetFilters);
+
+            document.getElementById('refreshLogsBtn').addEventListener('click', function () {
+                loadOptions();
+                loadLogs();
+            });
+
+            document.getElementById('prevPageBtn').addEventListener('click', function () {
+                state.offset = Math.max(0, state.offset - state.limit);
+                loadLogs();
+            });
+
+            document.getElementById('nextPageBtn').addEventListener('click', function () {
+                if (state.offset + state.limit < state.total) {
+                    state.offset += state.limit;
+                    loadLogs();
+                }
+            });
+
+            document.getElementById('detailResendBtn').addEventListener('click', function () {
+                if (currentDetail) {
+                    resendLog(currentDetail.id, this);
+                }
+            });
+
+            await loadOptions();
+            await loadLogs();
+        });
+    </script>
+</body>
+</html>

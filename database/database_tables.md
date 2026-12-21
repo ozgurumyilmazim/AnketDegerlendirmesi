@@ -25,13 +25,14 @@ The database is built in numeric order by `database/setup_runner.js`. The author
 | `13_psychologists.sql` | Creates and seeds the `psychologists` table, psychologist page content, and `settings-psychologists` permission |
 | `14_files.sql` | Creates the `files` media metadata table and `settings-media` permission |
 | `16_email_flows.sql` | Adds `participants.email`, password reset tokens/RPC, notification job state, email settings defaults, and the `settings-notifications` permission |
+| `17_email_logs.sql` | Creates the `email_logs` sent-email audit table and the admin-only `email-logs` page permission |
 
 Note: `00_postgrest_setup.sql` and `02_postgrest_setup.sql` contain the same API setup. The runner only auto-runs `02_postgrest_setup.sql` after `01_schema.sql`; `00_postgrest_setup.sql` is a legacy copy that requires the tables to exist already.
 
 ## Roles & Schemas
 
 ### Database Roles
-- `anon` — Unauthenticated access. Used by the public site and the participant-facing front-end (personal-info, test pages). Can read/insert/update `participants` and `test_results`, read `questions`, `reports`, `kvkk`, `test_results_min`, `page_content`, `psychologists` (and the personal-info reference tables), and execute `api.login()` / `public.reset_password()`. Has no access to `password_reset_tokens` or `email_job_state`.
+- `anon` — Unauthenticated access. Used by the public site and the participant-facing front-end (personal-info, test pages). Can read/insert/update `participants` and `test_results`, read `questions`, `reports`, `kvkk`, `test_results_min`, `page_content`, `psychologists` (and the personal-info reference tables), and execute `api.login()` / `public.reset_password()`. Has no access to `password_reset_tokens`, `email_job_state` or `email_logs`.
 - `authenticated` — Logged-in users (psychologists/admins). Full CRUD on all `public` tables (except the internal email tables) and executes `api` functions plus `public.reset_password()`.
 
 ### Schemas
@@ -264,7 +265,7 @@ Role-based permission control per page. Created by `06_page_permissions.sql`.
 - `created` (timestamptz) - default `now()`
 - `updated` (timestamptz) - default `now()`
 
-Owner: `anon`. Seed data (19 rows across `06`, `08`, `10`, `13`, `14`, and `16`):
+Owner: `anon`. Seed data (20 rows across `06`, `08`, `10`, `13`, `14`, `16`, and `17`):
 
 | page_name | admin | psychologist |
 |-----------|:-----:|:------------:|
@@ -282,6 +283,7 @@ Owner: `anon`. Seed data (19 rows across `06`, `08`, `10`, `13`, `14`, and `16`)
 | settings-media | ✓ | ✓ |
 | settings-admins | ✓ | ✗ |
 | settings-notifications | ✓ | ✗ |
+| email-logs | ✓ | ✗ |
 | settings-categories | ✓ | ✗ |
 | settings-debug | ✓ | ✗ |
 | settings-interpretations | ✓ | ✗ |
@@ -345,6 +347,30 @@ Scheduler state for `mail_service` notification and daily report jobs. Created b
 
 Grants: revoked from `PUBLIC`, `anon`, and `authenticated`; used only by `mail_service`.
 
+### 21. `email_logs`
+Audit log of every email attempt made through `mail_service` (successful and failed). Created by `17_email_logs.sql`.
+- `id` (uuid) - PK, defaults to `gen_random_uuid()`
+- `created` (timestamptz) - default `now()`
+- `template_key` (varchar(100)) - template identifier (`invite`, `result`, `reminder`, `password_reset`, etc.)
+- `template_name` (varchar(200)) - human-readable template label
+- `purpose_key` (varchar(100)) - purpose identifier (`participant_result`, `password_reset`, `daily_report`, etc.)
+- `purpose_label` (varchar(200)) - human-readable purpose label
+- `status` (varchar(20)) - CHECK (`sent`, `failed`)
+- `to_addresses`, `cc_addresses`, `bcc_addresses`, `reply_to_addresses` (jsonb) - address arrays, default `'[]'`
+- `subject` (text) - Required, default `''`
+- `text_body` (text) - plain-text message body
+- `html_body` (text) - HTML message body
+- `sender_user_id` (uuid) - FK → `users(id)` ON DELETE SET NULL; null for anonymous/system sends
+- `sender_name` (varchar(200)), `sender_email` (varchar(320)), `sender_role` (varchar(50)) - sender user snapshot
+- `smtp_host` (varchar(255)), `smtp_port` (integer), `smtp_user` (varchar(320)), `smtp_from` (varchar(320)) - SMTP server/account snapshot
+- `server_response` (text) - Nodemailer/SMTP response on success or error message on failure
+- `message_id` (text) - SMTP message ID
+- `accepted`, `rejected` (jsonb) - accepted/rejected recipient arrays
+- `is_resend` (boolean) - default `false`
+- `original_email_id` (uuid) - FK → `email_logs(id)` ON DELETE SET NULL for resend entries
+
+Indexes: `idx_email_logs_created(created DESC)`, `idx_email_logs_purpose(purpose_key)`, `idx_email_logs_template(template_key)`, `idx_email_logs_status(status)`, `idx_email_logs_sender(sender_user_id)`, `idx_email_logs_original(original_email_id)`. Grants: revoked from `PUBLIC`, `anon`, and `authenticated`; read/written only by `mail_service` and exposed to admins through `/api/mail/email-logs` (page `/admin/email-logs.html`).
+
 ## Views
 
 ### `test_results_min`
@@ -386,8 +412,8 @@ Dedicated trigger on `page_permissions` (applied in `06_page_permissions.sql`):
 
 - `api` schema: USAGE granted to `anon` and `authenticated`; EXECUTE on `api.login` for `anon`; EXECUTE on all `api` functions for `authenticated`.
 - `public` schema: USAGE for `anon` and `authenticated`.
-- `anon` table grants: SELECT, INSERT, UPDATE on `participants` and `test_results`; SELECT on `questions`, `reports`, `kvkk`, `test_results_min`; USAGE on all sequences. Default privileges: SELECT, INSERT, UPDATE on new tables, except `password_reset_tokens` and `email_job_state`, which are explicitly revoked.
-- `authenticated`: ALL privileges on all `public` tables and sequences (except `password_reset_tokens` and `email_job_state`, which are revoked in `16_email_flows.sql`; the email UI reads/writes `settings` only). Default privileges grant ALL to `authenticated` for new tables/sequences.
+- `anon` table grants: SELECT, INSERT, UPDATE on `participants` and `test_results`; SELECT on `questions`, `reports`, `kvkk`, `test_results_min`; USAGE on all sequences. Default privileges: SELECT, INSERT, UPDATE on new tables, except `password_reset_tokens`, `email_job_state` and `email_logs`, which are explicitly revoked.
+- `authenticated`: ALL privileges on all `public` tables and sequences (except `password_reset_tokens`, `email_job_state` and `email_logs`, which are revoked in `16_email_flows.sql` / `17_email_logs.sql`; the email UI reads/writes `settings` only and uses mail_service for logs). Default privileges grant ALL to `authenticated` for new tables/sequences.
 - `page_content`, `page_permissions`, `test_results` are owned by `anon`; all three (plus `reports`) get ALL grants to both `anon` and `authenticated`.
 
 ### JWT Payload

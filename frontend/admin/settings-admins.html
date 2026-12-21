@@ -693,7 +693,11 @@
                         await window.MailService.send({
                             to: email,
                             subject: 'MMPI Test Sistemi - Hesabınız Oluşturuldu',
-                            text
+                            text,
+                            templateKey: 'account_created',
+                            templateName: 'Hesap Oluşturma',
+                            purposeKey: 'account_created',
+                            purposeLabel: 'Yeni Kullanıcı Bilgilendirmesi'
                         });
                         showToast('success', 'Bilgilendirme e-postası gönderildi.');
                     } catch (mailError) {

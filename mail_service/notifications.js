@@ -149,6 +149,11 @@ async function sendCompletedTestNotification(db, settings, timeZone, sendMailFn,
     subject,
     text,
     html: textToHtml(text)
+  }, {
+    templateKey: 'test_completed_notification',
+    templateName: 'Test Tamamlama Bildirimi',
+    purposeKey: 'test_completed_notification',
+    purposeLabel: 'Test Tamamlama Bildirimi'
   });
 
   const nextState = new Date(maxCompletedAt).toISOString();
@@ -241,6 +246,11 @@ async function sendDailyReport(db, settings, timeZone, sendMailFn, logger) {
     subject: `MMPI Günlük Raporu - ${displayDate}`,
     text,
     html: textToHtml(text)
+  }, {
+    templateKey: 'daily_report',
+    templateName: 'Günlük Rapor',
+    purposeKey: 'daily_report',
+    purposeLabel: 'Günlük Rapor Bildirimi'
   });
 
   await setState(db, 'daily_report_last_sent', localNow.date);

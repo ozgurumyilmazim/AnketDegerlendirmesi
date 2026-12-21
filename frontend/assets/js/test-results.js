@@ -141,6 +141,29 @@ async function sendParticipantEmail() {
             }
         }
 
+        const emailType = document.getElementById('sendEmailType').value || 'invite';
+        const emailMetaByType = {
+            invite: {
+                templateKey: 'invite',
+                templateName: 'Davet Mektubu',
+                purposeKey: 'participant_invite',
+                purposeLabel: 'Katılımcı Davet Mektubu'
+            },
+            result: {
+                templateKey: 'result',
+                templateName: 'Sonuç Bildirimi',
+                purposeKey: 'participant_result',
+                purposeLabel: 'Katılımcı Sonuç Bildirimi'
+            },
+            reminder: {
+                templateKey: 'reminder',
+                templateName: 'Hatırlatma Mektubu',
+                purposeKey: 'participant_reminder',
+                purposeLabel: 'Katılımcı Hatırlatma Mektubu'
+            }
+        };
+        const emailMeta = emailMetaByType[emailType] || emailMetaByType.invite;
+
         const html = window.MailTemplates
             ? window.MailTemplates.textToHtml(body)
             : undefined;
@@ -148,7 +171,8 @@ async function sendParticipantEmail() {
             to,
             subject,
             text: body,
-            ...(html ? { html } : {})
+            ...(html ? { html } : {}),
+            ...emailMeta
         });
 
         if (!test.personalInfo) test.personalInfo = {};

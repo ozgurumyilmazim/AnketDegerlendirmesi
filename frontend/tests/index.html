@@ -428,6 +428,10 @@ async function sendTestMail() {
         to,
         subject: 'MMPI Sistem Test E-postası',
         text: 'Bu mesaj sistem durumu sayfasındaki SMTP testi tarafından gönderilmiştir.',
+        templateKey: 'smtp_test',
+        templateName: 'SMTP Testi',
+        purposeKey: 'smtp_test',
+        purposeLabel: 'Sistem Durumu Testi',
     };
 
     try {

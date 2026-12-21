@@ -24,6 +24,12 @@
                     <span class="sidebar-text">Test Sonuçları</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="email-logs.html" id="nav-email-logs">
+                    <i class="fas fa-paper-plane me-2"></i>
+                    <span class="sidebar-text">E-posta Kayıtları</span>
+                </a>
+            </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="reports.html" id="nav-reports">
@@ -70,6 +76,9 @@
                 break;
             case 'test-results.html':
                 document.getElementById('nav-test-results')?.classList.add('active');
+                break;
+            case 'email-logs.html':
+                document.getElementById('nav-email-logs')?.classList.add('active');
                 break;
             case 'reports.html':
                 document.getElementById('nav-reports')?.classList.add('active');
@@ -135,6 +144,7 @@
             const menuPermissions = {
                 'nav-dashboard': 'dashboard',
                 'nav-test-results': 'test-results',
+                'nav-email-logs': 'email-logs',
                 'nav-reports': 'reports',
                 'nav-questions': 'questions',
                 'nav-settings': 'settings'
