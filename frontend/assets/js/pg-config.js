@@ -39,8 +39,11 @@ window.AuthService = {
 
     _decodeJWT(token) {
         try {
-            const payload = token.split('.')[1];
-            return JSON.parse(atob(payload));
+            const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            const padded = payload.padEnd(Math.ceil(payload.length / 4) * 4, '=');
+            const binary = atob(padded);
+            const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+            return JSON.parse(new TextDecoder('utf-8').decode(bytes));
         } catch (_) {
             return null;
         }
