@@ -50,7 +50,9 @@ services:
           memory: 512MB
 
   db_backup:
-    image: postgres:15-alpine
+    build:
+      context: ./scripts
+      dockerfile: backup-sidecar.Dockerfile
     container_name: selma_db_backup
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/usr/local/bin/backup-sidecar.sh"]
@@ -63,16 +65,44 @@ services:
       BACKUP_CRON: ${BACKUP_CRON:-0 3 * * *}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
       BACKUP_ON_STARTUP: ${BACKUP_ON_STARTUP:-false}
+      BACKUP_NOTIFY_SUCCESS: ${BACKUP_NOTIFY_SUCCESS:-true}
+      BACKUP_ALERT_EMAILS: ${BACKUP_ALERT_EMAILS:-}
+      BACKUP_HEARTBEAT_URL: ${BACKUP_HEARTBEAT_URL:-}
+      BACKUP_HEALTH_MAX_AGE_HOURS: ${BACKUP_HEALTH_MAX_AGE_HOURS:-26}
+      BACKUP_RESTORE_TEST_CRON: "${BACKUP_RESTORE_TEST_CRON:-0 4 * * 0}"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_KEY: ${SMTP_KEY:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_FROM: ${SMTP_FROM:-}
       # TRT-3 = UTC+3 (POSIX TZ işaret kuralı gereği eksi yazılır)
       TZ: ${BACKUP_TZ:-TRT-3}
     volumes:
       - ./backups:/backups
       - ./scripts/backup-sidecar.sh:/usr/local/bin/backup-sidecar.sh:ro
+      - ./scripts/backup-notify.sh:/usr/local/bin/backup-notify.sh:ro
+      - ./scripts/restore-test.sh:/usr/local/bin/restore-test.sh:ro
     networks:
       - backend-network
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          f=/backups/.last_success;
+          [ -f "$$f" ] || exit 1;
+          age=$$(( $$(date +%s) - $$(stat -c %Y "$$f") ));
+          max=$$(( $${BACKUP_HEALTH_MAX_AGE_HOURS:-26} * 3600 ));
+          [ "$$age" -le "$$max" ]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 26h
     deploy:
       resources:
         limits:

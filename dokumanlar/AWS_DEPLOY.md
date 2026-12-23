@@ -427,14 +427,22 @@ docker image prune -f
 
 ### 8.1. Projenin kendi yedeği (aktif)
 
-`db_backup` servisi `scripts/backup-sidecar.sh` ile her gün `BACKUP_CRON` saatinde (`varsayılan 03:00`) `./backups` içine `pg_dump -Fc` + `pg_dumpall --globals-only` yazar ve `BACKUP_RETENTION_DAYS` (varsayılan 14 gün) sonrası eskileri siler.
+`db_backup` servisi `scripts/backup-sidecar.sh` ile her gün `BACKUP_CRON` saatinde (`varsayılan 03:00`) `./backups` içine `pg_dump -Fc` + `pg_dumpall --globals-only` yazar, yanına `.sha256` checksum dosyası koyar ve `BACKUP_RETENTION_DAYS` (varsayılan 14 gün) sonrası eskileri siler. Dosyalar `0600` izniyle oluşturulur; başarılı çalışma `/backups/.last_success` (JSON manifest), hata ise `/backups/.last_failure` dosyasına yazılır.
+
+Bildirimler (`.env` içinde `SMTP_*` ayarlarıyla birlikte):
+
+- `BACKUP_ALERT_EMAILS="admin1@example.com,admin2@example.com"`: yedek başarılı/başarısız olduğunda e-posta gönderir (`BACKUP_NOTIFY_SUCCESS=false` sadece hataları gönderir).
+- `BACKUP_HEARTBEAT_URL`: Healthchecks.io / Uptime Kuma gibi bir servise başarıda ping atar, hatada `<url>/fail` adresine gider. Konteyner hiç çalışmazsa bu servis uyarı verir.
+- `db_backup` healthcheck'i `.last_success` dosyası `BACKUP_HEALTH_MAX_AGE_HOURS` (varsayılan 26 saat) yaşından büyükse `unhealthy` olur.
 
 Kontrol:
 
 ```bash
 cd /opt/mmpi
 docker compose -f docker-compose-prod.yaml logs --tail=50 db_backup
+docker compose -f docker-compose-prod.yaml ps db_backup
 ls -lh backups/
+cat backups/.last_success
 ```
 
 Elle yedek:
@@ -494,22 +502,30 @@ EC2 → Lifecycle Manager → Create lifecycle policy:
 
 Bu, Docker volume'ları, `.env` ve yüklenen dosyalar dahil tüm diski kapsar — S3 kopyasından bağımsız ikinci bir güvence.
 
-### 8.4. Restore testi
+### 8.4. Otomatik restore testi
 
-Üç ayda bir ayrı bir test container'ında restore et:
+`db_backup` sidecar'ı varsayılan olarak **haftalık Pazar 04:00** (`BACKUP_RESTORE_TEST_CRON`, kapatmak için `off`) `scripts/restore-test.sh` çalıştırır:
+
+1. `backups/` içindeki en yeni `.dump` dosyasını seçer (veya argümanla verilen dosyayı).
+2. Varsa `.sha256` checksum'ını ve `pg_restore --list` çıktısını doğrular.
+3. Canlı veritabanına dokunmadan aynı PostgreSQL cluster'ında geçici bir veritabanı oluşturur, yedeği oraya geri yükler.
+4. `questions`, `users`, `participants`, `test_results`, `reports`, `page_content`, `settings`, `sessions` tablolarını, satır sayılarını ve `api.login`/`public.login` fonksiyonlarını kontrol eder.
+5. Geçici veritabanını her durumda siler; sonucu `BACKUP_ALERT_EMAILS` adreslerine e-posta ile bildirir.
+
+Elle çalıştırma (host'tan; komut `db_backup` konteynerine yönlendirir):
 
 ```bash
-cd /tmp
-docker run --rm -d --name mmpi_restore_test \
-  -e POSTGRES_PASSWORD=test -e POSTGRES_DB=mmpi_restore_test \
-  postgres:15-alpine
-sleep 5
-docker exec -i mmpi_restore_test sh -c \
-  'PGPASSWORD=test pg_restore --no-owner -U postgres -d mmpi_restore_test' \
-  < /opt/mmpi/backups/mmpi_db_YYYYMMDD_HHMMSS.dump
-docker exec mmpi_restore_test psql -U postgres -d mmpi_restore_test \
-  -c "SELECT count(*) FROM questions;"
-docker rm -f mmpi_restore_test
+cd /opt/mmpi
+bash scripts/restore-test.sh
+# veya belirli bir yedek:
+bash scripts/restore-test.sh mmpi_db_YYYYMMDD_HHMMSS.dump
+```
+
+Son çıktı ve hatalar:
+
+```bash
+docker compose -f docker-compose-prod.yaml logs --tail=100 db_backup
+cat backups/.last_failure
 ```
 
 ---
