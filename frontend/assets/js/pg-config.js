@@ -56,9 +56,18 @@ window.AuthService = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password }),
             });
-            const body = await res.json();
-            if (!res.ok) throw new Error(body.message || 'Login failed');
-            const token = body;
+            let text = '';
+            try { text = await res.text(); } catch (_) { text = ''; }
+            let body = null;
+            try { body = text ? JSON.parse(text) : null; } catch (_) { body = null; }
+            if (!res.ok) {
+                let message = body && (body.message || body.error || body.details);
+                if (!message && res.status === 429) message = 'Çok fazla giriş denemesi. Lütfen biraz bekleyin.';
+                if (!message) message = text || 'Login failed';
+                throw new Error(message);
+            }
+            const token = typeof body === 'string' ? body : (body && (body.token || body.access_token)) || (text ? text.replace(/^"|"$/g, '') : null);
+            if (!token) throw new Error('Login failed');
             this.setToken(token);
             const claims = this._decodeJWT(token);
             const user = {
@@ -180,34 +189,89 @@ window.AuthService = {
 // PG_API — generic CRUD via PostgREST (mimics PG_API.from())
 // ====================================================================
 window.PG_API = {
-    _getHeaders(profile) {
+    _getHeaders(profile, withAuth = true) {
         const headers = {
             'Content-Type': 'application/json',
             'Accept-Profile': profile || 'public',
             'Content-Profile': profile || 'public',
         };
-        const token = localStorage.getItem('mmpi_token');
+        const token = withAuth ? localStorage.getItem('mmpi_token') : null;
         if (token) headers['Authorization'] = 'Bearer ' + token;
         return headers;
     },
 
+    _isStaffPage() {
+        const path = window.location.pathname || '';
+        return /(^|\/)admin\//.test(path) || /\/report\.html$/.test(path);
+    },
+
+    _clearStaffSession() {
+        localStorage.removeItem('mmpi_token');
+        if (window.AuthService) window.AuthService._token = null;
+    },
+
+    _redirectToLogin() {
+        const path = window.location.pathname || '';
+        if (/login\.html$/.test(path) || /reset-password\.html$/.test(path)) return;
+        window.location.href = path.includes('/admin/') ? 'login.html' : 'admin/login.html';
+    },
+
+    _buildError(status, text) {
+        let body = null;
+        try { body = text ? JSON.parse(text) : null; } catch (_) { body = null; }
+        const message = (body && (body.message || body.error || body.details || body.hint))
+            || text
+            || ('İstek başarısız (HTTP ' + status + ')');
+        const err = new Error(String(message));
+        err.status = status;
+        if (body && typeof body === 'object') {
+            if (body.code) err.code = body.code;
+            if (body.details) err.details = body.details;
+            if (body.hint) err.hint = body.hint;
+        }
+        return err;
+    },
+
     async _fetch(path, options = {}) {
-        try {
+        const fetchOptions = { ...options };
+        delete fetchOptions.withAuth;
+
+        const perform = async (withAuth) => {
             const res = await fetch(window.PG_CONFIG.apiUrl + path, {
-                ...options,
-                headers: { ...this._getHeaders(), ...options.headers },
+                ...fetchOptions,
+                headers: { ...this._getHeaders(options.profile, withAuth), ...options.headers },
             });
+            const text = res.status === 204 ? '' : await res.text();
+            return { res, text };
+        };
+
+        try {
+            const hadToken = Boolean(localStorage.getItem('mmpi_token')) && options.withAuth !== false;
+            let { res, text } = await perform(hadToken);
+
+            // Public/participant pages should keep working with a stale staff
+            // token in localStorage: drop it and retry anonymously once.
+            if (res.status === 401 && hadToken && !this._isStaffPage()) {
+                this._clearStaffSession();
+                ({ res, text } = await perform(false));
+            }
+
             // PostgREST returns 204 No Content for some operations
             if (res.status === 204) return { data: null, error: null };
-            const text = await res.text();
-            if (!res.ok) return { data: null, error: text || 'Request failed' };
+            if (!res.ok) {
+                if (res.status === 401 && hadToken && this._isStaffPage()) {
+                    this._clearStaffSession();
+                    this._redirectToLogin();
+                }
+                return { data: null, error: this._buildError(res.status, text) };
+            }
             try {
                 return { data: JSON.parse(text), error: null };
             } catch (_) {
-                return { data: null, error: 'Invalid JSON response' };
+                return { data: null, error: new Error('Invalid JSON response') };
             }
         } catch (err) {
-            return { data: null, error: err.message };
+            return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
         }
     },
 
@@ -415,11 +479,13 @@ window.PG_API = {
     },
 
     // RPC call — POST /rpc/function_name with params
-    async rpc(name, params = {}) {
-        return this._fetch('/rpc/' + name, {
+    async rpc(name, params = {}, options = undefined) {
+        const fetchOptions = {
+            ...(options || {}),
             method: 'POST',
             body: JSON.stringify(params),
-        });
+        };
+        return this._fetch('/rpc/' + name, fetchOptions);
     }
 };
 

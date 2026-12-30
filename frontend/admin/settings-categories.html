@@ -387,6 +387,7 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/html-utils.js"></script>
     <script src="../assets/js/pg-config.js"></script>
     <script src="../assets/js/page-permissions.js"></script>
 
@@ -432,7 +433,10 @@
             }
         }
 
+        let categoryList = [];
+
         function renderCategories(categories) {
+            categoryList = categories || [];
             document.getElementById('loadingSpinner').classList.add('d-none');
             document.getElementById('categoryCountBadge').textContent = categories.length + ' kategori';
 
@@ -448,14 +452,14 @@
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>
-                        <span class="sort-order-badge">${c.sort_order || c.id}</span>
+                        <span class="sort-order-badge">${escapeHtml(c.sort_order || c.id)}</span>
                     </td>
                     <td><strong>${escapeHtml(c.name)}</strong></td>
                     <td class="text-end">
-                        <button class="btn-icon btn-icon-edit me-1" title="Düzenle" onclick="editCategory('${c.id}', '${escapeHtml(c.name)}', ${c.sort_order || 0})">
+                        <button class="btn-icon btn-icon-edit me-1" title="Düzenle" onclick="editCategory('${escapeHtml(c.id)}')">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn-icon btn-icon-delete" title="Sil" onclick="deleteCategory('${c.id}', '${escapeHtml(c.name)}')">
+                        <button class="btn-icon btn-icon-delete" title="Sil" onclick="deleteCategory('${escapeHtml(c.id)}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -502,10 +506,12 @@
             }
         });
 
-        function editCategory(id, name, sortOrder) {
-            document.getElementById('editCategoryId').value = id;
-            document.getElementById('editCategoryName').value = name;
-            document.getElementById('editCategorySortOrder').value = sortOrder;
+        function editCategory(id) {
+            const item = categoryList.find(c => String(c.id) === String(id));
+            if (!item) return;
+            document.getElementById('editCategoryId').value = item.id;
+            document.getElementById('editCategoryName').value = item.name;
+            document.getElementById('editCategorySortOrder').value = item.sort_order || 0;
             new bootstrap.Modal(document.getElementById('editCategoryModal')).show();
         }
 
@@ -539,7 +545,9 @@
             }
         });
 
-        async function deleteCategory(id, name) {
+        async function deleteCategory(id) {
+            const item = categoryList.find(c => String(c.id) === String(id));
+            const name = item ? item.name : id;
             if (!confirm(`"${name}" kategorisini silmek istediğinizden emin misiniz?`)) return;
             try {
                 if (!window.PG_API) throw new Error('Veritabanı bağlantısı yok');

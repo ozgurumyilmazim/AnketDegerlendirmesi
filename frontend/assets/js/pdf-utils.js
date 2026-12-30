@@ -350,12 +350,12 @@ function generateTestResultsHTML(testResults, format) {
     testResults.forEach((test, index) => {
         html += `
             <div style="border: 1px solid #ddd; margin-bottom: 20px; padding: 15px; border-radius: 5px;">
-                <h3 style="color: #2563eb; margin-bottom: 10px;">${index + 1}. ${test.participant_name}</h3>
+                <h3 style="color: #2563eb; margin-bottom: 10px;">${index + 1}. ${escapeHtml(test.participant_name)}</h3>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-                    <div><strong>TC No:</strong> ${test.tc_no || 'Belirtilmemiş'}</div>
+                    <div><strong>TC No:</strong> ${escapeHtml(test.tc_no || 'Belirtilmemiş')}</div>
                     <div><strong>Cinsiyet:</strong> ${test.gender === 'erkek' ? 'Erkek' : 'Kadın'}</div>
-                    <div><strong>Yaş:</strong> ${test.age || 'Belirtilmemiş'}</div>
-                    <div><strong>Test Tarihi:</strong> ${formatDate(test.created)}</div>
+                    <div><strong>Yaş:</strong> ${escapeHtml(test.age || 'Belirtilmemiş')}</div>
+                    <div><strong>Test Tarihi:</strong> ${escapeHtml(formatDate(test.created))}</div>
                 </div>
                 <div style="margin-top: 10px;">
                     <strong>Durum:</strong> 
@@ -363,7 +363,7 @@ function generateTestResultsHTML(testResults, format) {
                         ${test.status === 'completed' ? 'background-color: #dcfce7; color: #166534;' : 
                           test.status === 'in_progress' ? 'background-color: #fef3c7; color: #92400e;' : 
                           'background-color: #fee2e2; color: #991b1b;'}">
-                        ${getStatusText(test.status)}
+                        ${escapeHtml(getStatusText(test.status))}
                     </span>
                 </div>
             </div>
@@ -454,7 +454,7 @@ function createInPageNotification(message, type = 'info') {
     notification.className = `pdf-notification pdf-notification-${type}`;
     notification.innerHTML = `
         <div class="pdf-notification-content">
-            <span class="pdf-notification-message">${message}</span>
+            <span class="pdf-notification-message">${escapeHtml(message)}</span>
             <button class="pdf-notification-close" onclick="this.parentElement.parentElement.remove()">&times;</button>
         </div>
     `;

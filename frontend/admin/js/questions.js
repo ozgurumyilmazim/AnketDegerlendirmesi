@@ -206,14 +206,14 @@ class QuestionsManager {
 
         tbody.innerHTML = this.filteredQuestions.map(q => `
             <tr>
-                <td class="fw-bold">${q.question_number}</td>
+                <td class="fw-bold">${this.escapeHtml(q.question_number)}</td>
                 <td>
                     <div class="question-text-cell" title="${this.escapeHtml(q.question_text)}">
-                        ${this.truncateText(q.question_text, 150)}
+                        ${this.escapeHtml(this.truncateText(q.question_text, 150))}
                     </div>
                 </td>
                 <td>
-                    <span class="badge bg-info text-dark">${this.getCategoryNameById(q.category_id)}</span>
+                    <span class="badge bg-info text-dark">${this.escapeHtml(this.getCategoryNameById(q.category_id))}</span>
                 </td>
                 <td>
                     <div class="d-flex justify-content-end">
@@ -394,29 +394,29 @@ class QuestionsManager {
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Soru Detayı - #${q.question_number}</h5>
+                            <h5 class="modal-title">Soru Detayı - #${this.escapeHtml(q.question_number)}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <p><strong>Soru Numarası:</strong> ${q.question_number}</p>
-                                    <p><strong>Kategori:</strong> ${this.getCategoryNameById(q.category_id)}</p>
+                                    <p><strong>Soru Numarası:</strong> ${this.escapeHtml(q.question_number)}</p>
+                                    <p><strong>Kategori:</strong> ${this.escapeHtml(this.getCategoryNameById(q.category_id))}</p>
                                 </div>
                                 <div class="col-md-6">
-                                    <p><strong>ID:</strong> ${q.id}</p>
-                                    <p><strong>Güncelleme:</strong> ${new Date(q.updated).toLocaleString('tr-TR')}</p>
+                                    <p><strong>ID:</strong> ${this.escapeHtml(q.id)}</p>
+                                    <p><strong>Güncelleme:</strong> ${this.escapeHtml(new Date(q.updated).toLocaleString('tr-TR'))}</p>
                                 </div>
                             </div>
                             <hr>
                             <div>
                                 <strong>Soru Metni:</strong>
-                                <p class="mt-2">${q.question_text}</p>
+                                <p class="mt-2">${this.escapeHtml(q.question_text)}</p>
                             </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
-                            <button type="button" class="btn btn-primary" onclick="questionManager.editQuestion('${questionId}')">
+                            <button type="button" class="btn btn-primary" onclick="questionManager.editQuestion('${this.escapeHtml(questionId)}')">
                                 <i class="fas fa-edit"></i> Düzenle
                             </button>
                         </div>
@@ -493,9 +493,14 @@ class QuestionsManager {
     }
 
     escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        if (typeof window.escapeHtml === 'function') return window.escapeHtml(text);
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     showLoading(show) {
@@ -523,7 +528,7 @@ class QuestionsManager {
         const toastHtml = `
             <div id="${toastId}" class="toast align-items-center text-white bg-${type} border-0" role="alert">
                 <div class="d-flex">
-                    <div class="toast-body">${message}</div>
+                    <div class="toast-body">${this.escapeHtml(message)}</div>
                     <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
                 </div>
             </div>

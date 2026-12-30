@@ -37,7 +37,19 @@ const NORM_DEFAULTS = {
 };
 
 // Sayfa yüklendiğinde
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+    // Rapor sayfası yalnızca yetkili personel (admin/psikolog) içindir.
+    try {
+        const { data: { session } } = await AuthService.getSession();
+        const role = await AuthService.getUserRole();
+        if (!session || !session.user || (role !== 'admin' && role !== 'psychologist')) {
+            window.location.href = 'admin/login.html';
+            return;
+        }
+    } catch (_) {
+        window.location.href = 'admin/login.html';
+        return;
+    }
 
     // URL'den test ID'sini al
     const urlParams = new URLSearchParams(window.location.search);
@@ -64,6 +76,10 @@ async function loadReport() {
 
         if (reportError) {
             console.error('Rapor bulunamadı:', reportError);
+            showError('Rapor bulunamadı.');
+            return;
+        }
+        if (!report) {
             showError('Rapor bulunamadı.');
             return;
         }
@@ -260,7 +276,7 @@ function displayValidityAssessment(validityAssessment) {
         if (validityAssessment.warnings.length > 0) {
             html += '<h6>Uyarılar:</h6><ul>';
             validityAssessment.warnings.forEach(warning => {
-                html += `<li>${warning}</li>`;
+                html += `<li>${escapeHtml(warning)}</li>`;
             });
             html += '</ul>';
         }
@@ -675,8 +691,8 @@ function displayScaleResults(rawScores, tScores, interpretations) {
                 }</span>
                                 </div>
                             </div>
-                            <p class="card-text small mt-1 mb-0" title="${interpretation}">${interpretation.length > 60 ? interpretation.substring(0, 60) + '...' : interpretation
-                }</p>
+                            <p class="card-text small mt-1 mb-0" title="${escapeHtml(interpretation)}">${escapeHtml(interpretation.length > 60 ? interpretation.substring(0, 60) + '...' : interpretation
+                )}</p>
                         </div>
                     </div>
                 </div>
@@ -691,14 +707,14 @@ function displayScaleResults(rawScores, tScores, interpretations) {
 function displaySummary(summary) {
     const summaryContent = document.getElementById('summaryContent');
     if (typeof summary === 'string') {
-        summaryContent.innerHTML = `<p>${summary}</p>`;
+        summaryContent.innerHTML = `<p>${escapeHtml(summary)}</p>`;
     } else if (summary && summary.overallAssessment) {
         // Eski/alternatif format desteği
         const items = [];
-        if (summary.keyFindings && summary.keyFindings.length) items.push(`<strong>Bulgu:</strong> ${summary.keyFindings.join(', ')}`);
-        if (summary.riskFactors && summary.riskFactors.length) items.push(`<strong>Riskler:</strong> ${summary.riskFactors.join(', ')}`);
-        if (summary.strengths && summary.strengths.length) items.push(`<strong>Güçlü Yönler:</strong> ${summary.strengths.join(', ')}`);
-        summaryContent.innerHTML = `<p>${summary.overallAssessment}</p>${items.map(i => `<p>${i}</p>`).join('')}`;
+        if (summary.keyFindings && summary.keyFindings.length) items.push(`<strong>Bulgu:</strong> ${summary.keyFindings.map(escapeHtml).join(', ')}`);
+        if (summary.riskFactors && summary.riskFactors.length) items.push(`<strong>Riskler:</strong> ${summary.riskFactors.map(escapeHtml).join(', ')}`);
+        if (summary.strengths && summary.strengths.length) items.push(`<strong>Güçlü Yönler:</strong> ${summary.strengths.map(escapeHtml).join(', ')}`);
+        summaryContent.innerHTML = `<p>${escapeHtml(summary.overallAssessment)}</p>${items.map(i => `<p>${i}</p>`).join('')}`;
     } else {
         summaryContent.innerHTML = `<p>Özet verisi bulunamadı.</p>`;
     }
@@ -710,7 +726,7 @@ function displayRecommendations(recommendations) {
 
     let html = '<ul>';
     recommendations.forEach(recommendation => {
-        html += `<li>${recommendation}</li>`;
+        html += `<li>${escapeHtml(recommendation)}</li>`;
     });
     html += '</ul>';
 
@@ -722,7 +738,7 @@ function showError(message) {
     document.getElementById('loadingIndicator').innerHTML = `
         <div class="alert alert-danger">
             <h5><i class="fas fa-exclamation-triangle me-2"></i>Hata</h5>
-            <p class="mb-0">${message}</p>
+            <p class="mb-0">${escapeHtml(message)}</p>
             <button class="btn btn-primary mt-3" onclick="history.back()">
                 <i class="fas fa-arrow-left me-2"></i>Geri Dön
             </button>
@@ -1544,7 +1560,7 @@ function showSuccessMessage(message) {
     const alertDiv = document.createElement('div');
     alertDiv.className = 'alert alert-success alert-dismissible fade show';
     alertDiv.innerHTML = `
-        <i class="fas fa-check-circle me-2"></i>${message}
+        <i class="fas fa-check-circle me-2"></i>${escapeHtml(message)}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     `;
 
@@ -1572,7 +1588,7 @@ function showErrorMessage(message) {
     const alertDiv = document.createElement('div');
     alertDiv.className = 'alert alert-danger alert-dismissible fade show';
     alertDiv.innerHTML = `
-        <i class="fas fa-exclamation-circle me-2"></i>${message}
+        <i class="fas fa-exclamation-circle me-2"></i>${escapeHtml(message)}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     `;
 

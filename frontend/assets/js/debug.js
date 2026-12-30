@@ -7,18 +7,18 @@
         return;
     }
     try {
-        const { data: users, error: err } = await PG_API.from('users').select('id, email, role');
+        const { data: users, error: err } = await PG_API.from('users_admin_view').select('id, email, role');
         if (err) throw err;
 
         const tbody = document.querySelector('#usersTable tbody');
         tbody.innerHTML = '';
         (users || []).forEach(row => {
             const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${row.email || '(no email)'}</td>
-                <td>${row.role || '(none)'}</td>
-                <td>${row.id}</td>
-            `;
+            [row.email || '(no email)', row.role || '(none)', row.id].forEach(value => {
+                const td = document.createElement('td');
+                td.textContent = value == null ? '' : String(value);
+                tr.appendChild(td);
+            });
             tbody.appendChild(tr);
         });
         document.getElementById('status').textContent = `Loaded ${(users || []).length} users`;

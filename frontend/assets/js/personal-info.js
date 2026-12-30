@@ -71,9 +71,8 @@ $(document).ready(function() {
         }
 
         // Yeni bir test başlatılıyor: önceki katılımcıya ait kaydedilmiş
-        // ilerlemeyi, oturum kodunu ve test sonuçlarını temizle. Böylece
-        // aynı tarayıcıda yeni bilgilerle başlayan kişi tüm soruları
-        // baştan cevaplar.
+        // ilerlemeyi, oturum kodunu ve test sonuçlarını temizle. Sunucu aynı
+        // TC için devam eden testi varsa participant_start onu döndürür.
         if (window.MMPIStorage) {
             MMPIStorage.clearSurveySession();
         }
@@ -81,7 +80,7 @@ $(document).ready(function() {
         // Verileri localStorage'a kaydet
         localStorage.setItem('mmpiPersonalInfo', JSON.stringify(formData));
         
-        // PG_API'e katılımcı bilgilerini kaydet (eğer yapılandırılmışsa)
+        // Sunucuda katılımcı oturumunu başlat (participant_start RPC)
         saveParticipantToPostgreSQL(formData).then(() => {
             // KVKK onay sayfasına yönlendir
             window.location.href = 'kvkk-consent.html';
@@ -152,7 +151,7 @@ async function loadReferenceData() {
             const selectedGender = $gender.val();
             $gender.find('option:not(:first)').remove();
             genders.forEach(g => {
-                $gender.append(`<option value="${g.code}">${g.name}</option>`);
+                $gender.append(`<option value="${escapeHtml(g.code)}">${escapeHtml(g.name)}</option>`);
             });
             if (selectedGender) $gender.val(selectedGender);
         }
@@ -167,7 +166,7 @@ async function loadReferenceData() {
             const selectedProfession = $profession.val();
             $profession.find('option:not(:first)').remove();
             professions.forEach(p => {
-                $profession.append(`<option value="${p.name}">${p.name}</option>`);
+                $profession.append(`<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`);
             });
             if (selectedProfession) $profession.val(selectedProfession);
         }
@@ -182,7 +181,7 @@ async function loadReferenceData() {
             const selectedEducation = $education.val();
             $education.find('option:not(:first)').remove();
             educationLevels.forEach(e => {
-                $education.append(`<option value="${e.name}">${e.name}</option>`);
+                $education.append(`<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`);
             });
             if (selectedEducation) $education.val(selectedEducation);
         }
@@ -197,7 +196,7 @@ async function loadReferenceData() {
             const selectedMarital = $marital.val();
             $marital.find('option:not(:first)').remove();
             maritalStatuses.forEach(m => {
-                $marital.append(`<option value="${m.name}">${m.name}</option>`);
+                $marital.append(`<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`);
             });
             if (selectedMarital) $marital.val(selectedMarital);
         }
@@ -213,7 +212,7 @@ async function loadReferenceData() {
             $institution.find('option:not(:first)').remove();
             institutions.forEach(i => {
                 $institution.append(
-                    `<option value="${i.institution_code}" data-code="${i.institution_code}" data-name="${i.institution_name}">${i.institution_code} - ${i.institution_name}</option>`
+                    `<option value="${escapeHtml(i.institution_code)}" data-code="${escapeHtml(i.institution_code)}" data-name="${escapeHtml(i.institution_name)}">${escapeHtml(i.institution_code)} - ${escapeHtml(i.institution_name)}</option>`
                 );
             });
             if (selectedInstitution) $institution.val(selectedInstitution).trigger('change');
@@ -228,123 +227,73 @@ async function loadReferenceData() {
 function populateFallbackData() {
     const $gender = $('#gender');
     FALLBACK_DATA.genders.forEach(g => {
-        $gender.append(`<option value="${g.code}">${g.name}</option>`);
+        $gender.append(`<option value="${escapeHtml(g.code)}">${escapeHtml(g.name)}</option>`);
     });
 
     const $profession = $('#profession');
     FALLBACK_DATA.professions.forEach(p => {
-        $profession.append(`<option value="${p.name}">${p.name}</option>`);
+        $profession.append(`<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`);
     });
 
     const $education = $('#education');
     FALLBACK_DATA.educationLevels.forEach(e => {
-        $education.append(`<option value="${e.name}">${e.name}</option>`);
+        $education.append(`<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`);
     });
 
     const $marital = $('#maritalStatus');
     FALLBACK_DATA.maritalStatuses.forEach(m => {
-        $marital.append(`<option value="${m.name}">${m.name}</option>`);
+        $marital.append(`<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`);
     });
 
     const $institution = $('#institution');
     FALLBACK_DATA.institutions.forEach(i => {
         $institution.append(
-            `<option value="${i.institution_code}" data-code="${i.institution_code}" data-name="${i.institution_name}">${i.institution_code} - ${i.institution_name}</option>`
+            `<option value="${escapeHtml(i.institution_code)}" data-code="${escapeHtml(i.institution_code)}" data-name="${escapeHtml(i.institution_name)}">${escapeHtml(i.institution_code)} - ${escapeHtml(i.institution_name)}</option>`
         );
     });
 }
 
-// Katılımcı bilgilerini PG_API'e kaydet
+// Katılımcı bilgilerini kaydet ve sunucu oturumu (test + token) oluştur
 async function saveParticipantToPostgreSQL(participantData) {
-    // PG_API bağlantısı kontrolü
     if (typeof PG_API === 'undefined' || !PG_API) {
-        console.log('PG_API bağlantısı mevcut değil, sadece localStorage kullanılıyor.');
         throw new Error('Veritabanı bağlantısı kurulamadı');
     }
-    
+
     try {
-        // Önce aynı TC No ile kayıt var mı kontrol et
-        const { data: existingParticipant, error: checkError } = await PG_API
-            .from('participants')
-            .select('id')
-            .eq('tc_no', participantData.tcNo)
-            .single();
-        
-        if (checkError && checkError.code !== 'PGRST116') {
-            // PGRST116 = No rows found, bu normal
-            throw checkError;
-        }
-        
-        if (existingParticipant) {
-            console.log('Bu TC No ile kayıt mevcut, bilgiler güncelleniyor.');
-            const { data: updated, error: updateError } = await PG_API
-                .from('participants')
-                .eq('id', existingParticipant.id)
-                .update({
-                    first_name: participantData.firstName,
-                    last_name: participantData.lastName,
-                    gender: participantData.gender,
-                    age: participantData.age,
-                    institution_code: participantData.institutionCode,
-                    profession: participantData.profession,
-                    education: participantData.education,
-                    marital_status: participantData.maritalStatus,
-                    email: participantData.email
-                })
-                .select();
+        // Sunucu, aynı TC için tamamlanmış test varsa reddeder; devam eden
+        // testi yeniden kullanır ve imzalı katılımcı tokenı döndürür.
+        const { data, error } = await PG_API.rpc('participant_start', { p_data: participantData });
+        if (error) throw error;
 
-            if (updateError) {
-                throw updateError;
-            }
+        const participant = data && data.participant;
+        const testResult = data && data.test_result;
+        const token = data && data.token;
+        if (!participant || !testResult || !token) {
+            throw new Error('Katılımcı oturumu oluşturulamadı');
+        }
 
-            localStorage.setItem('mmpiParticipantId', existingParticipant.id);
-            return updated;
-        }
-        
-        console.log('Gender değeri:', participantData.gender);
-        
-        // Yeni katılımcı kaydet
-        // gender değeri artık doğrudan veritabanındaki code değeridir (erkek/kadin/other)
-        const { data, error } = await PG_API
-            .from('participants')
-            .insert([{
-                first_name: participantData.firstName,
-                last_name: participantData.lastName,
-                tc_no: participantData.tcNo,
-                email: participantData.email,
-                gender: participantData.gender,
-                age: participantData.age,
-                institution_code: participantData.institutionCode,
-                profession: participantData.profession,
-                education: participantData.education,
-                marital_status: participantData.maritalStatus
-            }])
-            .select();
-        
-        if (error) {
-            throw error;
-        }
-        
-        console.log('Katılımcı bilgileri PG_API\'e kaydedildi:', data);
-        
-        // Katılımcı ID'sini localStorage'a kaydet
-        if (data && data.length > 0) {
-            localStorage.setItem('mmpiParticipantId', data[0].id);
-        }
-        
+        localStorage.setItem('mmpiParticipantId', participant.id);
+        localStorage.setItem('mmpiParticipantToken', token);
+        localStorage.setItem('mmpiSessionCode', testResult.session_code || '');
+        localStorage.setItem('mmpiTestStartTime', testResult.start_time || new Date().toISOString());
+        localStorage.setItem('mmpiTestProgress', JSON.stringify({
+            currentQuestionIndex: testResult.current_index || 0,
+            answers: testResult.test_answers || {},
+            dontKnowCount: testResult.dont_know_count || 0,
+            startTime: testResult.start_time || new Date().toISOString(),
+            lastSaved: new Date().toISOString(),
+            tcNo: participantData.tcNo,
+            participantId: participant.id
+        }));
+
         return data;
-        
     } catch (error) {
-        console.error('PG_API katılımcı kayıt hatası:', error);
-        
-        // Bağlantı hatası mesajını daha açıklayıcı hale getir
-        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+        console.error('Katılımcı oturumu başlatma hatası:', error);
+        const msg = error && error.message ? error.message : String(error || '');
+        if (/failed to fetch|networkerror/i.test(msg)) {
             throw new Error('İnternet bağlantısı sorunu nedeniyle veritabanına erişilemiyor');
-        } else if (error.message.includes('Invalid API key') || error.message.includes('Unauthorized')) {
-            throw new Error('Veritabanı yetkilendirme hatası');
-        } else {
-            throw new Error('Veritabanı kayıt hatası: ' + error.message);
         }
+        throw new Error('Katılımcı kaydı yapılamadı: ' + msg);
     }
 }
 
@@ -373,81 +322,37 @@ function validateTCNo(tcNo) {
     return true;
 }
 
-// Kişisel bilgi sayfasında önceki test kontrolü
+// Kişisel bilgi sayfasında önceki test kontrolü (sunucu RPC)
 async function checkPreviousTestForPersonalInfo(formData) {
     try {
-        console.log('checkPreviousTestForPersonalInfo başladı');
-        
-        // Normalize edilmiş katılımcı bilgileri
-        const normalizedInfo = {
-            name: formData.firstName,
-            surname: formData.lastName,
-            tcNo: formData.tcNo // TC No'yu benzersiz kimlik olarak kullan
-        };
-        
-        if (!normalizedInfo.name || !normalizedInfo.surname || !normalizedInfo.tcNo) {
-            console.log('Katılımcı bilgileri eksik, test devam edebilir');
+        if (!formData.tcNo || formData.tcNo.length !== 11) return false;
+        if (typeof PG_API === 'undefined' || !PG_API) return false;
+
+        const { data, error } = await PG_API.rpc('participant_precheck', { p_tc_no: formData.tcNo });
+        if (error) {
+            console.error('Önceki test kontrolü başarısız:', error);
             return false;
         }
-        
-        // PG_API bağlantısı kontrolü
-        if (typeof PG_API === 'undefined' || !PG_API) {
-            console.log('PG_API bağlantısı mevcut değil, test devam edebilir');
-            return false;
+        if (data && data.completed) {
+            showPreviousTestWarningForPersonalInfo({
+                created: data.completed_at,
+                status: data.status
+            });
+            return true;
         }
-        
-        try {
-            // TC No üzerinden katılımcıyı bul
-            const { data: participantData, error: participantError } = await PG_API
-                .from('participants')
-                .select('id')
-                .eq('tc_no', normalizedInfo.tcNo)
-                .limit(1);
-            
-            if (participantError) {
-                console.error('Katılımcı kontrolü başarısız:', participantError);
-                return false;
-            }
-            
-            if (participantData && participantData.length > 0) {
-                // Bu katılımcının tamamlanmış testi var mı kontrol et
-                const { data, error } = await PG_API
-                    .from('test_results')
-                    .select('id, created, status')
-                    .eq('participant_id', participantData[0].id)
-                    .eq('status', 'completed')
-                    .order('created', { ascending: false })
-                    .limit(1);
-                
-                if (error) {
-                    console.error('Test sonuçları kontrolü başarısız:', error);
-                    return false;
-                }
-                
-                if (data && data.length > 0) {
-                    console.log('PG_API\'de aynı kişinin testi bulundu:', data[0]);
-                    showPreviousTestWarningForPersonalInfo(data[0]);
-                    return true;
-                }
-            }
-        } catch (PostgreSQLError) {
-            console.error('PG_API bağlantı hatası:', PostgreSQLError);
-            return false;
-        }
-        
-        console.log('Önceki test bulunamadı, test başlayabilir');
         return false;
-        
     } catch (error) {
         console.error('Önceki test kontrolü hatası:', error);
-        // Hata durumunda teste devam et
         return false;
     }
 }
 
 // Kişisel bilgi sayfasında önceki test uyarısı göster
 function showPreviousTestWarningForPersonalInfo(previousTest) {
-    const testDate = new Date(previousTest.created).toLocaleDateString('tr-TR');
+    const createdValue = previousTest && previousTest.created;
+    const testDate = createdValue && !isNaN(new Date(createdValue).getTime())
+        ? new Date(createdValue).toLocaleDateString('tr-TR')
+        : '';
     
     // Mevcut form container'ını bul ve içeriğini değiştir
     const formContainer = document.querySelector('.card');
@@ -459,7 +364,7 @@ function showPreviousTestWarningForPersonalInfo(previousTest) {
                 </div>
                 <h3 class="text-warning mb-4">Test Daha Önce Tamamlanmış</h3>
                 <div class="alert alert-warning">
-                    <p class="mb-2"><strong>Bu kişisel bilgilerle daha önce test yapılmış ve tamamlanmış.</strong></p>
+                    <p class="mb-2"><strong>Bu kişisel bilgilerle daha önce test yapılmış ve tamamlanmış${testDate ? ' (' + testDate + ')' : ''}.</strong></p>
                     <p class="mb-0">Aynı kişi için tekrar test yapılamaz.</p>
                 </div>
                 <div class="mt-4">

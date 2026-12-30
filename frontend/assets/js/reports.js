@@ -657,7 +657,7 @@ function showNotification(message, type = 'info') {
             <div class="d-flex">
                 <div class="toast-body">
                     <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
-                    ${message}
+                    ${escapeHtml(message)}
                 </div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
@@ -798,19 +798,18 @@ function displayReports() {
         return `
             <tr>
                 <td>
-                    <div class="fw-bold">${participantName}</div>
+                    <div class="fw-bold">${escapeHtml(participantName)}</div>
                 </td>
-                <td><span class="badge bg-primary">${testType}</span></td>
-                <td>${testDate}</td>
-                <td>${reportDate}</td>
-                <td><span class="badge bg-${statusClass}">${status}</span></td>
+                <td><span class="badge bg-primary">${escapeHtml(testType)}</span></td>
+                <td>${escapeHtml(testDate)}</td>
+                <td>${escapeHtml(reportDate)}</td>
+                <td><span class="badge bg-${statusClass}">${escapeHtml(status)}</span></td>
                 <td>
                     <div class="btn-group btn-group-sm">
-                        <button class="btn btn-outline-primary" onclick="viewReport('${report.id}')" title="Raporu Görüntüle">
+                        <button class="btn btn-outline-primary" onclick="viewReport('${escapeHtml(report.id)}')" title="Raporu Görüntüle">
                             <i class="fas fa-eye"></i>
                         </button>
-                        </button>
-                        <button class="btn btn-outline-danger" onclick="deleteReport('${report.id}')" title="Raporu Sil">
+                        <button class="btn btn-outline-danger" onclick="deleteReport('${escapeHtml(report.id)}')" title="Raporu Sil">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>

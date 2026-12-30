@@ -104,12 +104,12 @@ function initializeDataTable() {
                             const avatar = generateAvatar(participant.firstName, participant.lastName);
                             return `
                                 <div class="d-flex align-items-center">
-                                    <div class="participant-avatar me-3" style="background: ${avatar.color}">
-                                        ${avatar.initials}
+                                    <div class="participant-avatar me-3" style="background: ${escapeHtml(avatar.color)}">
+                                        ${escapeHtml(avatar.initials)}
                                     </div>
                                     <div>
-                                        <div class="fw-bold">${participant.firstName} ${participant.lastName}</div>
-                                        <small class="text-muted">TC: ${participant.tcNo}</small>
+                                        <div class="fw-bold">${escapeHtml(participant.firstName)} ${escapeHtml(participant.lastName)}</div>
+                                        <small class="text-muted">TC: ${escapeHtml(participant.tcNo)}</small>
                                     </div>
                                 </div>
                             `;
@@ -131,7 +131,7 @@ function initializeDataTable() {
                 targets: [6], // Durum sütunu
                 render: function(data, type, row) {
                     if (type === 'display') {
-                        return `<span class="participant-status status-${data}">${getStatusText(data)}</span>`;
+                        return `<span class="participant-status status-${escapeHtml(data)}">${escapeHtml(getStatusText(data))}</span>`;
                     }
                     return data;
                 }
@@ -140,24 +140,24 @@ function initializeDataTable() {
                 targets: [7], // İşlemler sütunu
                 orderable: false,
                 render: function(data, type, row) {
-                    const participantId = row[8]; // ID hidden column
+                    const participantId = Number(row[8]); // ID hidden column
                     return `
                         <div class="btn-group" role="group">
                             <button class="btn btn-sm btn-outline-primary action-btn" 
-                                    onclick="viewParticipantDetail(${participantId})" title="Detayları Görüntüle">
+                                    onclick="viewParticipantDetail(${Number.isFinite(participantId) ? participantId : 0})" title="Detayları Görüntüle">
                                 <i class="fas fa-eye"></i>
                             </button>
                             <button class="btn btn-sm btn-outline-success action-btn" 
-                                    onclick="editParticipantInfo(${participantId})" title="Düzenle">
+                                    onclick="editParticipantInfo(${Number.isFinite(participantId) ? participantId : 0})" title="Düzenle">
                                 <i class="fas fa-edit"></i>
                             </button>
                             <button class="btn btn-sm btn-outline-info action-btn" 
-                                    onclick="viewTestHistory(${participantId})" title="Test Geçmişi">
+                                    onclick="viewTestHistory(${Number.isFinite(participantId) ? participantId : 0})" title="Test Geçmişi">
                                 <i class="fas fa-history"></i>
                             </button>
                             ${currentUser.role === 'admin' ? `
                                 <button class="btn btn-sm btn-outline-danger action-btn" 
-                                        onclick="deleteParticipant(${participantId})" title="Sil">
+                                        onclick="deleteParticipant(${Number.isFinite(participantId) ? participantId : 0})" title="Sil">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             ` : ''}
@@ -421,13 +421,13 @@ function viewParticipantDetail(participantId) {
                 <div class="participant-details">
                     <h6 class="text-primary mb-3">Kişisel Bilgiler</h6>
                     <table class="table table-sm table-borderless">
-                        <tr><td><strong>Ad Soyad:</strong></td><td>${participant.firstName} ${participant.lastName}</td></tr>
-                        <tr><td><strong>TC No:</strong></td><td>${participant.tcNo}</td></tr>
-                        <tr><td><strong>Yaş:</strong></td><td>${participant.age}</td></tr>
+                        <tr><td><strong>Ad Soyad:</strong></td><td>${escapeHtml(participant.firstName)} ${escapeHtml(participant.lastName)}</td></tr>
+                        <tr><td><strong>TC No:</strong></td><td>${escapeHtml(participant.tcNo)}</td></tr>
+                        <tr><td><strong>Yaş:</strong></td><td>${escapeHtml(participant.age)}</td></tr>
                         <tr><td><strong>Cinsiyet:</strong></td><td>${participant.gender === 'erkek' ? 'Erkek' : 'Kadın'}</td></tr>
-                        <tr><td><strong>Eğitim:</strong></td><td>${participant.education}</td></tr>
-                        <tr><td><strong>E-posta:</strong></td><td>${participant.email || 'Belirtilmemiş'}</td></tr>
-                        <tr><td><strong>Telefon:</strong></td><td>${participant.phone || 'Belirtilmemiş'}</td></tr>
+                        <tr><td><strong>Eğitim:</strong></td><td>${escapeHtml(participant.education)}</td></tr>
+                        <tr><td><strong>E-posta:</strong></td><td>${escapeHtml(participant.email || 'Belirtilmemiş')}</td></tr>
+                        <tr><td><strong>Telefon:</strong></td><td>${escapeHtml(participant.phone || 'Belirtilmemiş')}</td></tr>
                     </table>
                 </div>
             </div>
@@ -435,10 +435,10 @@ function viewParticipantDetail(participantId) {
                 <div class="participant-details">
                     <h6 class="text-primary mb-3">Test Bilgileri</h6>
                     <table class="table table-sm table-borderless">
-                        <tr><td><strong>Kayıt Tarihi:</strong></td><td>${formatDate(participant.registeredAt)}</td></tr>
-                        <tr><td><strong>Test Sayısı:</strong></td><td>${participant.testCount}</td></tr>
-                        <tr><td><strong>Son Test:</strong></td><td>${participant.lastTest ? formatDate(participant.lastTest) : 'Henüz yok'}</td></tr>
-                        <tr><td><strong>Durum:</strong></td><td><span class="participant-status status-${participant.status}">${getStatusText(participant.status)}</span></td></tr>
+                        <tr><td><strong>Kayıt Tarihi:</strong></td><td>${escapeHtml(formatDate(participant.registeredAt))}</td></tr>
+                        <tr><td><strong>Test Sayısı:</strong></td><td>${escapeHtml(participant.testCount)}</td></tr>
+                        <tr><td><strong>Son Test:</strong></td><td>${participant.lastTest ? escapeHtml(formatDate(participant.lastTest)) : 'Henüz yok'}</td></tr>
+                        <tr><td><strong>Durum:</strong></td><td><span class="participant-status status-${escapeHtml(participant.status)}">${escapeHtml(getStatusText(participant.status))}</span></td></tr>
                     </table>
                 </div>
             </div>
@@ -447,7 +447,7 @@ function viewParticipantDetail(participantId) {
         ${participant.notes ? `
             <div class="participant-details">
                 <h6 class="text-primary mb-3">Notlar</h6>
-                <p class="mb-0">${participant.notes}</p>
+                <p class="mb-0">${escapeHtml(participant.notes)}</p>
             </div>
         ` : ''}
         
@@ -460,21 +460,21 @@ function viewParticipantDetail(participantId) {
                             <div class="test-history-item">
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <div>
-                                        <strong>${test.type}</strong>
+                                        <strong>${escapeHtml(test.type)}</strong>
                                         <br>
-                                        <small class="text-muted">${formatDate(test.date)}</small>
+                                        <small class="text-muted">${escapeHtml(formatDate(test.date))}</small>
                                     </div>
                                     ${test.score ? `
                                         <div class="test-score ${getScoreClass(test.score)}">
-                                            ${test.score}
+                                            ${escapeHtml(test.score)}
                                         </div>
                                     ` : '<span class="badge bg-warning">Devam Ediyor</span>'}
                                 </div>
                                 <div class="small">
-                                    <i class="fas fa-clock me-1"></i> ${test.duration}
+                                    <i class="fas fa-clock me-1"></i> ${escapeHtml(test.duration)}
                                     <span class="ms-3">
                                         <i class="fas fa-circle me-1" style="color: ${getStatusColor(test.status)}"></i>
-                                        ${getStatusText(test.status)}
+                                        ${escapeHtml(getStatusText(test.status))}
                                     </span>
                                 </div>
                             </div>
@@ -716,7 +716,7 @@ function showNotification(message, type = 'info') {
         <div class="d-flex">
             <div class="toast-body">
                 <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
-                ${message}
+                ${escapeHtml(message)}
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>

@@ -193,14 +193,14 @@ class TaskDefinitionsManager {
 
         tbody.innerHTML = this.filteredTasks.map(task => `
             <tr class="${task.is_active ? '' : 'table-secondary'}">
-                <td class="fw-bold">${task.task_number}</td>
+                <td class="fw-bold">${this.escapeHtml(task.task_number)}</td>
                 <td>
                     <div class="task-description" title="${this.escapeHtml(task.task_description)}">
-                        ${this.truncateText(task.task_description, 120)}
+                        ${this.escapeHtml(this.truncateText(task.task_description, 120))}
                     </div>
                 </td>
                 <td>
-                    <span class="badge bg-info text-dark">${this.getCategoryName(task.category)}</span>
+                    <span class="badge bg-info text-dark">${this.escapeHtml(this.getCategoryName(task.category))}</span>
                 </td>
                 <td>
                     <div class="form-check form-switch d-flex justify-content-center">
@@ -475,13 +475,13 @@ class TaskDefinitionsManager {
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Görev Detayı - ${task.task_number}</h5>
+                            <h5 class="modal-title">Görev Detayı - ${this.escapeHtml(task.task_number)}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <p><strong>Görev Numarası:</strong> ${task.task_number}</p>
+                                    <p><strong>Görev Numarası:</strong> ${this.escapeHtml(task.task_number)}</p>
                                     <p><strong>Durum:</strong> 
                                         <span class="badge ${task.is_active ? 'bg-success' : 'bg-secondary'}">
                                             ${task.is_active ? 'Aktif' : 'Pasif'}
@@ -489,19 +489,19 @@ class TaskDefinitionsManager {
                                     </p>
                                 </div>
                                 <div class="col-md-6">
-                                    <p><strong>Kategori:</strong> ${this.getCategoryName(task.category)}</p>
-                                    <p><strong>Güncelleme:</strong> ${new Date(task.updated).toLocaleString('tr-TR')}</p>
+                                    <p><strong>Kategori:</strong> ${this.escapeHtml(this.getCategoryName(task.category))}</p>
+                                    <p><strong>Güncelleme:</strong> ${this.escapeHtml(new Date(task.updated).toLocaleString('tr-TR'))}</p>
                                 </div>
                             </div>
                             <hr>
                             <div>
                                 <strong>Görev Tanımı:</strong>
-                                <p class="mt-2">${task.task_description}</p>
+                                <p class="mt-2">${this.escapeHtml(task.task_description)}</p>
                             </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
-                            <button type="button" class="btn btn-primary" onclick="taskManager.editTask('${taskId}')">
+                            <button type="button" class="btn btn-primary" onclick="taskManager.editTask('${this.escapeHtml(taskId)}')">
                                 <i class="fas fa-edit"></i> Düzenle
                             </button>
                         </div>
@@ -597,9 +597,14 @@ class TaskDefinitionsManager {
     }
 
     escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        if (typeof window.escapeHtml === 'function') return window.escapeHtml(text);
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     showLoading(show) {
@@ -628,7 +633,7 @@ class TaskDefinitionsManager {
         const toastHtml = `
             <div id="${toastId}" class="toast align-items-center text-white bg-${type} border-0" role="alert">
                 <div class="d-flex">
-                    <div class="toast-body">${message}</div>
+                    <div class="toast-body">${this.escapeHtml(message)}</div>
                     <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
                 </div>
             </div>

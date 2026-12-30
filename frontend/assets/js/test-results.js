@@ -42,6 +42,10 @@ function showSendEmailAlert(message) {
 }
 
 function openSendEmailModal(testId) {
+    if (!currentUser || !currentUser.isAdmin) {
+        showNotification('E-posta gönderme yetkisi yalnızca yöneticilere aittir.', 'error');
+        return;
+    }
     const test = allTestResults.find(t => t.id == testId);
     if (!test) {
         showNotification('Test bulunamadı.', 'error');
@@ -97,6 +101,10 @@ async function loadSendEmailTemplate() {
 }
 
 async function sendParticipantEmail() {
+    if (!currentUser || !currentUser.isAdmin) {
+        showSendEmailAlert('E-posta gönderme yetkisi yalnızca yöneticilere aittir.');
+        return;
+    }
     const test = currentEmailTest;
     if (!test) return;
 
@@ -332,14 +340,22 @@ function initializeDataTable() {
                 visible: false
             },
             {
+                targets: [1, 2, 6], // Katılımcı, test türü, süre
+                render: function(data, type, row) {
+                    return type === 'display' ? escapeHtml(data) : data;
+                }
+            },
+            {
                 targets: [5], // Puan sütunu
                 render: function(data, type, row) {
                     if (type === 'display' && data !== null) {
+                        const numericScore = Number(data);
+                        const scoreText = Number.isFinite(numericScore) ? numericScore : 0;
                         return `
                             <div class="d-flex align-items-center">
-                                <span class="me-2">${data}</span>
+                                <span class="me-2">${escapeHtml(data)}</span>
                                 <div class="score-bar">
-                                    <div class="score-fill" style="width: ${data}%; background: ${getScoreColor(data)};"></div>
+                                    <div class="score-fill" style="width: ${scoreText}%; background: ${getScoreColor(scoreText)};"></div>
                                 </div>
                             </div>
                         `;
@@ -351,7 +367,7 @@ function initializeDataTable() {
                 targets: [4], // Durum sütunu
                 render: function(data, type, row) {
                     if (type === 'display') {
-                        return `<span class="status-badge status-${data}">${getStatusText(data)}</span>`;
+                        return `<span class="status-badge status-${escapeHtml(data)}">${escapeHtml(getStatusText(data))}</span>`;
                     }
                     return data;
                 }
@@ -871,7 +887,7 @@ async function viewTestDetail(testId) {
                     <p class="mb-1"><strong>Ad Soyad:</strong> ${escapeHtml(test.participantName || '')}</p>
                     <p class="mb-1"><strong>TC No:</strong> ${escapeHtml(p.tcNo || '-')}</p>
                     <p class="mb-1"><strong>E-posta:</strong> <span id="testDetailEmail">${escapeHtml(p.email || '-')}</span></p>
-                    <p class="mb-1"><strong>Yaş / Cinsiyet:</strong> ${p.age || '-'} / ${p.gender === 'erkek' ? 'Erkek' : (p.gender === 'kadin' ? 'Kadın' : '-')}</p>
+                    <p class="mb-1"><strong>Yaş / Cinsiyet:</strong> ${escapeHtml(p.age || '-')} / ${p.gender === 'erkek' ? 'Erkek' : (p.gender === 'kadin' ? 'Kadın' : '-')}</p>
                     <p class="mb-1"><strong>Meslek / Eğitim:</strong> ${escapeHtml(p.profession || '-')} / ${escapeHtml(p.education || '-')}</p>
                     <p class="mb-0"><strong>Kurum:</strong> ${escapeHtml(p.institutionName || '-')} (${escapeHtml(p.institutionCode || '-')})</p>
                 </div>
@@ -879,7 +895,7 @@ async function viewTestDetail(testId) {
             <div class="col-md-6">
                 <div class="card bg-light border-0 p-3 h-100">
                     <h6 class="text-success fw-bold mb-3"><i class="fas fa-clock me-2"></i>Test Oturum Bilgileri</h6>
-                    <p class="mb-1"><strong>Durum:</strong> <span class="status-badge status-${test.status}">${getStatusText(test.status)}</span></p>
+                    <p class="mb-1"><strong>Durum:</strong> <span class="status-badge status-${escapeHtml(test.status)}">${escapeHtml(getStatusText(test.status))}</span></p>
                     ${(test.status === 'in_progress' || test.status === 'started') ? `
                         <p class="mb-1"><strong>Oturum Kodu:</strong> 
                             <span id="sessionCodeSpan" style="filter: blur(4px); user-select: none;">${escapeHtml(test.sessionCode || '-')}</span>
@@ -887,9 +903,9 @@ async function viewTestDetail(testId) {
                         </p>
                         <p class="mb-1 text-danger"><strong>Cevaplanmayan Soru:</strong> ${unansweredCount}</p>
                     ` : ''}
-                    <p class="mb-1"><strong>Test Türü:</strong> ${test.testType || 'MMPI'}</p>
-                    <p class="mb-1"><strong>Tamamlanma Tarihi:</strong> ${formatDate(test.completedAt)}</p>
-                    <p class="mb-0"><strong>Geçen Süre:</strong> ${test.duration || '-'}</p>
+                    <p class="mb-1"><strong>Test Türü:</strong> ${escapeHtml(test.testType || 'MMPI')}</p>
+                    <p class="mb-1"><strong>Tamamlanma Tarihi:</strong> ${escapeHtml(formatDate(test.completedAt))}</p>
+                    <p class="mb-0"><strong>Geçen Süre:</strong> ${escapeHtml(test.duration || '-')}</p>
                 </div>
             </div>
         </div>
@@ -917,7 +933,7 @@ async function viewTestDetail(testId) {
                 </div>
                 <div class="col-md-3 col-6 mb-2">
                     <div class="p-2 border rounded bg-primary bg-opacity-10">
-                        <span class="d-block text-primary fw-bold fs-4">${test.score || 'N/A'}</span>
+                        <span class="d-block text-primary fw-bold fs-4">${escapeHtml(test.score || 'N/A')}</span>
                         <small class="text-muted">Puan</small>
                     </div>
                 </div>
@@ -939,13 +955,18 @@ async function viewTestDetail(testId) {
         };
     }
 
-    // Wire up the send email button
+    // Wire up the send email button (admin only)
     const sendEmailBtn = document.getElementById('testDetailSendEmailBtn');
     if (sendEmailBtn) {
-        sendEmailBtn.style.display = 'inline-block';
-        sendEmailBtn.onclick = function () {
-            openSendEmailModal(testId);
-        };
+        if (currentUser && currentUser.isAdmin) {
+            sendEmailBtn.style.display = 'inline-block';
+            sendEmailBtn.onclick = function () {
+                openSendEmailModal(testId);
+            };
+        } else {
+            sendEmailBtn.style.display = 'none';
+            sendEmailBtn.onclick = null;
+        }
     }
     
     // Rapor butonunu güncelle
@@ -1787,7 +1808,7 @@ function showNotification(message, type = 'info') {
         <div class="d-flex">
             <div class="toast-body">
                 <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
-                ${message}
+                ${escapeHtml(message)}
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>

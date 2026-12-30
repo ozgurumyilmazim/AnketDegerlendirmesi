@@ -150,6 +150,44 @@ window.MediaService = {
         });
     },
 
+    // Open/download via the authenticated upload_service endpoint. PDFs are
+    // never served publicly from /uploads/.
+    contentUrl(file) {
+        const id = file && file.id;
+        if (!id) throw new Error('Dosya bulunamadı.');
+        return this.getApiBase() + '/uploads/' + encodeURIComponent(id) + '/content';
+    },
+
+    async openFile(file) {
+        if (!file) throw new Error('Dosya seçilmedi.');
+        const res = await fetch(this.contentUrl(file), {
+            method: 'GET',
+            headers: this.authHeaders()
+        });
+        if (!res.ok) {
+            let message = 'Dosya açılamadı (HTTP ' + res.status + ')';
+            try {
+                const body = await res.json();
+                if (body && (body.error || body.message)) message = body.error || body.message;
+            } catch (_) {
+                // keep fallback message
+            }
+            throw new Error(message);
+        }
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const opened = window.open(objectUrl, '_blank', 'noopener');
+        if (!opened) {
+            const a = document.createElement('a');
+            a.href = objectUrl;
+            a.download = file.original_name || 'dosya';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+    },
+
     // Converts a stored media path into a URL usable from /admin/ pages.
     resolveUrl(url) {
         const value = String(url || '').trim();

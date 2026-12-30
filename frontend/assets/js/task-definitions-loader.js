@@ -111,22 +111,22 @@ if (typeof TaskDefinitionsLoader === 'undefined') {
         row.className = 'task-row'; // Initial class, will be updated based on saved state
         row.setAttribute('data-task-number', task.task_number);
         row.innerHTML = `
-            <td>${task.task_number}</td>
-            <td>${task.task_description}</td>
+            <td>${escapeHtml(task.task_number)}</td>
+            <td>${escapeHtml(task.task_description)}</td>
             <td class="text-center">
                 <div class="btn-group" role="group">
-                    <button type="button" id="task_${task.task_number}_check" 
+                    <button type="button" id="task_${escapeHtml(task.task_number)}_check"
                             class="btn btn-sm btn-outline-success task-btn-check" 
-                            data-task="${task.task_number}" title="Uygun">
+                            data-task="${escapeHtml(task.task_number)}" title="Uygun">
                         <i class="fas fa-check"></i>
                     </button>
-                    <button type="button" id="task_${task.task_number}_cross" 
+                    <button type="button" id="task_${escapeHtml(task.task_number)}_cross"
                             class="btn btn-sm btn-outline-danger task-btn-cross" 
-                            data-task="${task.task_number}" title="Uygun Değil">
+                            data-task="${escapeHtml(task.task_number)}" title="Uygun Değil">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
-                <span id="result_${task.task_number}" class="task-result d-none" data-value=""></span>
+                <span id="result_${escapeHtml(task.task_number)}" class="task-result d-none" data-value=""></span>
             </td>
         `;
         return row;

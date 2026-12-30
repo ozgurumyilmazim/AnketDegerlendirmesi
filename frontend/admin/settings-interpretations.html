@@ -710,6 +710,7 @@
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/html-utils.js"></script>
     <script src="../assets/js/pg-config.js"></script>
     <script src="../assets/js/page-permissions.js"></script>
 
@@ -878,21 +879,21 @@
                     <td>
                         <span class="range-badge">
                             <i class="fas fa-arrows-alt-h text-muted"></i>
-                            T: ${item.min_t_score} - ${item.max_t_score}
+                            T: ${escapeHtml(item.min_t_score)} - ${escapeHtml(item.max_t_score)}
                         </span>
                     </td>
                     <td>
                         ${genderHtml}
                     </td>
                     <td>
-                        <div class="desc-text" id="desc-${item.id}">${descSafe}</div>
-                        ${isLong ? `<button class="btn-toggle-desc" onclick="toggleDesc(${item.id})">Devamını göster...</button>` : ''}
+                        <div class="desc-text" id="desc-${escapeHtml(item.id)}">${descSafe}</div>
+                        ${isLong ? `<button class="btn-toggle-desc" onclick="toggleDesc(${escapeHtml(item.id)})">Devamını göster...</button>` : ''}
                     </td>
                     <td class="text-end">
-                        <button class="btn-icon btn-icon-edit me-1" title="Düzenle" onclick="openEditModal(${item.id})">
+                        <button class="btn-icon btn-icon-edit me-1" title="Düzenle" onclick="openEditModal(${escapeHtml(item.id)})">
                             <i class="fas fa-pen"></i>
                         </button>
-                        <button class="btn-icon btn-icon-delete" title="Sil" onclick="openDeleteModal(${item.id})">
+                        <button class="btn-icon btn-icon-delete" title="Sil" onclick="openDeleteModal(${escapeHtml(item.id)})">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -1008,7 +1009,7 @@
 
             document.getElementById('interpretationForm').reset();
             document.getElementById('editId').value = item.id;
-            document.getElementById('modalTitle').innerHTML = `<i class="fas fa-edit me-2"></i>Yorum Düzenle (#${item.id} - ${item.scale_name})`;
+            document.getElementById('modalTitle').innerHTML = `<i class="fas fa-edit me-2"></i>Yorum Düzenle (#${escapeHtml(item.id)} - ${escapeHtml(item.scale_name)})`;
             document.getElementById('btnSubmitText').textContent = 'Güncelle';
             document.getElementById('overlapWarningAlert').classList.add('d-none');
 

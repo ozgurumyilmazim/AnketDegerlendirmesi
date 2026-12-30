@@ -319,6 +319,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/html-utils.js"></script>
     <script src="../assets/js/pg-config.js"></script>
     <script src="../assets/js/page-permissions.js"></script>
     <script src="../assets/js/media-upload.js"></script>
@@ -385,9 +386,10 @@
                 const card = document.createElement('div');
                 card.className = 'media-card';
 
+                const isPdf = String(file.mime_type || '') === 'application/pdf';
                 const thumbContent = isImage
                     ? '<img src="' + escapeHtml(absoluteUrl(file.url)) + '" alt="' + escapeHtml(file.original_name) + '" loading="lazy">'
-                    : '<i class="fas fa-file-pdf file-icon"></i>';
+                    : '<i class="fas ' + (isPdf ? 'fa-file-pdf' : 'fa-file') + ' file-icon"></i>';
 
                 card.innerHTML =
                     '<div class="media-thumb">' + thumbContent + '</div>' +
@@ -400,17 +402,34 @@
                     '  </div>' +
                     '</div>' +
                     '<div class="media-actions">' +
-                    '  <button type="button" class="btn btn-sm btn-outline-primary" data-action="copy" title="URL kopyala"><i class="fas fa-copy"></i></button>' +
-                    '  <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="' + escapeHtml(file.url) + '" title="Aç"><i class="fas fa-external-link-alt"></i></a>' +
+                    (isImage
+                        ? '  <button type="button" class="btn btn-sm btn-outline-primary" data-action="copy" title="URL kopyala"><i class="fas fa-copy"></i></button>'
+                        : '') +
+                    '  <button type="button" class="btn btn-sm btn-outline-secondary" data-action="open" title="Aç"><i class="fas fa-external-link-alt"></i></button>' +
                     '  <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" title="Sil"><i class="fas fa-trash"></i></button>' +
                     '</div>';
 
-                card.querySelector('[data-action="copy"]').addEventListener('click', async () => {
+                const copyBtn = card.querySelector('[data-action="copy"]');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', async () => {
+                        try {
+                            await navigator.clipboard.writeText(absoluteUrl(file.url));
+                            showToast('success', 'Dosya adresi kopyalandı.');
+                        } catch (_) {
+                            window.prompt('Dosya adresini kopyalayın:', absoluteUrl(file.url));
+                        }
+                    });
+                }
+
+                card.querySelector('[data-action="open"]').addEventListener('click', async () => {
                     try {
-                        await navigator.clipboard.writeText(absoluteUrl(file.url));
-                        showToast('success', 'Dosya adresi kopyalandı.');
-                    } catch (_) {
-                        window.prompt('Dosya adresini kopyalayın:', absoluteUrl(file.url));
+                        if (isImage) {
+                            window.open(absoluteUrl(file.url), '_blank', 'noopener');
+                        } else {
+                            await MediaService.openFile(file);
+                        }
+                    } catch (err) {
+                        showToast('error', 'Dosya açılamadı: ' + (err.message || err));
                     }
                 });
 

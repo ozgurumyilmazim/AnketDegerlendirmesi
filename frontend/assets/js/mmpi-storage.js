@@ -8,6 +8,7 @@
     const SURVEY_SESSION_KEYS = [
         'mmpiTestProgress',
         'mmpiSessionCode',
+        'mmpiParticipantToken',
         'mmpiTestResults',
         'mmpiTestStartTime',
         'mmpiTestEndTime',

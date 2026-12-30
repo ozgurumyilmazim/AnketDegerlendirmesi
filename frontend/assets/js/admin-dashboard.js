@@ -372,18 +372,18 @@ function loadRecentTests(tests) {
                         </div>
                     </div>
                     <div>
-                        <h6 class="mb-1">${test.participantName}</h6>
+                        <h6 class="mb-1">${escapeHtml(test.participantName)}</h6>
                         <small class="text-muted">
-                            <i class="fas fa-clipboard me-1"></i>${test.testType}
-                            <i class="fas fa-clock ms-2 me-1"></i>${test.completedAt}
+                            <i class="fas fa-clipboard me-1"></i>${escapeHtml(test.testType)}
+                            <i class="fas fa-clock ms-2 me-1"></i>${escapeHtml(test.completedAt)}
                         </small>
                     </div>
                 </div>
                 <div class="text-end">
                     <span class="badge bg-${getStatusBadgeClass(test.status)} mb-1">
-                        ${getStatusText(test.status)}
+                        ${escapeHtml(getStatusText(test.status))}
                     </span>
-                    ${test.score ? `<div><small class="text-muted">Puan: ${test.score}</small></div>` : ''}
+                    ${test.score ? `<div><small class="text-muted">Puan: ${escapeHtml(test.score)}</small></div>` : ''}
                 </div>
             </div>
         </div>
@@ -586,7 +586,7 @@ function showNotification(message, type = 'info') {
         <div class="d-flex">
             <div class="toast-body">
                 <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
-                ${message}
+                ${escapeHtml(message)}
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>
@@ -632,7 +632,7 @@ function showConnectionWarning(message) {
     
     warningBanner.innerHTML = `
         <i class="fas fa-exclamation-triangle me-2"></i>
-        <strong>Uyarı:</strong> ${message}
+        <strong>Uyarı:</strong> ${escapeHtml(message)}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     `;
     

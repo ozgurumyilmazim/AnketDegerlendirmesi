@@ -518,6 +518,7 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/html-utils.js"></script>
     <script src="../assets/js/pg-config.js"></script>
     <script src="../assets/js/mail-service.js"></script>
     <script src="../assets/js/page-permissions.js"></script>
@@ -543,11 +544,20 @@
             return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
         }
 
+        let adminList = [];
+
         function escapeHtml(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function findAdmin(id) {
+            return adminList.find(u => String(u.id) === String(id)) || null;
         }
 
         function formatDate(iso) {
@@ -565,7 +575,7 @@
                     throw new Error('Veritabanı bağlantısı bulunamadı.');
                 }
 
-                const { data, error } = await window.PG_API.from('users').select('*').order('created', { ascending: false });
+                const { data, error } = await window.PG_API.from('users_admin_view').select('*').order('created', { ascending: false });
 
                 if (error) throw error;
 
@@ -580,6 +590,7 @@
         }
 
         function renderAdmins(admins) {
+            adminList = admins || [];
             document.getElementById('loadingSpinner').classList.add('d-none');
             document.getElementById('adminCountBadge').textContent = admins.length + ' kullanıcı';
 
@@ -601,7 +612,7 @@
                 row.innerHTML = `
                     <td>
                         <div class="d-flex align-items-center gap-2">
-                            <div class="user-avatar-small">${getInitials(u.name || u.email)}</div>
+                            <div class="user-avatar-small">${escapeHtml(getInitials(u.name || u.email))}</div>
                             <span>${escapeHtml(u.name) || '—'}</span>
                         </div>
                     </td>
@@ -618,15 +629,18 @@
                             ${statusLabel}
                         </span>
                     </td>
-                    <td>${formatDate(u.last_login)}</td>
+                    <td>${escapeHtml(formatDate(u.last_login))}</td>
                     <td class="text-end">
-                        <button class="btn-icon btn-icon-edit me-1" title="Düzenle" onclick="editAdmin('${u.id}')">
+                        <button class="btn-icon btn-icon-edit me-1" title="Düzenle" onclick="editAdmin('${escapeHtml(u.id)}')">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn-icon btn-icon-toggle ${isActive ? '' : 'off'} me-1" title="${isActive ? 'Pasif Yap' : 'Aktif Yap'}" onclick="toggleUserStatus('${u.id}', '${isActive ? 'false' : 'true'}', '${escapeHtml(u.name || u.email)}')">
+                        <button class="btn-icon btn-icon-toggle ${isActive ? '' : 'off'} me-1" title="${isActive ? 'Pasif Yap' : 'Aktif Yap'}" onclick="toggleUserStatus('${escapeHtml(u.id)}', '${isActive ? 'false' : 'true'}')">
                             <i class="fas ${isActive ? 'fa-toggle-on' : 'fa-toggle-off'}"></i>
                         </button>
-                        <button class="btn-icon btn-icon-delete" title="Sil" onclick="deleteAdmin('${u.id}', '${escapeHtml(u.name || u.email)}')">
+                        <button class="btn-icon btn-icon-delete me-1" title="Oturumları Sonlandır (tokenları iptal et)" onclick="revokeUserTokens('${escapeHtml(u.id)}')">
+                            <i class="fas fa-key"></i>
+                        </button>
+                        <button class="btn-icon btn-icon-delete" title="Sil" onclick="deleteAdmin('${escapeHtml(u.id)}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -724,7 +738,7 @@
             document.getElementById('editUserStatus').value = 'true';
 
             // Fetch the user data to populate the modal
-            window.PG_API.from('users').select('*').eq('id', id).single()
+            window.PG_API.from('users_admin_view').select('*').eq('id', id).single()
                 .then(({ data, error }) => {
                     if (error || !data) {
                         showToast('error', 'Kullanıcı bilgileri alınamadı.');
@@ -780,7 +794,9 @@
             }
         });
 
-        async function toggleUserStatus(id, newStatus, label) {
+        async function toggleUserStatus(id, newStatus) {
+            const user = findAdmin(id);
+            const label = (user && (user.name || user.email)) || 'Kullanıcı';
             const action = newStatus === 'true' ? 'aktifleştirmek' : 'pasif yapmak';
             if (!confirm(`"${label}" kullanıcısını ${action} istediğinizden emin misiniz?`)) return;
 
@@ -803,12 +819,30 @@
             }
         }
 
-        async function deleteAdmin(id, label) {
+        async function revokeUserTokens(id) {
+            const user = findAdmin(id);
+            const label = (user && (user.name || user.email)) || 'Kullanıcı';
+            if (!confirm(`"${label}" kullanıcısının tüm oturumları sonlandırılsın mı?`)) return;
+            try {
+                if (!window.PG_API) throw new Error('Veritabanı bağlantısı yok');
+                const { error } = await window.PG_API.rpc('revoke_user_tokens', { user_id: id });
+                if (error) throw error;
+                showToast('success', `"${label}" kullanıcısının oturumları sonlandırıldı.`);
+            } catch (err) {
+                const msg = err?.message || err;
+                console.error('Token iptali başarısız:', msg);
+                showToast('error', 'Oturumlar sonlandırılamadı: ' + msg);
+            }
+        }
+
+        async function deleteAdmin(id) {
+            const user = findAdmin(id);
+            const label = (user && (user.name || user.email)) || 'Kullanıcı';
             if (!confirm(`"${label}" kullanıcısını silmek istediğinizden emin misiniz?`)) return;
             try {
                 if (!window.PG_API) throw new Error('Veritabanı bağlantısı yok');
 
-                const { error } = await window.PG_API.from('users').eq('id', id).delete();
+                const { error } = await window.PG_API.rpc('delete_user', { user_id: id });
                 if (error) throw error;
 
                 showToast('success', `${label} silindi.`);

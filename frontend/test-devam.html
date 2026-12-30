@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="assets/js/html-utils.js"></script>
     <script src="assets/js/pg-config.js"></script>
     <script src="assets/js/mmpi-storage.js"></script>
 </head>
@@ -116,24 +117,18 @@
                 throw new Error('Veritabanı bağlantısı kurulamadı.');
             }
 
-            // Önce katılımcıyı TC No ile bul
-            const { data: participants, error: pErr } = await PG_API
-                .from('participants')
-                .select('id, first_name, last_name, tc_no, email, gender, age, institution_code, profession, education, marital_status')
-                .eq('tc_no', tcNo)
-                .limit(1);
-
-            if (pErr) {
-                console.error('Katılımcı sorgu hatası:', pErr);
-                throw new Error('Veritabanı hatası oluştu.');
+            const { data, error } = await PG_API.rpc('participant_resume', {
+                p_tc_no: tcNo,
+                p_session_code: sessionCode
+            });
+            if (error) {
+                throw new Error(error.message || 'Oturum bulunamadı.');
             }
-            if (!participants || participants.length === 0) {
-                throw new Error('Bu TC Kimlik No ile kayıtlı katılımcı bulunamadı.');
+            if (!data || !data.token || !data.participant || !data.test_result) {
+                throw new Error('Bu bilgilere ait kaydedilmiş bir oturum bulunamadı.');
             }
 
-            const participant = participants[0];
-
-            // Kurum adını bul
+            const participant = data.participant;
             let institutionName = '';
             if (participant.institution_code) {
                 const { data: instData } = await PG_API
@@ -147,25 +142,11 @@
             }
             participant.institution_name = institutionName;
 
-            // Devam etmekte olan testi oturum kodu ile bul
-            const { data: tests, error: tErr } = await PG_API
-                .from('test_results')
-                .select('id, test_answers, current_index, dont_know_count, start_time, status, session_code, completed_questions')
-                .eq('participant_id', participant.id)
-                .eq('session_code', sessionCode)
-                .in('status', ['started', 'in_progress'])
-                .order('created', { ascending: false })
-                .limit(1);
-
-            if (tErr) {
-                console.error('Test sorgu hatası:', tErr);
-                throw new Error('Veritabanı hatası oluştu.');
-            }
-            if (!tests || tests.length === 0) {
-                throw new Error('Bu bilgilere ait kaydedilmiş bir oturum bulunamadı. Oturum kodunuzu kontrol edin.');
-            }
-
-            return { participant, testResult: tests[0] };
+            return {
+                token: data.token,
+                participant,
+                testResult: data.test_result
+            };
         }
 
         function restoreSession(data) {
@@ -180,13 +161,12 @@
             }
 
             // Katılımcı bilgilerini localStorage'a yükle
-            const genderMap = { 'erkek': 'male', 'kadin': 'female', 'other': 'other' };
             const personalInfo = {
                 firstName: p.first_name,
                 lastName: p.last_name,
                 tcNo: p.tc_no,
                 email: p.email || '',
-                gender: genderMap[p.gender] || p.gender,
+                gender: p.gender || '',
                 age: p.age,
                 institutionCode: p.institution_code || '',
                 institutionName: p.institution_name || '',
@@ -196,8 +176,9 @@
             };
             localStorage.setItem('mmpiPersonalInfo', JSON.stringify(personalInfo));
 
-            // Katılımcı ID
+            // Katılımcı ID ve sunucu oturum tokenı
             localStorage.setItem('mmpiParticipantId', p.id);
+            localStorage.setItem('mmpiParticipantToken', data.token);
 
             // KVKK onayını ayarla
             localStorage.setItem('kvkkConsent', 'true');

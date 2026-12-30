@@ -91,7 +91,7 @@ class MMPITest {
                 <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="mt-2">${message}</div>
+                <div class="mt-2">${typeof window.escapeHtml === 'function' ? window.escapeHtml(message) : ''}</div>
             `
         });
 
@@ -117,10 +117,13 @@ class MMPITest {
 
         const errorDiv = document.createElement('div');
         errorDiv.className = 'alert alert-danger text-center';
+        const safeMessage = typeof window.escapeHtml === 'function'
+            ? window.escapeHtml(error && error.message ? error.message : String(error || ''))
+            : '';
         errorDiv.innerHTML = `
             <h5>Sorular Yüklenemedi</h5>
             <p>Test soruları yüklenirken bir hata oluştu:</p>
-            <p><small>${error.message}</small></p>
+            <p><small>${safeMessage}</small></p>
             <button class="btn btn-primary" onclick="location.reload()">Tekrar Dene</button>
             <button class="btn btn-secondary ms-2" onclick="window.history.back()">Geri Dön</button>
         `;
@@ -128,87 +131,26 @@ class MMPITest {
         this.questionContainer.appendChild(errorDiv);
     }
 
-    // Kişinin daha önce test yapıp yapmadığını kontrol et
+    // Kişinin daha önce test yapıp yapmadığını sunucudan kontrol et
     async checkPreviousTest() {
         try {
-            console.log('checkPreviousTest başladı');
-
-            // localStorage'dan katılımcı bilgilerini al
             const participantInfo = JSON.parse(localStorage.getItem('mmpiPersonalInfo') || '{}');
-            console.log('Katılımcı bilgileri:', participantInfo);
-
-            // Katılımcı bilgilerini uygun formata çevir
-            const normalizedInfo = {
-                name: participantInfo.firstName,
-                surname: participantInfo.lastName,
-                birthDate: participantInfo.tcNo // TC No'yu benzersiz kimlik olarak kullan
-            };
-            console.log('Normalize edilmiş bilgiler:', normalizedInfo);
-
-            if (!normalizedInfo.name || !normalizedInfo.surname || !normalizedInfo.birthDate) {
-                console.log('Katılımcı bilgileri eksik, test devam edebilir');
+            if (!participantInfo.tcNo || typeof PG_API === 'undefined' || !PG_API) {
                 return false;
             }
 
-            // localStorage'da tamamlanmış test var mı kontrol et
-            const completedTests = JSON.parse(localStorage.getItem('mmpiCompletedTests') || '[]');
-            console.log('Tamamlanmış testler:', completedTests);
-
-            const existingTest = completedTests.find(test =>
-                test.name === normalizedInfo.name &&
-                test.surname === normalizedInfo.surname &&
-                test.birthDate === normalizedInfo.birthDate
-            );
-
-            if (existingTest) {
-                console.log('localStorage\'da aynı kişinin testi bulundu:', existingTest);
-                this.showPreviousTestWarning(existingTest);
+            const { data, error } = await PG_API.rpc('participant_precheck', { p_tc_no: participantInfo.tcNo });
+            if (error) {
+                console.error('Önceki test kontrolü başarısız:', error);
+                return false;
+            }
+            if (data && data.completed) {
+                this.showPreviousTestWarning();
                 return true;
             }
-
-            // PG_API kontrolü (eğer bağlantı varsa)
-            if (typeof PG_API !== 'undefined' && PG_API) {
-                try {
-                    // participant_id üzerinden kontrol et (daha güvenilir)
-                    const { data: participantData, error: participantError } = await PG_API
-                        .from('participants')
-                        .select('id')
-                        .eq('first_name', normalizedInfo.name)
-                        .eq('last_name', normalizedInfo.surname)
-                        .eq('tc_no', normalizedInfo.birthDate)
-                        .limit(1);
-
-                    if (participantError) {
-                        console.log('Katılımcı kontrolü başarısız, localStorage kontrolü yeterli');
-                    } else if (participantData && participantData.length > 0) {
-                        // Bu katılımcının tamamlanmış testi var mı kontrol et
-                        // Minimal görünüm: sadece var mı diye kontrol edilir
-                        const { data, error } = await PG_API
-                            .from('test_results_min')
-                            .select('id')
-                            .eq('participant_id', participantData[0].id)
-                            .eq('status', 'completed')
-                            .limit(1);
-
-                        if (error) {
-                            console.log('PG_API kontrolü başarısız, localStorage kontrolü yeterli');
-                        } else if (data && data.length > 0) {
-                            console.log('PG_API\'de aynı kişinin testi bulundu (min görünüm):', data[0]);
-                            this.showPreviousTestWarning();
-                            return true;
-                        }
-                    }
-                } catch (PostgreSQLError) {
-                    console.log('PG_API bağlantı hatası, localStorage kontrolü yeterli');
-                }
-            }
-
-            console.log('Önceki test bulunamadı, test başlayabilir');
             return false;
-
         } catch (error) {
             console.error('Önceki test kontrolü hatası:', error);
-            // Hata durumunda teste devam et
             return false;
         }
     }
@@ -262,15 +204,25 @@ class MMPITest {
     async initializeTest() {
         console.log('initializeTest başladı');
 
+        // Katılımcı bilgisi ve sunucu tokenı yoksa teste başlanamaz.
+        const personalInfo = localStorage.getItem('mmpiPersonalInfo');
+        const participantToken = localStorage.getItem('mmpiParticipantToken');
+        if (!personalInfo || !participantToken) {
+            window.location.href = 'personal-info.html';
+            return;
+        }
+
         // Kaydedilmiş oturumdan devam etme kontrolü
         const isResume = this.loadSavedSession();
-
         if (!isResume) {
-            // Önce kişinin daha önce test yapıp yapmadığını kontrol et
-            const hasCompletedTest = await this.checkPreviousTest();
-            if (hasCompletedTest) {
-                return; // Test durduruldu
-            }
+            window.location.href = 'personal-info.html';
+            return;
+        }
+
+        // Önce kişinin daha önce testi tamamlayıp tamamlamadığını kontrol et
+        const hasCompletedTest = await this.checkPreviousTest();
+        if (hasCompletedTest) {
+            return; // Test durduruldu
         }
 
         // Test başlangıç zamanını kaydet
@@ -764,8 +716,9 @@ class MMPITest {
     loadSavedSession() {
         const savedProgress = localStorage.getItem('mmpiTestProgress');
         const sessionCode = localStorage.getItem('mmpiSessionCode');
+        const participantToken = localStorage.getItem('mmpiParticipantToken');
 
-        if (!savedProgress || !sessionCode) {
+        if (!savedProgress || !sessionCode || !participantToken) {
             return false;
         }
 
@@ -782,15 +735,13 @@ class MMPITest {
                 return false;
             }
 
-            if (progress.answers && Object.keys(progress.answers).length > 0) {
-                this.currentQuestionIndex = progress.currentQuestionIndex || 0;
-                this.answers = progress.answers || {};
-                this.dontKnowCount = progress.dontKnowCount || 0;
-                this.startTime = progress.startTime || new Date().toISOString();
-                this.sessionCode = sessionCode;
-                console.log('Kaydedilmiş oturum yüklendi:', sessionCode);
-                return true;
-            }
+            this.currentQuestionIndex = progress.currentQuestionIndex || 0;
+            this.answers = progress.answers || {};
+            this.dontKnowCount = progress.dontKnowCount || 0;
+            this.startTime = progress.startTime || new Date().toISOString();
+            this.sessionCode = sessionCode;
+            console.log('Kaydedilmiş oturum yüklendi:', sessionCode);
+            return true;
         } catch (e) {
             console.error('Kaydedilmiş oturum yüklenirken hata:', e);
         }
@@ -798,98 +749,38 @@ class MMPITest {
         return false;
     }
 
-    generateSessionCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 11; i++) {
-            code += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
-        return code;
-    }
-
     async saveToDb(isComplete = false) {
         if (typeof PG_API === 'undefined' || !PG_API) {
-            console.warn('PG_API mevcut değil, sadece localStorage kaydedildi.');
-            return;
+            throw new Error('Veritabanı bağlantısı bulunamadı.');
+        }
+        const token = localStorage.getItem('mmpiParticipantToken');
+        if (!token) {
+            throw new Error('Katılımcı oturumu bulunamadı. Lütfen kişisel bilgilerinizi tekrar girin.');
+        }
+        if (!this.sessionCode) {
+            throw new Error('Oturum kodu bulunamadı.');
         }
 
-        try {
-            const personalInfo = JSON.parse(localStorage.getItem('mmpiPersonalInfo') || '{}');
-            let participantId = localStorage.getItem('mmpiParticipantId');
-
-            if (!participantId && personalInfo.tcNo) {
-                const { data: participants, error: pErr } = await PG_API
-                    .from('participants')
-                    .select('id')
-                    .eq('tc_no', personalInfo.tcNo)
-                    .limit(1);
-                if (!pErr && participants && participants.length > 0) {
-                    participantId = participants[0].id;
-                    localStorage.setItem('mmpiParticipantId', participantId);
-                }
-            }
-
-            if (!participantId) {
-                console.warn('Katılımcı ID bulunamadı, DB kaydı atlandı.');
-                return;
-            }
-
-            const status = isComplete ? 'completed' : 'in_progress';
-
-            // Mevcut test kaydını bul
-            const { data: existingTests, error: searchErr } = await PG_API
-                .from('test_results')
-                .select('id, session_code')
-                .eq('participant_id', participantId)
-                .in('status', ['started', 'in_progress'])
-                .order('created', { ascending: false })
-                .limit(1);
-
-            if (searchErr) {
-                console.error('Mevcut test sorgu hatası:', searchErr);
-                return;
-            }
-
-            const testData = {
-                test_answers: this.answers,
-                start_time: this.startTime,
-                dont_know_count: this.dontKnowCount,
-                completed_questions: Object.keys(this.answers).length,
-                total_questions: this.questions.length || 567,
-                status: status,
-                current_index: this.currentQuestionIndex
-            };
-
-            if (isComplete) {
-                testData.end_time = new Date().toISOString();
-            }
-
-            if (existingTests && existingTests.length > 0) {
-                const existing = existingTests[0];
-                testData.session_code = existing.session_code || this.sessionCode;
-                await PG_API
-                    .from('test_results')
-                    .eq('id', existing.id)
-                    .update(testData);
-                console.log('Test kaydı güncellendi:', existing.id);
-            } else {
-                testData.session_code = this.sessionCode;
-                testData.participant_id = participantId;
-                testData.test_type = 'MMPI';
-                testData.test_version = '1.0';
-                const { data: insertResult, error: insertErr } = await PG_API
-                    .from('test_results')
-                    .insert([testData])
-                    .select();
-                if (insertErr) {
-                    console.error('Test kaydı ekleme hatası:', insertErr);
-                } else {
-                    console.log('Test kaydı oluşturuldu:', insertResult);
-                }
-            }
-        } catch (e) {
-            console.error('DB kaydetme hatası:', e);
+        const data = {
+            test_answers: this.answers || {},
+            start_time: this.startTime,
+            dont_know_count: this.dontKnowCount,
+            completed_questions: Object.keys(this.answers || {}).length,
+            total_questions: this.questions.length || 567,
+            status: isComplete ? 'completed' : 'in_progress',
+            current_index: this.currentQuestionIndex
+        };
+        if (isComplete) {
+            data.end_time = this.endTime || new Date().toISOString();
         }
+
+        const { data: result, error } = await PG_API.rpc('participant_save', {
+            p_token: token,
+            p_data: data
+        });
+        if (error) throw error;
+        console.log('Test kaydı sunucuya kaydedildi:', result);
+        return result;
     }
 
     async saveAndExit() {
@@ -898,15 +789,22 @@ class MMPITest {
         // Son cevabı kaydet
         this.handleAnswerChange();
 
-        // Oturum kodu oluştur
-        this.sessionCode = this.generateSessionCode();
-        localStorage.setItem('mmpiSessionCode', this.sessionCode);
+        if (!this.sessionCode) {
+            this.showWarning('Oturum kodu bulunamadı. Lütfen sayfayı yenileyin.');
+            return;
+        }
 
-        // İlerlemeyi localStorage'a kaydet
+        // İlerlemeyi localStorage'a kaydet (sunucu oturum kodunu değiştirme)
         this.saveProgress();
 
         // Veritabanına kaydet
-        await this.saveToDb(false);
+        try {
+            await this.saveToDb(false);
+        } catch (error) {
+            console.error('Test kaydedilemedi:', error);
+            this.showWarning('Test kaydedilemedi: ' + (error?.message || error));
+            return;
+        }
 
         // Oturum kaydedildi; sekme değişimi/görünürlük olaylarının eski
         // ilerlemeyi yeniden yazmasını engelle.
@@ -958,7 +856,9 @@ if (remainingMs <= 0) {
         this.autoSaveTimer = setInterval(() => {
             if (this.sessionCode) {
                 this.saveProgress();
-                this.saveToDb(false);
+                this.saveToDb(false).catch(error => {
+                    console.warn('Otomatik kayıt başarısız:', error && error.message ? error.message : error);
+                });
             } else {
                 this.saveProgress();
             }
@@ -1052,131 +952,14 @@ if (remainingMs <= 0) {
             console.log('Tamamlanmış test bilgisi localStorage\'a kaydedildi:', completedTest);
         }
 
-        // PG_API'e kaydet (eğer yapılandırılmışsa)
-        console.log('PG_API bağlantısı kontrol ediliyor...');
-        console.log('typeof PG_API:', typeof PG_API);
-        console.log('PG_API object:', PG_API);
-
-        if (typeof PG_API !== 'undefined' && PG_API) {
-            try {
-                console.log('PG_API bağlantısı mevcut, test sonuçları kaydediliyor...');
-                console.log('Kişisel bilgiler:', personalInfo);
-
-                // Önce localStorage'dan participant_id'yi kontrol et
-                let participantId = localStorage.getItem('mmpiParticipantId');
-                console.log('localStorage\'dan alınan participant_id:', participantId);
-
-                if (!participantId) {
-                    console.log('Gender değeri:', personalInfo.gender);
-
-                    // Eğer participant_id yoksa, katılımcıyı participants tablosuna kaydet
-                    // Cinsiyet değerini veritabanı formatına çevir (male/female → erkek/kadin)
-                    const genderMap = { 'male': 'erkek', 'female': 'kadin', 'other': 'other' };
-                    const dbGender = genderMap[personalInfo.gender] || personalInfo.gender;
-                    const participantData = {
-                        first_name: personalInfo.firstName,
-                        last_name: personalInfo.lastName,
-                        tc_no: personalInfo.tcNo,
-                        email: personalInfo.email || null,
-                        gender: dbGender,
-                        age: personalInfo.age,
-                        institution_code: personalInfo.institutionCode,
-                        profession: personalInfo.profession,
-                        education: personalInfo.education,
-                        marital_status: personalInfo.maritalStatus
-                    };
-
-                    console.log('Katılımcı verisi hazırlandı:', participantData);
-
-                    const { data: participantResult, error: participantError } = await PG_API
-                        .from('participants')
-                        .insert([participantData])
-                        .select()
-                        .single();
-
-                    if (participantError) {
-                        console.error('Katılımcı kayıt hatası:', participantError);
-                        alert('Katılımcı bilgileri kaydedilemedi: ' + participantError.message);
-                        throw participantError;
-                    }
-
-                    console.log('Katılımcı başarıyla kaydedildi:', participantResult);
-                    participantId = participantResult.id;
-                    localStorage.setItem('mmpiParticipantId', participantId);
-                } else {
-                    console.log('Mevcut participant_id kullanılıyor:', participantId);
-                }
-
-                // Önce aynı participant_id ile test sonucu var mı kontrol et
-                const { data: existingTest, error: checkError } = await PG_API
-                    .from('test_results')
-                    .select('id')
-                    .eq('participant_id', participantId)
-                    .limit(1);
-
-                if (checkError) {
-                    console.error('Test sonucu kontrol hatası:', checkError);
-                    alert('Test sonuçları kontrol edilemedi: ' + checkError.message);
-                    throw checkError;
-                }
-
-                // Eğer aynı katılımcı için test sonucu varsa, güncelle
-                const PostgreSQLData = {
-                    participant_id: participantId,
-                    // participant_info kaldırıldı
-                    test_answers: this.answers, // { [question_number]: 'Doğru'|'Yanlış'|'Bilmiyorum' }
-                    start_time: this.startTime,
-                    end_time: this.endTime,
-                    dont_know_count: this.dontKnowCount,
-                    completed_questions: Object.keys(this.answers).length,
-                    total_questions: this.questions.length,
-                    test_type: 'MMPI',
-                    test_version: '1.0',
-                    status: 'completed',
-                    session_code: this.sessionCode || localStorage.getItem('mmpiSessionCode'),
-                    current_index: this.currentQuestionIndex
-                };
-
-                console.log('Test sonucu verisi hazırlandı:', PostgreSQLData);
-
-                let data, error;
-
-                if (existingTest && existingTest.length > 0) {
-                    console.log('Aynı katılımcı için mevcut test sonucu güncelleniyor:', existingTest[0].id);
-                    // Mevcut test sonucunu güncelle
-                    const result = await PG_API
-                        .from('test_results')
-                        .eq('id', existingTest[0].id)
-                        .update(PostgreSQLData);
-
-                    data = result.data;
-                    error = result.error;
-                } else {
-                    // Yeni test sonucu ekle
-                    const result = await PG_API
-                        .from('test_results')
-                        .insert([PostgreSQLData]);
-
-                    data = result.data;
-                    error = result.error;
-                }
-
-                if (error) {
-                    console.error('Test sonucu kayıt hatası:', error);
-                    alert('Test sonuçları kaydedilemedi: ' + error.message);
-                    throw error;
-                }
-
-                console.log('Test sonuçları PG_API\'e başarıyla kaydedildi:', data);
-            } catch (error) {
-                console.error('PG_API kayıt hatası:', error);
-                alert('Veritabanı kayıt hatası: ' + error.message);
-                // Hata durumunda da devam et, localStorage'da zaten kayıtlı
-                console.log('Test sonuçları yerel olarak kaydedildi.');
-            }
-        } else {
-            console.warn('PG_API bağlantısı mevcut değil, sadece yerel kayıt yapılıyor.');
-            alert('Veritabanı bağlantısı yok, test sonuçları sadece yerel olarak kaydedildi.');
+        // Sunucuya tamamlandı olarak kaydet (participant_save RPC)
+        console.log('Test sonuçları sunucuya kaydediliyor...');
+        try {
+            await this.saveToDb(true);
+            console.log('Test sonuçları sunucuya başarıyla kaydedildi.');
+        } catch (error) {
+            console.error('Test sonuçları kaydedilemedi:', error);
+            throw error;
         }
 
         return testResults;
@@ -1316,6 +1099,10 @@ if (remainingMs <= 0) {
             return;
         }
 
+        // Cinsiyet değerini localStorage için veritabanı koduna çevir (male/female → erkek/kadin)
+        const genderMap = { 'male': 'erkek', 'female': 'kadin', 'other': 'other' };
+        formData.gender = genderMap[formData.gender] || formData.gender;
+
         // Verileri localStorage'a kaydet
         localStorage.setItem('mmpiPersonalInfo', JSON.stringify(formData));
 
@@ -1336,54 +1123,37 @@ if (remainingMs <= 0) {
     }
 
     async updatePostgreSQLRecord(participantData, originalTcNo = null) {
-        // PG_API bağlantısı kontrolü
         if (typeof PG_API === 'undefined' || !PG_API) {
-            console.log('PG_API bağlantısı mevcut değil.');
-            return;
+            throw new Error('Veritabanı bağlantısı bulunamadı.');
+        }
+        const token = localStorage.getItem('mmpiParticipantToken');
+        if (!token) {
+            throw new Error('Katılımcı oturumu bulunamadı.');
         }
 
-        try {
-            // Arama için kullanılacak TC No (orijinal varsa onu kullan, yoksa yeni TC No)
-            const searchTcNo = originalTcNo || participantData.tcNo;
+        // Cinsiyet değerini veritabanı formatına çevir (male/female → erkek/kadin)
+        const genderMap = { 'male': 'erkek', 'female': 'kadin', 'other': 'other' };
+        const dbGender = genderMap[participantData.gender] || participantData.gender;
 
-            // Cinsiyet değerini veritabanı formatına çevir (male/female → erkek/kadin)
-            const genderMap = { 'male': 'erkek', 'female': 'kadin', 'other': 'other' };
-            const dbGender = genderMap[participantData.gender] || participantData.gender;
-
-            // TC No ile kayıt bul ve güncelle
-            const { data, error } = await PG_API
-                .from('participants')
-                .eq('tc_no', searchTcNo)
-                .update({
-                    first_name: participantData.firstName,
-                    last_name: participantData.lastName,
-                    tc_no: participantData.tcNo,
-                    email: participantData.email || null,
-                    gender: dbGender,
-                    age: participantData.age,
-                    institution_code: participantData.institutionCode || null,
-                    profession: participantData.profession || null,
-                    education: participantData.education,
-                    marital_status: participantData.maritalStatus
-                });
-
-            if (error) {
-                throw error;
+        const { data, error } = await PG_API.rpc('participant_update', {
+            p_token: token,
+            p_data: {
+                firstName: participantData.firstName,
+                lastName: participantData.lastName,
+                email: participantData.email || '',
+                gender: dbGender,
+                age: participantData.age,
+                institutionCode: participantData.institutionCode || '',
+                profession: participantData.profession || '',
+                education: participantData.education,
+                maritalStatus: participantData.maritalStatus
             }
-
-            if (data && data.length > 0) {
-                console.log('Katılımcı bilgileri başarıyla güncellendi:', data[0]);
-                participantId = data[0].id;
-                localStorage.setItem('mmpiParticipantId', participantId);
-                return data[0];
-            } else {
-                console.log('Güncellenecek kayıt bulunamadı.');
-            }
-
-        } catch (error) {
-            console.error('PG_API güncelleme hatası:', error);
-            throw error;
+        });
+        if (error) throw error;
+        if (data && data.id) {
+            localStorage.setItem('mmpiParticipantId', data.id);
         }
+        return data;
     }
 }
 
