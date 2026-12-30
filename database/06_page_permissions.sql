@@ -16,12 +16,7 @@ CREATE TABLE IF NOT EXISTS public.page_permissions
 
 TABLESPACE pg_default;
 
-ALTER TABLE IF EXISTS public.page_permissions
-    OWNER to anon;
-
-GRANT ALL ON TABLE public.page_permissions TO authenticated;
-
-GRANT ALL ON TABLE public.page_permissions TO anon;
+-- Table ownership is normalized to the migration role in 02_postgrest_setup.sql.
 
 -- Trigger for updated timestamp
 DROP TRIGGER IF EXISTS trg_page_permissions_updated ON public.page_permissions;

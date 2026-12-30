@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(200),
     is_active BOOLEAN DEFAULT true,
     last_login TIMESTAMP WITH TIME ZONE,
+    token_version INTEGER NOT NULL DEFAULT 0,
     created TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -79,12 +80,7 @@ CREATE TABLE IF NOT EXISTS public.test_results
 
 TABLESPACE pg_default;
 
-ALTER TABLE IF EXISTS public.test_results
-    OWNER to anon;
-
-GRANT ALL ON TABLE public.test_results TO authenticated;
-
-GRANT ALL ON TABLE public.test_results TO anon;
+-- Table ownership is normalized to the migration role in 02_postgrest_setup.sql.
 
 
 -- Index: idx_test_results_created
@@ -103,7 +99,6 @@ CREATE OR REPLACE VIEW public.test_results_min AS
 SELECT id, participant_id, status, created
 FROM public.test_results;
 
-GRANT SELECT ON public.test_results_min TO anon;
 
 -- ============================================================
 -- QUESTION CATEGORIES TABLE
@@ -251,12 +246,7 @@ CREATE TABLE IF NOT EXISTS public.page_content
 
 TABLESPACE pg_default;
 
-ALTER TABLE IF EXISTS public.page_content
-    OWNER to anon;
-
-GRANT ALL ON TABLE public.page_content TO authenticated;
-GRANT ALL ON TABLE public.page_content TO anon;
-
+-- Table ownership is normalized to the migration role in 02_postgrest_setup.sql.
 
 /*
 CREATE TABLE IF NOT EXISTS page_content (
@@ -368,17 +358,15 @@ CREATE TRIGGER trg_settings_updated BEFORE UPDATE ON settings
     FOR EACH ROW EXECUTE FUNCTION update_updated_column();
 
 -- ============================================================
--- DEFAULT ADMIN USER (password: admin123)
--- bcrypt hash for 'admin123' generated for the migration
--- Change password on first login!
+-- INITIAL USERS (inactive, unusable password)
+-- No default password is seeded. Set a strong password with
+-- scripts/set-admin-password.sh after installation.
 -- ============================================================
-INSERT INTO users (email, password_hash, role, name) VALUES
-    ('admin@psikolog.com', '$2a$06$WqlMW65/Uh8Vxy6Gnlg6oecaH00CSJ2mn/3uueQl.oolKvmgdP54C', 'admin', 'Dr. Admin')
+INSERT INTO users (email, password_hash, role, name, is_active) VALUES
+    ('admin@psikolog.com', '!disabled', 'admin', 'Dr. Admin', false)
 ON CONFLICT (email) DO NOTHING;
 
-INSERT INTO users (email, password_hash, role, name) VALUES
-    ('psikolog1@psikolog.com', '$2b$10$placeholder_psych_hash_change_me', 'psychologist', 'Dr. Ayse Yilmaz')
-ON CONFLICT (email) DO NOTHING;
+-- Psychologist accounts are created by an administrator from the admin panel.
 
 -- ============================================================
 -- DONE: Schema created successfully

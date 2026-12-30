@@ -49,24 +49,24 @@ function runPsqlCommand(sqlOrFilePath, isFile = false) {
       // DB_URI already contains host, port, user, password, db name, and JWT secret.
       if (isFile) {
         // Execute script file directly via -f flag
-        proc = spawn('psql', ['-d', DB_URI, '-f', sqlOrFilePath], { shell: true });
+        proc = spawn('psql', ['-v', 'ON_ERROR_STOP=1', '-d', DB_URI, '-f', sqlOrFilePath], { shell: true });
       } else {
         // Single command execution – note the -c argument is a single string.
-        proc = spawn('psql', ['-d', DB_URI, '-t', '-A', '-c', `"${sqlOrFilePath}"`], { shell: true });
+        proc = spawn('psql', ['-v', 'ON_ERROR_STOP=1', '-d', DB_URI, '-t', '-A', '-c', `"${sqlOrFilePath}"`], { shell: true });
       }
     } else if (useDocker) {
       // Fallback to Docker exec using explicit credentials.
       if (isFile) {
-        proc = spawn('docker', ['exec', '-i', DB_CONTAINER, 'psql', '-U', DB_USER, '-d', DB_NAME], { shell: true });
+        proc = spawn('docker', ['exec', '-i', DB_CONTAINER, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', DB_USER, '-d', DB_NAME], { shell: true });
       } else {
-        proc = spawn('docker', ['exec', DB_CONTAINER, 'psql', '-U', DB_USER, '-d', DB_NAME, '-c', sqlOrFilePath], { shell: true });
+        proc = spawn('docker', ['exec', DB_CONTAINER, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', DB_USER, '-d', DB_NAME, '-c', sqlOrFilePath], { shell: true });
       }
     } else {
       // Local psql fallback when only separate credentials are available.
       if (isFile) {
-        proc = spawn('psql', ['-U', DB_USER, '-d', DB_NAME, '-f', sqlOrFilePath], { shell: true });
+        proc = spawn('psql', ['-v', 'ON_ERROR_STOP=1', '-U', DB_USER, '-d', DB_NAME, '-f', sqlOrFilePath], { shell: true });
       } else {
-        proc = spawn('psql', ['-U', DB_USER, '-d', DB_NAME, '-c', sqlOrFilePath], { shell: true });
+        proc = spawn('psql', ['-v', 'ON_ERROR_STOP=1', '-U', DB_USER, '-d', DB_NAME, '-c', sqlOrFilePath], { shell: true });
       }
     }
     if (proc) {
@@ -122,13 +122,12 @@ function getDatabaseScripts() {
 
 /**
  * Scripts applied by POST /execute (after the mandatory 00 role bootstrap).
- * 00_postgrest_setup.sql is the legacy full copy of 02_postgrest_setup.sql and
- * cannot run before 01_schema.sql (it references public.users and other
- * tables), so let 02 handle the API schema/functions once the tables exist.
+ * 02_postgrest_setup.sql creates the API schema/functions once the tables
+ * from 01_schema.sql exist.
  */
 function getExecutableScripts() {
   return getDatabaseScripts().filter(
-    s => s.fileName !== '00_create_anon.sql' && s.fileName !== '00_postgrest_setup.sql'
+    s => s.fileName !== '00_create_anon.sql'
   );
 }
 

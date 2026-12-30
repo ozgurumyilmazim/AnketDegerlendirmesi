@@ -4,5 +4,4 @@ ALTER TABLE public.test_results ADD COLUMN IF NOT EXISTS current_index INTEGER D
 
 CREATE INDEX IF NOT EXISTS idx_test_results_session_code ON public.test_results(session_code);
 
--- anon needs SELECT on test_results for participant resume lookup
-GRANT SELECT ON public.test_results TO anon;
+-- anon reads test_results only through participant RPCs (02_postgrest_setup.sql)

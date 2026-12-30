@@ -58,7 +58,7 @@ CREATE INDEX IF NOT EXISTS idx_email_logs_original
 -- Only mail_service (database owner) accesses email logs. Default privileges
 -- from 02_postgrest_setup.sql would otherwise expose full message bodies and
 -- server responses to anon/authenticated.
-REVOKE ALL ON TABLE public.email_logs FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.email_logs FROM PUBLIC, anon, authenticated, app_admin, app_psychologist;
 
 INSERT INTO public.page_permissions (page_name, page_title, admin, psychologist)
 VALUES ('email-logs', 'Gönderilen E-postalar', true, false)

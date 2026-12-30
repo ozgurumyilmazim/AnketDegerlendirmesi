@@ -133,16 +133,6 @@ CREATE TRIGGER trg_institutions_updated BEFORE UPDATE ON institutions
 -- ============================================================
 -- GRANTS
 -- ============================================================
-GRANT ALL ON TABLE genders TO authenticated;
-GRANT ALL ON TABLE genders TO anon;
-GRANT ALL ON TABLE professions TO authenticated;
-GRANT ALL ON TABLE professions TO anon;
-GRANT ALL ON TABLE education_levels TO authenticated;
-GRANT ALL ON TABLE education_levels TO anon;
-GRANT ALL ON TABLE marital_statuses TO authenticated;
-GRANT ALL ON TABLE marital_statuses TO anon;
-GRANT ALL ON TABLE institutions TO authenticated;
-GRANT ALL ON TABLE institutions TO anon;
 
 -- Explicit SELECT grants for anon (personal-info form needs to read these)
 GRANT SELECT ON TABLE genders TO anon;

@@ -30,7 +30,7 @@ CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expires
 -- Only mail_service (database owner) and the SECURITY DEFINER RPC below touch
 -- reset tokens. The default privileges created by 02_postgrest_setup.sql would
 -- otherwise expose new tables to anon/authenticated.
-REVOKE ALL ON TABLE public.password_reset_tokens FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.password_reset_tokens FROM PUBLIC, anon, authenticated, app_admin, app_psychologist;
 
 CREATE TABLE IF NOT EXISTS public.email_job_state (
     state_key text PRIMARY KEY,
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS public.email_job_state (
     updated timestamptz NOT NULL DEFAULT now()
 );
 
-REVOKE ALL ON TABLE public.email_job_state FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.email_job_state FROM PUBLIC, anon, authenticated, app_admin, app_psychologist;
 
 CREATE OR REPLACE FUNCTION public.reset_password(reset_token text, new_password text)
 RETURNS jsonb
@@ -72,7 +72,8 @@ BEGIN
     END IF;
 
     UPDATE public.users
-    SET password_hash = crypt(new_password, gen_salt('bf')),
+    SET password_hash = crypt(new_password, gen_salt('bf', 12)),
+        token_version = token_version + 1,
         updated = NOW()
     WHERE id = token_row.user_id;
 
@@ -85,8 +86,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.reset_password(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.reset_password(text, text) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.reset_password(text, text) FROM PUBLIC, anon, authenticated, app_admin, app_psychologist;
+GRANT EXECUTE ON FUNCTION public.reset_password(text, text) TO anon;
 
 INSERT INTO public.settings (setting_key, setting_value) VALUES
     ('email_notifications', 'true'),

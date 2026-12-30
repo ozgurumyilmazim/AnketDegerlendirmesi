@@ -20,9 +20,8 @@ CREATE INDEX IF NOT EXISTS idx_files_created ON public.files (created DESC);
 CREATE INDEX IF NOT EXISTS idx_files_category ON public.files (category);
 
 -- Metadata is written by upload_service (DB owner), not by PostgREST clients.
--- Keep anon out completely; logged-in users may read metadata through PostgREST.
-REVOKE ALL ON public.files FROM anon;
-GRANT ALL ON public.files TO authenticated;
+-- Direct table privileges are assigned by 02_postgrest_setup.sql.
+REVOKE ALL ON public.files FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS trg_files_updated ON public.files;
 CREATE TRIGGER trg_files_updated
