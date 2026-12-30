@@ -11,6 +11,8 @@
 #                        already-populated database (for example after a dump
 #                        restore, which does not recreate cluster roles)
 #   POST /execute/migrations -> idempotent 15_*.sql (and later) migrations,
+#                        including 18_security_hardening.sql which re-applies
+#                        the hardened 02_postgrest_setup.sql baseline,
 #                        applied on every run so existing databases stay current
 #
 # setup_runner is not exposed through nginx; this script talks to it from
