@@ -57,7 +57,7 @@ function verifyJwt(token) {
   }
 
   const payload = JSON.parse(base64UrlDecode(payloadPart).toString('utf8'));
-  if (payload.exp && Number(payload.exp) * 1000 < Date.now()) {
+  if (!payload.exp || Number(payload.exp) * 1000 < Date.now()) {
     throw new Error('Token expired');
   }
   return payload;
@@ -69,24 +69,38 @@ function getBearerToken(req) {
   return match ? match[1] : null;
 }
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   try {
     const token = getBearerToken(req);
     if (!token) return res.status(401).json({ error: 'Missing authorization token' });
     const claims = verifyJwt(token);
-    const role = claims.role_name || claims.role;
+    const role = claims.role_name;
     if (!role || !['admin', 'psychologist'].includes(role)) {
       return res.status(403).json({ error: 'Insufficient permissions' });
     }
+    const userId = String(claims.user_id || '');
+    if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+      return res.status(401).json({ error: 'Invalid token' });
+    }
+    const userResult = await pool.query(
+      'SELECT id, role, is_active, token_version FROM public.users WHERE id = $1',
+      [userId]
+    );
+    const user = userResult.rows[0];
+    if (!user || user.is_active !== true ||
+        String(user.token_version) !== String(claims.token_version) ||
+        user.role !== role) {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
     req.user = {
-      id: claims.user_id || claims.sub || null,
+      id: claims.user_id,
       role,
       email: claims.email || null,
       name: claims.name || null
     };
     next();
   } catch (err) {
-    return res.status(401).json({ error: err.message || 'Invalid token' });
+    return res.status(401).json({ error: 'Invalid or expired token' });
   }
 }
 
@@ -217,6 +231,44 @@ app.get('/files', requireAuth, async (req, res) => {
     res.json({ files: result.rows, limit, offset });
   } catch (err) {
     res.status(500).json({ error: err.message || 'Failed to list files' });
+  }
+});
+
+app.get('/files/:id/content', requireAuth, async (req, res) => {
+  const id = String(req.params.id || '');
+  if (!/^[0-9a-f-]{36}$/i.test(id)) {
+    return res.status(400).json({ error: 'Invalid file id' });
+  }
+  try {
+    const result = await pool.query(
+      'SELECT id, original_name, stored_path, mime_type FROM public.files WHERE id = $1',
+      [id]
+    );
+    const file = result.rows[0];
+    if (!file) return res.status(404).json({ error: 'File not found' });
+
+    const relative = String(file.stored_path || '').replace(/\\/g, '/');
+    if (relative.includes('..') || path.isAbsolute(relative)) {
+      return res.status(400).json({ error: 'Invalid file path' });
+    }
+    const root = path.resolve(UPLOAD_DIR);
+    const absolute = path.resolve(root, relative);
+    if (!absolute.startsWith(root + path.sep)) {
+      return res.status(400).json({ error: 'Invalid file path' });
+    }
+    if (!fs.existsSync(absolute)) return res.status(404).json({ error: 'File not found' });
+
+    const mime = String(file.mime_type || 'application/octet-stream');
+    const isPdf = mime === 'application/pdf';
+    const safeName = String(file.original_name || 'file').replace(/[\r\n"\\/]/g, '_');
+    res.setHeader('Content-Type', mime);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', isPdf ? 'private, no-store' : 'private, max-age=300');
+    res.setHeader('Content-Disposition', `${isPdf ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(safeName)}`);
+    fs.createReadStream(absolute).pipe(res);
+  } catch (err) {
+    console.error('File download failed:', err.message);
+    return res.status(500).json({ error: 'Failed to read file' });
   }
 });
 

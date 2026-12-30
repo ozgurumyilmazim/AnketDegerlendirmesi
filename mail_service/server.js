@@ -75,7 +75,7 @@ function verifyJwt(token) {
   }
 
   const payload = JSON.parse(base64UrlDecode(payloadPart).toString('utf8'));
-  if (payload.exp && Number(payload.exp) * 1000 < Date.now()) {
+  if (!payload.exp || Number(payload.exp) * 1000 < Date.now()) {
     throw new Error('Token expired');
   }
   return payload;
@@ -87,24 +87,41 @@ function getBearerToken(req) {
   return match ? match[1] : null;
 }
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   try {
     const token = getBearerToken(req);
     if (!token) return res.status(401).json({ error: 'Missing authorization token' });
     const claims = verifyJwt(token);
-    const role = claims.role_name || claims.role;
+    const role = claims.role_name;
     if (!role || !['admin', 'psychologist'].includes(role)) {
       return res.status(403).json({ error: 'Insufficient permissions' });
     }
+    const userId = String(claims.user_id || '');
+    if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+      return res.status(401).json({ error: 'Invalid token' });
+    }
+    if (!isDbConfigured || !db) {
+      return res.status(503).json({ error: 'Database is not configured for mail service' });
+    }
+    const userResult = await db.query(
+      'SELECT id, role, is_active, token_version FROM public.users WHERE id = $1',
+      [userId]
+    );
+    const user = userResult.rows[0];
+    if (!user || user.is_active !== true ||
+        String(user.token_version) !== String(claims.token_version) ||
+        user.role !== role) {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
     req.user = {
-      id: claims.user_id || claims.sub || null,
+      id: claims.user_id,
       role,
       email: claims.email || null,
       name: claims.name || null
     };
     next();
   } catch (err) {
-    return res.status(401).json({ error: err.message || 'Invalid token' });
+    return res.status(401).json({ error: 'Invalid or expired token' });
   }
 }
 
@@ -359,7 +376,7 @@ app.get('/health', async (req, res) => {
   res.json(health);
 });
 
-app.post('/send', requireAuth, async (req, res) => {
+app.post('/send', requireAuth, requireAdmin, async (req, res) => {
   if (!mailConfigured || !transporter) {
     return res.status(503).json({
       error: 'Mail service is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.'
