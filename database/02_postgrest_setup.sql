@@ -250,7 +250,7 @@ DECLARE
   v_ok boolean;
   v_cost integer;
 BEGIN
-  v_email := lower(btrim(COALESCE(api.login.email, '')));
+  v_email := lower(btrim(COALESCE(login.email, '')));
   IF v_email = '' OR password IS NULL THEN
     RAISE EXCEPTION 'Invalid email or password';
   END IF;
@@ -267,7 +267,7 @@ BEGIN
   v_ok := false;
   IF FOUND AND user_record.is_active = true
      AND user_record.password_hash LIKE '$2%' THEN
-    v_ok := (user_record.password_hash = crypt(api.login.password, user_record.password_hash));
+    v_ok := (user_record.password_hash = crypt(login.password, user_record.password_hash));
   END IF;
 
   IF NOT v_ok THEN
@@ -300,7 +300,7 @@ BEGIN
   END;
   IF v_cost IS NOT NULL AND v_cost < 12 THEN
     UPDATE public.users
-    SET password_hash = crypt(api.login.password, gen_salt('bf', 12)),
+    SET password_hash = crypt(login.password, gen_salt('bf', 12)),
         updated = now()
     WHERE id = user_record.id;
   END IF;
