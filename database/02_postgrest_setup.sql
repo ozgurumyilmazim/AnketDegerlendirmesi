@@ -258,7 +258,7 @@ BEGIN
   -- Serialize attempts per e-mail.
   PERFORM pg_advisory_xact_lock(hashtextextended('login:' || v_email, 0));
 
-  SELECT * INTO attempt FROM public.login_attempts WHERE email = v_email;
+  SELECT * INTO attempt FROM public.login_attempts WHERE login_attempts.email = v_email;
   IF FOUND AND attempt.locked_until IS NOT NULL AND attempt.locked_until > now() THEN
     RAISE EXCEPTION 'Invalid email or password';
   END IF;
@@ -283,13 +283,13 @@ BEGIN
         SET failed_count = failed_count + 1,
             locked_until = CASE WHEN failed_count + 1 >= 5 THEN now() + interval '15 minutes' ELSE NULL END,
             last_attempt = now()
-        WHERE email = v_email;
+        WHERE login_attempts.email = v_email;
       END IF;
     END IF;
     RAISE EXCEPTION 'Invalid email or password';
   END IF;
 
-  DELETE FROM public.login_attempts WHERE email = v_email;
+  DELETE FROM public.login_attempts WHERE login_attempts.email = v_email;
 
   -- Upgrade weak-cost hashes on successful login.
   v_cost := NULL;
