@@ -613,7 +613,7 @@ Kurulum zaten RDS'siz olduğu için ~22–24 USD/ay ile 200 USD yaklaşık 9 ay 
 | Frontend canlı siteye istek atıyor | `pg-config.js` eski | Üretim dalını `/api` yap |
 | nginx başlamıyor | Upstream host yok | `nginx/prod.conf` kullan; `pgadmin`/`setup_runner` referansı olmasın |
 | Upload 500 | `uploads/` izni veya disk | `mkdir -p uploads`; `df -h` |
-| Cloudflare 502 | Tunnel hedefi yanlış | Public hostname servisini `http://nginx:80` yap |
+| Cloudflare 502 | Tunnel hedefi yanlış; ya da origin 502 (ör. SMTP hatası veya eski upstream IP) | Public hostname servisini `http://nginx:80` yap; `docker compose -f docker-compose-prod.yaml logs --tail=100 mail_service nginx`; servisler yeniden oluşturulduysa nginx'i de yeniden oluştur (`up -d --force-recreate nginx`) |
 | `setup_runner` cevap vermiyor | Build/psql sorunu | `docker compose -f docker-compose-prod.yaml logs setup_runner` |
 | `docker compose` "CLOUDFLARE_TUNNEL_TOKEN zorunludur" | `.env` eksik | Tunnel token'ını `.env`'e yaz (veya geçici placeholder) |
 | Sunucu çok yavaş / OOM | 2 GB RAM + swap yok | Swap adımını uygula; `t4g.medium`'a geç |

@@ -198,7 +198,7 @@ services:
         condition: service_healthy
 
   nginx:
-    image: nginx:alpine
+    image: nginx:stable-alpine
     container_name: selma_onyuz
     restart: unless-stopped
     volumes:

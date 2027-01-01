@@ -104,7 +104,9 @@ window.AuthService = {
         }
         if (!res.ok) {
             let message = '';
-            if (body) {
+            if (body && (body.cloudflare_error === true || body.error_name)) {
+                message = 'Sunucu şu anda yanıt veremiyor (HTTP ' + res.status + '). Lütfen birkaç dakika sonra tekrar deneyin.';
+            } else if (body) {
                 if (body.error && body.detail) {
                     message = body.error + ': ' + body.detail;
                 } else {
@@ -134,6 +136,9 @@ window.AuthService = {
             body = null;
         }
         if (!res.ok) {
+            if (body && (body.cloudflare_error === true || body.error_name)) {
+                throw new Error('Sunucu şu anda yanıt veremiyor (HTTP ' + res.status + '). Lütfen birkaç dakika sonra tekrar deneyin.');
+            }
             const message = body && (body.message || body.error || body.details);
             throw new Error(message || 'Şifre sıfırlama başarısız.');
         }

@@ -212,7 +212,7 @@ services:
           memory: 64MB
 
   nginx:
-    image: nginx:alpine
+    image: nginx:stable-alpine
     container_name: selma_onyuz
     restart: unless-stopped
     volumes:

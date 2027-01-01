@@ -38,7 +38,9 @@ window.MailService = {
         }
         if (!res.ok) {
             let message = '';
-            if (body) {
+            if (body && (body.cloudflare_error === true || body.error_name)) {
+                message = 'Sunucu şu anda yanıt veremiyor (HTTP ' + res.status + '). Lütfen birkaç dakika sonra tekrar deneyin.';
+            } else if (body) {
                 if (body.error && body.detail) {
                     message = body.error + ': ' + body.detail;
                 } else {

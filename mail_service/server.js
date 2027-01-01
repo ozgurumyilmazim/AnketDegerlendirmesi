@@ -396,7 +396,9 @@ app.post('/send', requireAuth, requireAdmin, async (req, res) => {
       return res.status(400).json({ error: err.message });
     }
     console.error('Mail send failed:', err.message);
-    return res.status(502).json({ error: 'Failed to send email', detail: err.message });
+    // 503 (not 502): Cloudflare replaces origin 502 responses with its own
+    // generic error page, which hides the real SMTP error from the UI.
+    return res.status(503).json({ error: 'Failed to send email', detail: err.message });
   }
 });
 
@@ -547,7 +549,7 @@ app.post('/email-logs/:id/resend', requireAuth, requireAdmin, requireDb, async (
       return res.json({ ok: true, logId, ...mailResult });
     } catch (mailErr) {
       console.error('Mail resend failed:', mailErr.message);
-      return res.status(502).json({ error: 'Failed to resend email', detail: mailErr.message });
+      return res.status(503).json({ error: 'Failed to resend email', detail: mailErr.message });
     }
   } catch (err) {
     console.error('Failed to resend email log:', err.message);
@@ -639,7 +641,7 @@ app.post('/password-reset/request', async (req, res) => {
     } catch (mailErr) {
       await db.query('DELETE FROM public.password_reset_tokens WHERE token_hash = $1', [tokenHash]).catch(() => {});
       console.error('Password reset email failed:', mailErr.message);
-      return res.status(502).json({ error: 'Failed to send email', detail: mailErr.message });
+      return res.status(503).json({ error: 'Failed to send email', detail: mailErr.message });
     }
 
     return res.json(genericResponse);
