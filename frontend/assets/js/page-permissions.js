@@ -131,6 +131,45 @@ function updateActiveSidebarLink() {
     }
 }
 
+let pagePermissionsMapPromise = null;
+
+async function getPagePermissionsMap() {
+    if (pagePermissionsMapPromise) return pagePermissionsMapPromise;
+
+    if (typeof window.PG_API === 'undefined') return null;
+
+    pagePermissionsMapPromise = (async () => {
+        try {
+            const { data: permissions, error } = await window.PG_API
+                .from('page_permissions')
+                .select('page_name, admin, psychologist');
+
+            if (error || !permissions) {
+                console.warn('Sayfa yetkileri okunamadı:', error);
+                pagePermissionsMapPromise = null;
+                return null;
+            }
+
+            const permMap = {};
+            permissions.forEach(p => {
+                permMap[p.page_name] = p;
+            });
+            return permMap;
+        } catch (err) {
+            console.error('Sayfa yetkileri okuma hatası:', err);
+            pagePermissionsMapPromise = null;
+            return null;
+        }
+    })();
+
+    return pagePermissionsMapPromise;
+}
+
+function isPageAllowed(pageName, userRole, permMap) {
+    const perm = permMap ? permMap[pageName] : null;
+    return !!perm && (userRole === 'admin' ? perm.admin === true : perm.psychologist === true);
+}
+
 async function filterMenuByPermissions() {
     try {
         if (typeof window.AuthService === 'undefined' || typeof window.PG_API === 'undefined') {
@@ -145,24 +184,11 @@ async function filterMenuByPermissions() {
         const userRole = await window.AuthService.getUserRole();
         if (!userRole) return;
 
-        const { data: permissions, error } = await window.PG_API
-            .from('page_permissions')
-            .select('page_name, admin, psychologist');
-
-        if (error || !permissions) {
-            console.warn('Sayfa yetkileri menü için okunamadı:', error);
-            return;
-        }
-
-        const permMap = {};
-        permissions.forEach(p => {
-            permMap[p.page_name] = p;
-        });
+        const permMap = await getPagePermissionsMap();
+        if (!permMap) return;
 
         Object.entries(SIDEBAR_MENU_PERMISSIONS).forEach(([navId, pageName]) => {
-            const perm = permMap[pageName];
-            const isAllowed = !!perm && (userRole === 'admin' ? perm.admin : perm.psychologist);
-            if (!isAllowed) {
+            if (!isPageAllowed(pageName, userRole, permMap)) {
                 const el = document.getElementById(navId);
                 if (el) {
                     el.closest('li')?.remove();
@@ -171,6 +197,41 @@ async function filterMenuByPermissions() {
         });
     } catch (err) {
         console.error('Menü yetki filtresi hatası:', err);
+    }
+}
+
+// Hides elements marked with data-page-permission="<page_name>" or data-admin-only
+// when the current user is not allowed to access the corresponding page.
+async function filterElementsByPagePermissions() {
+    try {
+        const elements = document.querySelectorAll('[data-page-permission], [data-admin-only]');
+        if (!elements.length) return;
+
+        if (typeof window.AuthService === 'undefined') return;
+
+        const userRole = await window.AuthService.getUserRole();
+        if (!userRole) return;
+
+        let permMap = null;
+        if (document.querySelector('[data-page-permission]')) {
+            permMap = await getPagePermissionsMap();
+            if (!permMap) return;
+        }
+
+        elements.forEach(el => {
+            let allowed;
+            if (el.hasAttribute('data-admin-only')) {
+                allowed = userRole === 'admin';
+            } else {
+                const pageName = el.getAttribute('data-page-permission');
+                allowed = isPageAllowed(pageName, userRole, permMap);
+            }
+            if (!allowed) {
+                el.remove();
+            }
+        });
+    } catch (err) {
+        console.error('Sayfa yetki filtresi hatası:', err);
     }
 }
 
@@ -227,6 +288,7 @@ function collapseSidebar() {
 
     const start = () => {
         observeSidebarContainer();
+        filterElementsByPagePermissions();
         // Sidebar rendered directly in the page (not via #sidebar-container)
         if (document.getElementById('sidebar') && !document.getElementById('sidebar-container')) {
             runSidebarSetup();
