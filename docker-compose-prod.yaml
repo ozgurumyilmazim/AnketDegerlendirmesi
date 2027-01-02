@@ -232,19 +232,19 @@ services:
       mail_service:
         condition: service_started
 
-  tailscale:
-    image: tailscale/tailscale:latest
-    container_name: tailscale
-    hostname: tailscale-anket
-    environment:
-      - TS_AUTHKEY=${TAIL_AUTHKEY:?TAILSCALE_AUTHKEY zorunludur}
-      - TS_STATE_DIR=/var/lib/tailscale
-    volumes:
-      - ./tailscale-state:/var/lib/tailscale
-    cap_add:
-      - net_admin
-      - net_raw
-    restart: unless-stopped
+  #tailscale:
+  #  image: tailscale/tailscale:latest
+  #  container_name: tailscale
+  #  hostname: tailscale-anket
+  #  environment:
+  #    - TS_AUTHKEY=${TAIL_AUTHKEY:?TAILSCALE_AUTHKEY zorunludur}
+  #    - TS_STATE_DIR=/var/lib/tailscale
+  #  volumes:
+  #    - ./tailscale-state:/var/lib/tailscale
+  #  cap_add:
+  #    - net_admin
+  #    - net_raw
+  #  restart: unless-stopped
 
   cloudflare:
     image: cloudflare/cloudflared:latest
