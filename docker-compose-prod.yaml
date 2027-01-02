@@ -55,7 +55,7 @@ services:
       dockerfile: backup-sidecar.Dockerfile
     container_name: selma_db_backup
     restart: unless-stopped
-    entrypoint: ["/bin/sh", "/usr/local/bin/backup-sidecar.sh"]
+    entrypoint: [ "/bin/sh", "/usr/local/bin/backup-sidecar.sh" ]
     environment:
       PGHOST: db
       PGPORT: 5432
@@ -94,11 +94,7 @@ services:
       test:
         - CMD-SHELL
         - >-
-          f=/backups/.last_success;
-          [ -f "$$f" ] || exit 1;
-          age=$$(( $$(date +%s) - $$(stat -c %Y "$$f") ));
-          max=$$(( $${BACKUP_HEALTH_MAX_AGE_HOURS:-26} * 3600 ));
-          [ "$$age" -le "$$max" ]
+          f=/backups/.last_success; [ -f "$$f" ] || exit 1; age=$$(( $$(date +%s) - $$(stat -c %Y "$$f") )); max=$$(( $${BACKUP_HEALTH_MAX_AGE_HOURS:-26} * 3600 )); [ "$$age" -le "$$max" ]
       interval: 5m
       timeout: 10s
       retries: 3
@@ -235,6 +231,20 @@ services:
         condition: service_started
       mail_service:
         condition: service_started
+
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale
+    hostname: tailscale-anket
+    environment:
+      - TS_AUTHKEY=${TAIL_AUTHKEY:?TAILSCALE_AUTHKEY zorunludur}
+      - TS_STATE_DIR=/var/lib/tailscale
+    volumes:
+      - ./tailscale-state:/var/lib/tailscale
+    cap_add:
+      - net_admin
+      - net_raw
+    restart: unless-stopped
 
   cloudflare:
     image: cloudflare/cloudflared:latest
